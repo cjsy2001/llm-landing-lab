@@ -1,0 +1,38 @@
+# Manifest of documented commands that must keep working.
+# scripts/doccheck.py (a later task) runs each entry from the repository root.
+#
+# Fields of each entry under `commands`:
+#   id:               unique short name
+#   chapter:          the chapter that documents the command; `run` must appear verbatim in it
+#   run:              the shell command line to execute
+#   timeout_seconds:  the command fails if it runs longer than this
+#   expect:           a Python regular expression that must be found (re.search) in stdout plus stderr
+#
+# Only commands that end by themselves and need no network access or Azure belong here.
+# Commands that never end (`make run`) or need docker are left out.
+commands:
+  - id: sync-locked
+    chapter: docs/01-basic-rag.md
+    run: uv sync --locked
+    timeout_seconds: 300
+    expect: 'Resolved \d+ packages'
+  - id: ingest
+    chapter: docs/01-basic-rag.md
+    run: make ingest
+    timeout_seconds: 120
+    expect: 'ingest: documents=\d+ added=\d+ unchanged=\d+ removed=\d+'
+  - id: smoke-local
+    chapter: docs/01-basic-rag.md
+    run: make smoke-local
+    timeout_seconds: 120
+    expect: 'smoke-local: ok'
+  - id: test
+    chapter: docs/01-basic-rag.md
+    run: make test
+    timeout_seconds: 600
+    expect: '\d+ passed'
+  - id: lint
+    chapter: docs/01-basic-rag.md
+    run: make lint
+    timeout_seconds: 300
+    expect: 'All checks passed'

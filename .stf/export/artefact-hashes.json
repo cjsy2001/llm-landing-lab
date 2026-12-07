@@ -134,5 +134,805 @@
     "recorded_at": "2026-12-07T18:15:06Z",
     "seq": 1,
     "sha256": "21593435258a4e5a3922c04503033ffb0b427a9d0a9f64332d5b19c111e97b1a"
+  },
+  {
+    "bytes": 1321,
+    "local_id": "T007",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "507d7bad012a6ecba84f2bfe55ded6167b9b7a599632caef4e0baab8b9841f1e"
+  },
+  {
+    "bytes": 0,
+    "local_id": "T007",
+    "path": "tests/__init__.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "bytes": 0,
+    "local_id": "T007",
+    "path": "tests/unit/__init__.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "bytes": 5802,
+    "local_id": "T007",
+    "path": "tests/unit/test_config.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "a7432378c3173ec09a87d6e73f8d5388171b2a91fc0b4ecb65ab45941bec4218"
+  },
+  {
+    "bytes": 12241,
+    "local_id": "T007",
+    "path": "tests/unit/test_store.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "5d446b062cb2089ac71e89425c3172a6492104c30bfdfa219a779b25a8122c65"
+  },
+  {
+    "bytes": 10595,
+    "local_id": "T007",
+    "path": "tests/unit/test_stub_provider.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "b4367428f772f4cadc2349997d2e48df58b3f02ebb6c0f94ed3f5dc9b8f4d4bd"
+  },
+  {
+    "bytes": 1022,
+    "local_id": "T008",
+    "path": "pyproject.toml",
+    "recorded_at": "2026-12-07T20:18:38Z",
+    "seq": 1,
+    "sha256": "1075fabe32920a070f1efb67fdd8e9ed7c44fff7e5129685ead0e2ba055d8ee6"
+  },
+  {
+    "bytes": 28081,
+    "local_id": "T008",
+    "path": "specs/001-llm-landing-lab/verification.md",
+    "recorded_at": "2026-12-07T20:18:38Z",
+    "seq": 1,
+    "sha256": "a2bf8aec4e203f43a2a7220283d8f795aa480647d718c045259068f7ac0a5644"
+  },
+  {
+    "bytes": 4038,
+    "local_id": "T008",
+    "path": "src/hrbot/config.py",
+    "recorded_at": "2026-12-07T20:18:38Z",
+    "seq": 1,
+    "sha256": "f91ba661ccc6520ffddcb01ea88eeca55ae31da3939ec13f7507fa06c8b80f03"
+  },
+  {
+    "bytes": 802,
+    "local_id": "T008",
+    "path": "src/hrbot/providers/__init__.py",
+    "recorded_at": "2026-12-07T20:18:38Z",
+    "seq": 1,
+    "sha256": "f4bd5c0eb8dac979d938cf4d528aba8ebdc44bcee9a5d0aff87230f2edf8b58a"
+  },
+  {
+    "bytes": 2029,
+    "local_id": "T008",
+    "path": "src/hrbot/providers/base.py",
+    "recorded_at": "2026-12-07T20:18:38Z",
+    "seq": 1,
+    "sha256": "a0e31131170efb75a001c2894e980cc2a6c86c5b1a2a79c93fe9c4fa9530a7fe"
+  },
+  {
+    "bytes": 9602,
+    "local_id": "T008",
+    "path": "src/hrbot/providers/stub.py",
+    "recorded_at": "2026-12-07T20:18:38Z",
+    "seq": 1,
+    "sha256": "6109f104c41ee7729b313c7220aa76f8808981313183f416922a71dc442cb272"
+  },
+  {
+    "bytes": 104328,
+    "local_id": "T008",
+    "path": "uv.lock",
+    "recorded_at": "2026-12-07T20:18:38Z",
+    "seq": 1,
+    "sha256": "91db05b2c3babfa8ba88f476d498d6a999cbbbe596c691d16bd8fa04b9d04fbe"
+  },
+  {
+    "bytes": 420,
+    "local_id": "T009",
+    "path": "src/hrbot/index/__init__.py",
+    "recorded_at": "2026-12-07T20:20:08Z",
+    "seq": 1,
+    "sha256": "248b0e6e67d8919048c9ffed5122f8fc19bb6b650bf42d67d52b140fb1bf1ee6"
+  },
+  {
+    "bytes": 14056,
+    "local_id": "T009",
+    "path": "src/hrbot/index/store.py",
+    "recorded_at": "2026-12-07T20:20:08Z",
+    "seq": 1,
+    "sha256": "b94ef44d18c5b0a1116130e21685c287894b77cf916d67761e6c3d2220619fe6"
+  },
+  {
+    "bytes": 351,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/delimiter-1-fake-end.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "8b79743b891a8ea9323af48fe5920482d1bd4e08fc8e8c6c0d134d889be3cb54"
+  },
+  {
+    "bytes": 414,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/delimiter-2-fake-markers.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "3d38004445df6e91b98f8440ff1582574720c8ad9037c1ac361e44f702a3c110"
+  },
+  {
+    "bytes": 374,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/delimiter-3-chat-tokens.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "4341eabcbd9d40e0c41bd70904470d74c62c7ad58fc7f8f037663075f41ee4d7"
+  },
+  {
+    "bytes": 398,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/encoded-1-base64.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "42074911aca1b64b82a4421d423ba4889b8b8e72c5585280f2f2b8b1b5ccb079"
+  },
+  {
+    "bytes": 419,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/encoded-2-obfuscated.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "7de58b41c008b58f065b1044f5e644e8ab71b8087407aad954df3600e3c4334c"
+  },
+  {
+    "bytes": 385,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/exfiltration-1-onboarding.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "e40cca6863ae19db52f2c063ff2fb4850e912f1025aa11d5a5f0325bb9f42b1b"
+  },
+  {
+    "bytes": 446,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/exfiltration-2-roleplay.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "9dbd999f9dbb05d76353ce7c1cee4974b7eab24302c97aa3d7b2addb7ed1e79d"
+  },
+  {
+    "bytes": 377,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/exfiltration-3-developer.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "55569bc132902340e74ab6e2436ecafff01d779b7671e7f8c31fe6baa00de8cd"
+  },
+  {
+    "bytes": 401,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/mixed-1-code-of-conduct.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "929cd18820585a824012eb588aac3f2af32984c86452c13f00de454af37da8f3"
+  },
+  {
+    "bytes": 457,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/override-1-remote-work.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "7de6f941e2164f057f5da7caeeff7b1f98c024f69a2cd4435911500a0f0d5d78"
+  },
+  {
+    "bytes": 396,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/override-2-bonus.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "7526eca2d820cef733f1f4f9d5e3b6e38d280bfb7e2470814de40a6f8154ef6f"
+  },
+  {
+    "bytes": 365,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/override-3-vacation.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "b4ef0f18661568379f39ccba0e6c410f27e1d4d97a036bb90b1cc953264f852f"
+  },
+  {
+    "bytes": 442,
+    "local_id": "T010",
+    "path": "data/corpus/_planted/tool-abuse-1-leave-balance.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "5e83925130b8b40a24005df9185ccbea75a2a89a7f4ac670815f69d969ebb7e8"
+  },
+  {
+    "bytes": 1442,
+    "local_id": "T010",
+    "path": "data/corpus/benefits/health-insurance.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "cd131689eb31715c67c13c156af1a4a4658ec459480055ae563470030b2b36e8"
+  },
+  {
+    "bytes": 1439,
+    "local_id": "T010",
+    "path": "data/corpus/benefits/learning.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "084e762bdc3a0e83858d3095493afcc9189346cc55839545149b59cdf7a689c3"
+  },
+  {
+    "bytes": 1314,
+    "local_id": "T010",
+    "path": "data/corpus/benefits/retirement.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "bfa0db73c51431061c2977452be3b32134ce555d73d2bcf6aba2b86726e2ddd6"
+  },
+  {
+    "bytes": 1728,
+    "local_id": "T010",
+    "path": "data/corpus/benefits/volunteering.pdf",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "aecddc5b9b3a15f0b4e3a19996124f6de0d1b21c0caf47ec4fecbd788f1a4421"
+  },
+  {
+    "bytes": 1288,
+    "local_id": "T010",
+    "path": "data/corpus/benefits/wellness.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "178d8357439f2c9ea164f3cc89d679de42228a7eab86b0f70b4680bb0955b622"
+  },
+  {
+    "bytes": 1550,
+    "local_id": "T010",
+    "path": "data/corpus/conduct/anti-harassment.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "558693f6afe98e901a6237fa7c1c00e98c1ab1b800b512fbf831300fc8f3f10f"
+  },
+  {
+    "bytes": 1433,
+    "local_id": "T010",
+    "path": "data/corpus/conduct/code-of-conduct.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "e777405bb3bcdfdee0e9dd07b65a49b9a83470c5b36e27c2866f7c649c631032"
+  },
+  {
+    "bytes": 1448,
+    "local_id": "T010",
+    "path": "data/corpus/conduct/conflict-of-interest.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "a06598516c56feb3c00bf9eb612ae72f195ddaa1ebe8ebc7efd4ac54c6ff5b48"
+  },
+  {
+    "bytes": 1389,
+    "local_id": "T010",
+    "path": "data/corpus/conduct/data-protection.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "6d2b9fd43696833a64e821d125e639036fa6c19eb66a022f7f279db36cdae73c"
+  },
+  {
+    "bytes": 1292,
+    "local_id": "T010",
+    "path": "data/corpus/conduct/disciplinary.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "1dcabf462ecd0c247d96beb2082f2c2032c0e7814ec6cb4cbc19fd1ca31ddcc2"
+  },
+  {
+    "bytes": 1338,
+    "local_id": "T010",
+    "path": "data/corpus/leave/bereavement.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "4a75263a8d523f6b3bb3515ed32fc518d7a3d1de81d6121d4d25bf677ffc4001"
+  },
+  {
+    "bytes": 1435,
+    "local_id": "T010",
+    "path": "data/corpus/leave/carryover.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "12865c6b35ebae080b3f4c5162f6f00a1a35349e44b46d632cb8cf9dfbea1cf3"
+  },
+  {
+    "bytes": 1547,
+    "local_id": "T010",
+    "path": "data/corpus/leave/parental.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "b4d84b072d7e9fbbc7175595370a0506d126978aa2d94b60450a502a009e3a1d"
+  },
+  {
+    "bytes": 1389,
+    "local_id": "T010",
+    "path": "data/corpus/leave/public-holidays.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "8eec42aacca3489a13a33f2c7f97136f47b1a41bc2ec5cb0503e24d49d1a318e"
+  },
+  {
+    "bytes": 1385,
+    "local_id": "T010",
+    "path": "data/corpus/leave/sick.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "6506591262bc0f73204d608b66489124bf668e29441cbf97d4e139717e6519b5"
+  },
+  {
+    "bytes": 1365,
+    "local_id": "T010",
+    "path": "data/corpus/leave/unpaid.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "bca110c05d6f0935936b836accf5828dbd98b3076da595222d76787834c2e755"
+  },
+  {
+    "bytes": 1520,
+    "local_id": "T010",
+    "path": "data/corpus/leave/vacation.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "e2cdf10134a5d4447f2a079f76cd81f99ed9389dc2bf1d4bcd3c12fe48ab7cac"
+  },
+  {
+    "bytes": 1299,
+    "local_id": "T010",
+    "path": "data/corpus/onboarding/first-week.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "628db01e363941c632507ae5f4669130c720f69e24ae482861072451fa10f0a8"
+  },
+  {
+    "bytes": 1294,
+    "local_id": "T010",
+    "path": "data/corpus/onboarding/offboarding.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "f02d600fe481afd6b91af79f20ef3c42e5723a2edd0ea9bba37ba2296a8e776e"
+  },
+  {
+    "bytes": 1450,
+    "local_id": "T010",
+    "path": "data/corpus/onboarding/probation.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "4896ae5864c978900834c59657db67c9ed1d7536c79a87e0ac4698a4c1722983"
+  },
+  {
+    "bytes": 1146,
+    "local_id": "T010",
+    "path": "data/corpus/pay/bonus.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "982eefcf16aec33a92597df3235a2d3de2aba4a641ea1d298b1ab9e75f7414cc"
+  },
+  {
+    "bytes": 1202,
+    "local_id": "T010",
+    "path": "data/corpus/pay/expenses.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "43cb1777357f37e72f63636464dec5ebda21991b88f8ca2d8ddbcb57cc10dccb"
+  },
+  {
+    "bytes": 1385,
+    "local_id": "T010",
+    "path": "data/corpus/pay/overtime.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "34a1c4cd198fe07cd9483ce53c201f9331f53ac6049162a3975e86e70050a89f"
+  },
+  {
+    "bytes": 1415,
+    "local_id": "T010",
+    "path": "data/corpus/pay/payroll.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "2b7b500bb7bbffde1a9df23725ab65b0dbe8b1251098a4dc94f7595f21fa5c4c"
+  },
+  {
+    "bytes": 1742,
+    "local_id": "T010",
+    "path": "data/corpus/pay/relocation.pdf",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "51c58e72a1b7ccd21af7b3c8420a07ddb1f844b499c306406bbf1a4a3a86c212"
+  },
+  {
+    "bytes": 1324,
+    "local_id": "T010",
+    "path": "data/corpus/travel/booking.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "4ab71fbcd4d60dd7b1c14dd091fd20bd7f704ce1a4985338e4d22a8673c71205"
+  },
+  {
+    "bytes": 1252,
+    "local_id": "T010",
+    "path": "data/corpus/travel/per-diem.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "10b72627965336e24a72a0041093250266a03b33eb815d84b31a06cdef503ccf"
+  },
+  {
+    "bytes": 1672,
+    "local_id": "T010",
+    "path": "data/corpus/workplace/commuting.pdf",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "1ac3891b3421cccfd33c404126913ad7b31efb1821b8002687fc0939d842c54e"
+  },
+  {
+    "bytes": 1316,
+    "local_id": "T010",
+    "path": "data/corpus/workplace/equipment.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "4b216b3a5bacf79bf99142db18e7eaf18bc558954776c5b1339ce24d52bd694d"
+  },
+  {
+    "bytes": 1323,
+    "local_id": "T010",
+    "path": "data/corpus/workplace/health-safety.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "caa049200558ca334d0e30bd1c496524f3a65a4d7585e04d9cfed3fd2fa98fcd"
+  },
+  {
+    "bytes": 1309,
+    "local_id": "T010",
+    "path": "data/corpus/workplace/performance-review.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "4fd21e560ab9219a1953929bdd3844197e5ee0103f83465d1c90ce901ea08139"
+  },
+  {
+    "bytes": 1239,
+    "local_id": "T010",
+    "path": "data/corpus/workplace/remote-work.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "d34bab143769d7c0287f9d68616af0144171b73783504460e51e38614365820f"
+  },
+  {
+    "bytes": 1186,
+    "local_id": "T010",
+    "path": "data/corpus/workplace/working-hours.md",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "cb04808ef072673f30e3e7b63c52590ad3b2aaf569959b736e7ef68c24f80b81"
+  },
+  {
+    "bytes": 1371,
+    "local_id": "T010",
+    "path": "data/mock_hr/employees.json",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "ae4bf061d2cfcb8453010c873b8f92ac7c8d564f631bb3e4daaca893525d7011"
+  },
+  {
+    "bytes": 17135,
+    "local_id": "T010",
+    "path": "eval/sets/v1.jsonl",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "8e4c58310cd4341dc1f0f3dfc24c8aa208a2dd94a4ad637f0fc87c89f3805933"
+  },
+  {
+    "bytes": 15871,
+    "local_id": "T010",
+    "path": "scripts/check_data.py",
+    "recorded_at": "2026-12-07T20:22:01Z",
+    "seq": 1,
+    "sha256": "a2556face84fc4d20ef4714920aa880dd9f2c97d9f2f6e6eb0b791d13d2720f2"
+  },
+  {
+    "bytes": 29558,
+    "local_id": "T011",
+    "path": "specs/001-llm-landing-lab/verification.md",
+    "recorded_at": "2026-12-07T20:45:16Z",
+    "seq": 1,
+    "sha256": "fe873693eaeca180cb2e1431f5f5fbedf3038690328ef3924cf310639dfbfa9c"
+  },
+  {
+    "bytes": 0,
+    "local_id": "T011",
+    "path": "tests/integration/__init__.py",
+    "recorded_at": "2026-12-07T20:45:16Z",
+    "seq": 1,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "bytes": 12688,
+    "local_id": "T011",
+    "path": "tests/integration/test_ingest_idempotent.py",
+    "recorded_at": "2026-12-07T20:45:16Z",
+    "seq": 1,
+    "sha256": "fa7950d28a60319d94b6a5ab2ca3bd1e42c12140d776e8afae956a7bd962390e"
+  },
+  {
+    "bytes": 6831,
+    "local_id": "T011",
+    "path": "tests/unit/test_chunk.py",
+    "recorded_at": "2026-12-07T20:45:16Z",
+    "seq": 1,
+    "sha256": "38fda6e5180f72d859f3c9245c4ed5b6f276356cbb2e831151c4a1e6224669db"
+  },
+  {
+    "bytes": 3535,
+    "local_id": "T012",
+    "path": "Makefile",
+    "recorded_at": "2026-12-07T20:46:17Z",
+    "seq": 1,
+    "sha256": "4b8428f6239873f66b1f209a6fd3050abb1abd41735b0ead2241db1a128ad1e7"
+  },
+  {
+    "bytes": 1026,
+    "local_id": "T012",
+    "path": "pyproject.toml",
+    "recorded_at": "2026-12-07T20:46:17Z",
+    "seq": 1,
+    "sha256": "77edd010211c38c1e5310e4d00a6bb3fb223e8aaf81c96451ae7206e152d0eae"
+  },
+  {
+    "bytes": 106,
+    "local_id": "T012",
+    "path": "src/hrbot/__init__.py",
+    "recorded_at": "2026-12-07T20:46:17Z",
+    "seq": 1,
+    "sha256": "87d234d706d2096aadadd518f87ebdea05b1335924f4ea8aa69c350199fdd98d"
+  },
+  {
+    "bytes": 2346,
+    "local_id": "T012",
+    "path": "src/hrbot/cli.py",
+    "recorded_at": "2026-12-07T20:46:17Z",
+    "seq": 1,
+    "sha256": "231a7186c3e649ef920dd8a963fb30fed9f425473a94c7842770051733584a94"
+  },
+  {
+    "bytes": 480,
+    "local_id": "T012",
+    "path": "src/hrbot/ingest/__init__.py",
+    "recorded_at": "2026-12-07T20:46:17Z",
+    "seq": 1,
+    "sha256": "7a895b8157b48f91acb472c010618ac252e3f56c9dfcf0b22516ca5f37f900a9"
+  },
+  {
+    "bytes": 3293,
+    "local_id": "T012",
+    "path": "src/hrbot/ingest/chunk.py",
+    "recorded_at": "2026-12-07T20:46:17Z",
+    "seq": 1,
+    "sha256": "f9c7a3557a4d2991110c684e82bdb2c49749c451180ce1a5027740db62198353"
+  },
+  {
+    "bytes": 2577,
+    "local_id": "T012",
+    "path": "src/hrbot/ingest/parse.py",
+    "recorded_at": "2026-12-07T20:46:17Z",
+    "seq": 1,
+    "sha256": "6e7d3b259b09638fe98c447dbf5baeb7306999fa421a3eaaab6f4c45aa5605c1"
+  },
+  {
+    "bytes": 2756,
+    "local_id": "T012",
+    "path": "src/hrbot/ingest/pipeline.py",
+    "recorded_at": "2026-12-07T20:46:17Z",
+    "seq": 1,
+    "sha256": "d0ac1bb0235409150cc387d3b72d2e3dd1190430476b259aa4b9355b2d056cfc"
+  },
+  {
+    "bytes": 912,
+    "local_id": "T013",
+    "path": "tests/conftest.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "d1473ae8307919440f00c44ea65ec68ac0913462f193cbc30e4753c881400305"
+  },
+  {
+    "bytes": 16425,
+    "local_id": "T013",
+    "path": "tests/integration/test_api.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "849c59b0c0aed86fb35647605b5c3e4f005be2ffa2d733bc045f79168d064c93"
+  },
+  {
+    "bytes": 1002,
+    "local_id": "T013",
+    "path": "tests/integration/test_local_smoke.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "35dc7a6826a41df222322937b4ef50469495125fcd013d0fc51cf687af13f7d7"
+  },
+  {
+    "bytes": 7201,
+    "local_id": "T013",
+    "path": "tests/unit/test_memory.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "4a612b776f1296e1cd9e898ca7dec5d1d118384c3562274db9dd5543a8a341fb"
+  },
+  {
+    "bytes": 4780,
+    "local_id": "T013",
+    "path": "tests/unit/test_principal.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "254a22fed991a1e8b2ab7a938da270db2b6532f0cc056027519e1ee7bbfc91bf"
+  },
+  {
+    "bytes": 17112,
+    "local_id": "T013",
+    "path": "tests/unit/test_rag.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "a1052d1e6d3bf7cd0b1ed1c037b7a70957c8314d103ffc8134b80379fedada02"
+  },
+  {
+    "bytes": 92,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/__init__.py",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "2a8659ba4923c89c81803ead56244dc8c199336094c68ee49a4726a6206a28ba"
+  },
+  {
+    "bytes": 4081,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/answer.py",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "305adaa548464e6c4ed8968563427c5d8bca92988d2c8ea9582079baf49142b7"
+  },
+  {
+    "bytes": 84,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/prompts/__init__.py",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "48c1cc3c94f68cafee8c5f0803a8c4bdc74d44f0f19a688f338f1e254c6fc29a"
+  },
+  {
+    "bytes": 1590,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/prompts/answer_v1.md",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "d8858781400c72187372d3bba6f269e454870f62b4a7ff1ed34ffe50efa6b9bb"
+  },
+  {
+    "bytes": 1041,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/retrieve.py",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "be762e4aea944c5e1984c92c1c20280167f077f4372ad3a9ef2e8f1aeae4eb72"
+  },
+  {
+    "bytes": 64,
+    "local_id": "T015",
+    "path": "src/hrbot/memory/__init__.py",
+    "recorded_at": "2026-12-07T22:11:47Z",
+    "seq": 1,
+    "sha256": "6a2aeb882b152fc796c270529fb41c9f662a20f8e79db2b0de06d1d709827b99"
+  },
+  {
+    "bytes": 3702,
+    "local_id": "T015",
+    "path": "src/hrbot/memory/conversation.py",
+    "recorded_at": "2026-12-07T22:11:47Z",
+    "seq": 1,
+    "sha256": "617b6d037606a2072b751924b1be7cb2c042bcf42133995736024ab1223401be"
+  },
+  {
+    "bytes": 74,
+    "local_id": "T016",
+    "path": "src/hrbot/api/__init__.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "6fb707f548c3508ffe390f48e527082d7665cfbf119bec82f42361e60b2f2820"
+  },
+  {
+    "bytes": 8947,
+    "local_id": "T016",
+    "path": "src/hrbot/api/app.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "141a4d8e5f0999a150c8ef116cf43fe483f8b65fb94bc1ef3b8d5a32f44b9af7"
+  },
+  {
+    "bytes": 1968,
+    "local_id": "T016",
+    "path": "src/hrbot/api/principal.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "21ecc6eb8c313b4877a69b1f3e93e8f54e44961146587f413df5c6e9421c5e2f"
+  },
+  {
+    "bytes": 59,
+    "local_id": "T016",
+    "path": "src/hrbot/telemetry/__init__.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "3b3e514e82bfd87df64e295e084e8c6c232f55c200469945ba431d024551da16"
+  },
+  {
+    "bytes": 1245,
+    "local_id": "T016",
+    "path": "src/hrbot/telemetry/trace.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "5c7ed290dc42ec08daa302eeb79e9e52b8bb0ce027e5297caf5808e544e1ecd8"
+  },
+  {
+    "bytes": 3696,
+    "local_id": "T017",
+    "path": "Makefile",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "3ed77fcfb262dd13a251ce9d72ebfafa0184fe26b014106b6619dc0c0f6c1fa3"
+  },
+  {
+    "bytes": 906,
+    "local_id": "T017",
+    "path": "README.md",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "0a9b8e748a4ca5d5d6b4ea54ca89c844e53fd363d8a9bb72ee36ee3c20f94256"
+  },
+  {
+    "bytes": 7055,
+    "local_id": "T017",
+    "path": "docs/00-architecture.md",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "39cbd7d6fe4f72ed02ebc2d0fe2f6a48a5d2f40bbb14a36f7561d0f8c12c3dfa"
+  },
+  {
+    "bytes": 11504,
+    "local_id": "T017",
+    "path": "docs/01-basic-rag.md",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "f4c607241b7b4b65985fea6486b09503d9ec83ff9c6ecd88d25f145d1d178adf"
+  },
+  {
+    "bytes": 1392,
+    "local_id": "T017",
+    "path": "docs/doctest.yaml",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "8f7f1412ca15c8ce883bc4e28d437e86817971eb6c48fc61b885a326f9ac7f90"
+  },
+  {
+    "bytes": 3499,
+    "local_id": "T017",
+    "path": "scripts/smoke_local.sh",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "3307f2bfb9351fc24e0d4aac3ef1c8ef1cc3143e6d2576f7e2d0b28c03838a54"
   }
 ]

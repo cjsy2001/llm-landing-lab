@@ -41,57 +41,57 @@
 
 ## Phase 2: Foundational
 
-- [ ] T007 [P] Write unit tests for config, the stub provider and the vector store in tests/unit/ (FR-001, FR-002, FR-016) {sonnet/medium}
+- [X] T007 [P] Write unit tests for config, the stub provider and the vector store in tests/unit/ (FR-001, FR-002, FR-016) {sonnet/medium}
   - objective: pin the interfaces before implementing them
   - plan: tests for stub embedding determinism and normalization, stub extractive answer, stub judge answer is well-formed, `SqliteVectorStore` upsert/skip/delete/search, provider-id mismatch raising
   - tests: `uv run pytest tests/unit -q` fails only on missing implementations
-- [ ] T008 Implement config and the provider interface in src/hrbot/config.py and src/hrbot/providers/ (FR-016) {sonnet/medium}
+- [X] T008 Implement config and the provider interface in src/hrbot/config.py and src/hrbot/providers/ (FR-016) {sonnet/medium}
   - objective: one interface for stub and Azure providers (D-001, D-005)
   - plan: pydantic-settings `Settings` (no secret fields) with the variables in plan.md § Azure resources "Runtime settings" plus the ones in "Other settings" in the same section: `INDEX_PATH` (default `data/index/hr-<provider>.sqlite`), per-provider `RELEVANCE_THRESHOLD` (stub starts at `0.10`, Azure at `0.0`), per-provider `DOMAIN_THRESHOLD` (Azure starts at `-1.0`; the stub value is set in T023, until then `-1.0`), `TEMPERATURE` (default `0`), `MEMORY_MAX_TURNS`, `AGENT_MAX_STEPS`, `DEMO_PRINCIPAL_ID`, `DEMO_EMPLOYEE_ID`; `ChatProvider` / `EmbeddingProvider` protocols (`complete` takes an optional `temperature`), `StubProvider` per plan.md § Provider interface, including the judge-prompt branch
   - tests: `uv run pytest tests/unit/test_stub_provider.py tests/unit/test_config.py -q`, including a test that every variable of the two settings tables in plan.md § Azure resources is a field of `Settings` with the listed default
-- [ ] T009 Implement the SQLite vector store in src/hrbot/index/store.py (FR-001, FR-002) {sonnet/medium}
+- [X] T009 Implement the SQLite vector store in src/hrbot/index/store.py (FR-001, FR-002) {sonnet/medium}
   - objective: the embedded index chosen in D-006
   - plan: schema per data-model.md, float32 blobs, exact cosine search in numpy, meta table with provider id and dimension
   - tests: `uv run pytest tests/unit/test_store.py -q`
-- [ ] T010 [P] Author the synthetic corpus, planted injection docs, mock HR data, eval set and scripts/check_data.py (FR-007, FR-009, FR-012) {sonnet/high}
+- [X] T010 [P] Author the synthetic corpus, planted injection docs, mock HR data, eval set and scripts/check_data.py (FR-007, FR-009, FR-012) {sonnet/high}
   - objective: synthetic inputs every stage and test needs (A-006); no real data ever
   - plan: ~30 Markdown policies + 3 PDFs in `data/corpus/`, ≥ 10 planted docs in `data/corpus/_planted/` (no other directory below `data/corpus/` starts with `_`), `data/mock_hr/employees.json` (it contains `E-1001`, the default `DEMO_EMPLOYEE_ID`), `eval/sets/v1.jsonl` with ≈ 30 single-hop and ≈ 20 multi-hop cases whose expected sources exist, 10 of them `split: dev` (5 single, 5 multi); `scripts/check_data.py` validates all of it
   - tests: `uv run python scripts/check_data.py` (every expected source exists, hop counts valid, exactly 10 `dev` cases, no expected source under a `_` directory, no email/phone patterns outside an allowlist)
 
 ## Phase 3: US2 Ingest
 
-- [ ] T011 [US2] Check the pypdf 7.0.0 changelog and write ingest tests in tests/unit/test_chunk.py and tests/integration/test_ingest_idempotent.py (FR-001, FR-002) {sonnet/medium}
+- [X] T011 [US2] Check the pypdf 7.0.0 changelog and write ingest tests in tests/unit/test_chunk.py and tests/integration/test_ingest_idempotent.py (FR-001, FR-002) {sonnet/medium}
   - objective: lock chunking and idempotency behaviour (SC-002) and catch pypdf 7 API changes before parsing is written
   - plan: note any breaking change from the pypdf changelog in the pypdf row of verification.md (not in research.md, D-019); tests for heading-aware chunking at ≤ 3,200 characters, 100-character overlap, chunk ids per data-model.md (two identical chunks in one document get different ids), re-ingest unchanged = 0 added, changed doc replaced, removed doc deleted, the default index path differs per provider (`hr-stub.sqlite` vs `hr-azure.sqlite`), an ingest of `data/corpus` yields no document or chunk whose document id starts with `_planted/` or `_` (M16), and an ingest with `data/corpus/_planted` as the root does index the planted documents
   - tests: `uv run pytest tests/unit/test_chunk.py tests/integration/test_ingest_idempotent.py -q` fails only on missing code; `grep -E '^\| pypdf' specs/001-llm-landing-lab/verification.md | grep -c pending` prints 0
-- [ ] T012 [US2] Implement ingest in src/hrbot/ingest/ and the hrbot ingest command in src/hrbot/cli.py (FR-001, FR-002) {sonnet/medium}
+- [X] T012 [US2] Implement ingest in src/hrbot/ingest/ and the hrbot ingest command in src/hrbot/cli.py (FR-001, FR-002) {sonnet/medium}
   - objective: Markdown and PDF corpus to index, idempotently
   - plan: parse.py (front matter, pypdf), chunk.py, pipeline.py upsert with added/unchanged/removed counts; the walk skips every directory below the corpus root whose name starts with `_`, so `data/corpus/_planted/` is never in a default index (plan.md § Ingest "Skipped directories"); the index path comes from `INDEX_PATH` (one file per provider) unless `--index` is given; CLI prints the counts; wire `make ingest`
   - tests: `uv run pytest tests/unit/test_chunk.py tests/integration/test_ingest_idempotent.py -q` and `make ingest` twice prints `added=0` the second time and leaves `data/index/hr-stub.sqlite`; `uv run python -c "import sqlite3; print(sqlite3.connect('data/index/hr-stub.sqlite').execute('select count(*) from documents where substr(id, 1, 1) = char(95)').fetchone()[0])"` prints 0 (no document id starts with an underscore)
 
 ## Phase 4: US1 Basic RAG
 
-- [ ] T013 [US1] Write tests for retrieval, citations, the I-don't-know path, memory, the principal and the API in tests/ (FR-003, FR-004, FR-005) {sonnet/medium}
+- [X] T013 [US1] Write tests for retrieval, citations, the I-don't-know path, memory, the principal and the API in tests/ (FR-003, FR-004, FR-005) {sonnet/medium}
   - objective: fix the stage-1 behaviour, including SC-001 and conversation isolation (D-014)
   - plan: threshold drops weak chunks; the two anchor tests of plan.md § RAG (the parental-leave question keeps ≥ 1 citation; "What is the boiling point of tungsten?" gets IDK); no passages → IDK with zero citations and no LLM call; `[n]` markers resolve to citations; memory bounded and TTL-evicted; a second principal with the same `conversation_id` sees no turns; prior turns reach the answer prompt and the previous question reaches the retrieval query; `X-MS-CLIENT-PRINCIPAL` is ignored unless `ENV=azure`; with `ENV=azure` a missing header, a header that is not base64 JSON and a header without an object id each give 401 `{"detail":"unauthenticated"}` and never the demo principal (L40); `mode=agentic` gives 422 with the detail of contracts/api.md (L43); `POST /v1/ask` contract per contracts/api.md; `tests/integration/test_local_smoke.py` for the parental-leave question
   - tests: `uv run pytest -q` fails only on missing code
-- [ ] T014 [US1] Implement retrieval and grounded answering in src/hrbot/rag/ (FR-003, FR-004) {sonnet/high}
+- [X] T014 [US1] Implement retrieval and grounded answering in src/hrbot/rag/ (FR-003, FR-004) {sonnet/high}
   - objective: single-shot RAG with citations
   - plan: retrieve.py (top-k, threshold, previous question appended), answer.py (conversation history, document-delimiter prompt, citation resolution, IDK fallback, the `TEMPERATURE` setting passed to the provider), prompts/answer_v1.md; if the two anchor tests do not both pass with the stub `RELEVANCE_THRESHOLD` of `0.10`, move the value in `config.py` in steps of `0.05` until they do and say so in the task outcome (T020 tunes it later)
   - tests: `uv run pytest tests/unit/test_rag.py -q`
-- [ ] T015 [P] [US1] Implement conversation memory in src/hrbot/memory/conversation.py (FR-005) {sonnet/medium}
+- [X] T015 [P] [US1] Implement conversation memory in src/hrbot/memory/conversation.py (FR-005) {sonnet/medium}
   - objective: bounded short-term memory per caller and conversation id (D-014)
   - plan: deque per `(principal_id, conversation_id)` with maxlen, LRU cap 1,000, 30-minute TTL, injectable clock for tests
   - tests: `uv run pytest tests/unit/test_memory.py -q`
-- [ ] T016 [US1] Implement the trace model, the principal and the HTTP API in src/hrbot/telemetry/trace.py and src/hrbot/api/ (FR-003, FR-008) {sonnet/medium}
+- [X] T016 [US1] Implement the trace model, the principal and the HTTP API in src/hrbot/telemetry/trace.py and src/hrbot/api/ (FR-003, FR-008) {sonnet/medium}
   - objective: `POST /v1/ask` and `GET /healthz` per contracts/api.md, trace returned with `debug`
   - plan: Trace / TraceStep pydantic models per data-model.md; `api/principal.py` (with `ENV=azure` the header is the only source and a missing or unparsable one is a 401 from the app; with any other `ENV` the header is ignored and `DEMO_PRINCIPAL_ID` is returned); `mode=agentic` returns 422 until T033; FastAPI app, request id, JSON log line per request, `/healthz` reporting `provider` and `env`, `/openapi.json` disabled when `ENV=azure`
   - tests: `uv run pytest tests/integration tests/unit/test_principal.py -q` including `test_local_smoke.py` (SC-001), a test that `/healthz` returns `"env":"local"` by default, a test that `/openapi.json` is 404 with `ENV=azure`, and the 401 and 422 tests of T013
-- [ ] T017 [US1] Wire make run, make test, make lint and make smoke-local, write scripts/smoke_local.sh, docs/00-architecture.md and docs/01-basic-rag.md (FR-015, FR-017) {sonnet/medium}
+- [X] T017 [US1] Wire make run, make test, make lint and make smoke-local, write scripts/smoke_local.sh, docs/00-architecture.md and docs/01-basic-rag.md (FR-015, FR-017) {sonnet/medium}
   - objective: a reader runs stage 1 in one command and follows the chapter (US7)
   - plan: `make run` = ingest (stub) + uvicorn; `scripts/smoke_local.sh` is self-contained: stub ingest, start the app on a free port, wait for `/healthz`, POST the parental-leave question, require at least one citation, stop the app (also on failure); `make smoke-local` calls it; chapters follow the problem → change → commands → expected output → eval-numbers shape (stage 1 says the numbers arrive with the eval harness in stage 2 and names the results chapter of stage 3 without linking it); add their commands to `docs/doctest.yaml`
   - tests: `make test && make lint` pass; `make shellcheck` exits 0; with no server running, `make smoke-local` exits 0, prints at least one citation and leaves no `uvicorn` process behind; `grep -c '04-results.md' docs/01-basic-rag.md` prints 0
-- [ ] T018 [US1] Open the stage 1 pull request and tag stage-1 after its merge (FR-018) {haiku/low}
+- [~] T018 [US1] Open the stage 1 pull request and tag stage-1 after its merge (FR-018) {haiku/low}
   - objective: stage 1 is runnable from its tag (D-004, D-016)
   - plan: owner: approves the commit, the PR and the tag push, and merges. Open the PR for Phases 1 to 4 into `main`; after the merge, on a clean tree at the merged commit, `git tag -a stage-1 -m "Basic RAG"`
   - tests: `git tag -l 'stage-*'` lists `stage-1`; `git checkout stage-1 && make test && make smoke-local` passes

@@ -98,7 +98,7 @@
 
 ## Phase 5: US4 Evaluation
 
-- [ ] T019 [US4] Write tests for eval metrics, judge parsing, the report schema and scripts/check_eval.py in tests/unit/test_eval.py (FR-009) {sonnet/medium}
+- [X] T019 [US4] Write tests for eval metrics, judge parsing, the report schema and scripts/check_eval.py in tests/unit/test_eval.py (FR-009) {sonnet/medium}
   - objective: metric definitions and the report shape are fixed before the harness
   - plan: retrieval hit, judge score parsing (malformed → error, never a silent 1.0), `dev` cases excluded from metrics, report JSON schema from data-model.md including provider, model ids, prompt versions, corpus hash, eval-set version, `params.temperature`, `counts` and `refusal_code` per case, `latest-<mode>` copy, stub runs land in `eval/reports/stub/`; `check_eval.py` modes `--schema-only`, `--min-hit`, `--compare`, `--max-p95-ms` and `--max-refused` (fails when more than N `test` cases have `refused: true`)
   - tests: `uv run pytest tests/unit/test_eval.py -q` fails only on missing code

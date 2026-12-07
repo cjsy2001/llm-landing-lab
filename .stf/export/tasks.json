@@ -429,26 +429,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-07T23:30:15Z",
     "effort": "medium",
     "execution_plan": "retrieval hit, judge score parsing (malformed → error, never a silent 1.0), `dev` cases excluded from metrics, report JSON schema from data-model.md including provider, model ids, prompt versions, corpus hash, eval-set version, `params.temperature`, `counts` and `refusal_code` per case, `latest-<mode>` copy, stub runs land in `eval/reports/stub/`; `check_eval.py` modes `--schema-only`, `--min-hit`, `--compare`, `--max-p95-ms` and `--max-refused` (fails when more than N `test` cases have `refused: true`)",
     "local_id": "T019",
     "model_tier": "sonnet",
     "objective": "metric definitions and the report shape are fixed before the harness",
     "ordinal": 19,
-    "output": null,
+    "output": "Test-first: tests/unit/test_eval.py (664 lines, 50 tests) fixes the eval contract before the harness exists. Its module docstring lists the API T020 must implement: hrbot.eval.metrics (retrieval_hit over SearchHit.document_id, p95_latency_ms nearest rank, CaseResult, summarize with dev cases dropped and subsets all/single/multi), hrbot.eval.judge (JudgeScores, JudgeParseError, parse_scores with no default score, score_answer against the real StubProvider), hrbot.eval.report (make_run_id, build_report per data-model.md EvalReport, default_out_dir stub -> eval/reports/stub, write_report with latest-<mode> copies), and scripts/check_eval.py run as a subprocess (--schema-only, --min-hit, --subset, --compare, --max-p95-ms, --max-refused; schema always checked, fails closed). Choices where the plan was open: report cases list test cases only; an empty subset has {} metrics and fails threshold checks; --compare OTHER passes when REPORT's metrics.multi.correctness is strictly greater than OTHER's. The hrbot.eval imports sit in their own block after `# isort: split`, because ruff cannot see hrbot.eval as first-party until the package exists. Observed in this session (re-run by the orchestrator, not taken from the subagent): `uv run pytest tests/unit/test_eval.py -q` -> 1 collection error, ModuleNotFoundError: No module named 'hrbot.eval' (fails only on missing code; the check_eval.py subprocess tests are not reached until the package exists); `uv run ruff check --no-cache .` -> All checks passed; `uv run mypy` -> no issues in 23 source files; `uv run pytest -q --ignore=tests/unit/test_eval.py` -> 246 passed.",
     "parallel": 0,
     "phase": "Phase 5: US4 Evaluation",
     "requirements": [
       "FR-009"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261207-7",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US4",
-    "tests_command": "`uv run pytest tests/unit/test_eval.py -q` fails only on missing code",
+    "tests_command": "uv run pytest tests/unit/test_eval.py -q",
     "title": "Write tests for eval metrics, judge parsing, the report schema and scripts/check_eval.py in tests/unit/test_eval.py",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-07T23:30:15Z"
   },
   {
     "blocked_reason": null,

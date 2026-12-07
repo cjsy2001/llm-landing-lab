@@ -1,0 +1,4 @@
+# OSV-Scanner exceptions (plan.md "Scanner exceptions", D-021), next to uv.lock.
+# Rule: each entry is an [[IgnoredVulns]] table with `id`, `effectiveUntil` (a date at most 90 days
+# ahead) and `reason`; one entry per finding. Enforced by scripts/check_workflows.sh.
+# No entries yet.

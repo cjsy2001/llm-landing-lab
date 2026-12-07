@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "context": null,
+    "created_at": "2026-11-08T22:04:26Z",
+    "local_id": "OQ-001",
+    "question": "Which LLM provider is primary for the deployed app: Azure OpenAI, Anthropic Claude (via Azure AI Foundry or the Anthropic API), or both behind the interface?",
+    "resolution": "The deployed app uses Azure OpenAI for chat and embeddings via managed identity. Tests use a local stub behind the same provider interface (FR-016).",
+    "resolved_by": "D-001",
+    "seq": 1,
+    "spec_ref": "Q-001",
+    "status": "resolved",
+    "updated_at": "2026-11-08T22:07:17Z"
+  },
+  {
+    "context": null,
+    "created_at": "2026-11-08T22:04:26Z",
+    "local_id": "OQ-002",
+    "question": "Which Azure region, subscription and resource naming prefix does this spec use (to be recorded as D-NNN)?",
+    "resolution": "Region eastus2. Subscription: the owner's default az CLI subscription (its ID is never committed; CI gets it from a GitHub secret). Naming prefix llmlab (e.g. ca-llmlab-api). Resource group rg-stf-llm-landing-lab.",
+    "resolved_by": "D-002",
+    "seq": 1,
+    "spec_ref": "Q-002",
+    "status": "resolved",
+    "updated_at": "2026-11-08T22:07:20Z"
+  },
+  {
+    "context": null,
+    "created_at": "2026-11-08T22:04:26Z",
+    "local_id": "OQ-003",
+    "question": "Should the deployed API be publicly reachable (Entra-authenticated) or private/on-demand only, given the networking and cost impact?",
+    "resolution": "The API is exposed through public Container Apps ingress. Every request needs a Microsoft Entra ID token (FR-011), and the app scales to zero when idle.",
+    "resolved_by": "D-003",
+    "seq": 1,
+    "spec_ref": "Q-003",
+    "status": "resolved",
+    "updated_at": "2026-11-08T22:07:22Z"
+  }
+]

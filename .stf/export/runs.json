@@ -108,5 +108,15 @@
     "started_at": "2026-12-07T20:12:33Z",
     "status": "completed",
     "summary": "Phase 2: Foundational complete (T007-T010): unit tests, settings and provider interface with the stub, SQLite vector store, synthetic corpus and eval set; 78 tests pass; checkpoint at a03c18b."
+  },
+  {
+    "completed_at": "2026-12-07T20:46:50Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261207-3",
+    "seq": 1,
+    "session_id": "f59a96da-07d9-43b0-939a-ec83690eb96b",
+    "started_at": "2026-12-07T20:40:33Z",
+    "status": "completed",
+    "summary": "Phase 3: US2 Ingest complete (T011, T012): ingest tests, pypdf 7.0.0 check, src/hrbot/ingest/ and the hrbot ingest command; 124 tests pass; commits 55dc876 and d643e9c, local only."
   }
 ]

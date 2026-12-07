@@ -75,19 +75,19 @@
   - objective: fix the stage-1 behaviour, including SC-001 and conversation isolation (D-014)
   - plan: threshold drops weak chunks; the two anchor tests of plan.md § RAG (the parental-leave question keeps ≥ 1 citation; "What is the boiling point of tungsten?" gets IDK); no passages → IDK with zero citations and no LLM call; `[n]` markers resolve to citations; memory bounded and TTL-evicted; a second principal with the same `conversation_id` sees no turns; prior turns reach the answer prompt and the previous question reaches the retrieval query; `X-MS-CLIENT-PRINCIPAL` is ignored unless `ENV=azure`; with `ENV=azure` a missing header, a header that is not base64 JSON and a header without an object id each give 401 `{"detail":"unauthenticated"}` and never the demo principal (L40); `mode=agentic` gives 422 with the detail of contracts/api.md (L43); `POST /v1/ask` contract per contracts/api.md; `tests/integration/test_local_smoke.py` for the parental-leave question
   - tests: `uv run pytest -q` fails only on missing code
-- [ ] T014 [US1] Implement retrieval and grounded answering in src/hrbot/rag/ (FR-003, FR-004) {sonnet/high}
+- [X] T014 [US1] Implement retrieval and grounded answering in src/hrbot/rag/ (FR-003, FR-004) {sonnet/high}
   - objective: single-shot RAG with citations
   - plan: retrieve.py (top-k, threshold, previous question appended), answer.py (conversation history, document-delimiter prompt, citation resolution, IDK fallback, the `TEMPERATURE` setting passed to the provider), prompts/answer_v1.md; if the two anchor tests do not both pass with the stub `RELEVANCE_THRESHOLD` of `0.10`, move the value in `config.py` in steps of `0.05` until they do and say so in the task outcome (T020 tunes it later)
   - tests: `uv run pytest tests/unit/test_rag.py -q`
-- [ ] T015 [P] [US1] Implement conversation memory in src/hrbot/memory/conversation.py (FR-005) {sonnet/medium}
+- [X] T015 [P] [US1] Implement conversation memory in src/hrbot/memory/conversation.py (FR-005) {sonnet/medium}
   - objective: bounded short-term memory per caller and conversation id (D-014)
   - plan: deque per `(principal_id, conversation_id)` with maxlen, LRU cap 1,000, 30-minute TTL, injectable clock for tests
   - tests: `uv run pytest tests/unit/test_memory.py -q`
-- [ ] T016 [US1] Implement the trace model, the principal and the HTTP API in src/hrbot/telemetry/trace.py and src/hrbot/api/ (FR-003, FR-008) {sonnet/medium}
+- [X] T016 [US1] Implement the trace model, the principal and the HTTP API in src/hrbot/telemetry/trace.py and src/hrbot/api/ (FR-003, FR-008) {sonnet/medium}
   - objective: `POST /v1/ask` and `GET /healthz` per contracts/api.md, trace returned with `debug`
   - plan: Trace / TraceStep pydantic models per data-model.md; `api/principal.py` (with `ENV=azure` the header is the only source and a missing or unparsable one is a 401 from the app; with any other `ENV` the header is ignored and `DEMO_PRINCIPAL_ID` is returned); `mode=agentic` returns 422 until T033; FastAPI app, request id, JSON log line per request, `/healthz` reporting `provider` and `env`, `/openapi.json` disabled when `ENV=azure`
   - tests: `uv run pytest tests/integration tests/unit/test_principal.py -q` including `test_local_smoke.py` (SC-001), a test that `/healthz` returns `"env":"local"` by default, a test that `/openapi.json` is 404 with `ENV=azure`, and the 401 and 422 tests of T013
-- [ ] T017 [US1] Wire make run, make test, make lint and make smoke-local, write scripts/smoke_local.sh, docs/00-architecture.md and docs/01-basic-rag.md (FR-015, FR-017) {sonnet/medium}
+- [X] T017 [US1] Wire make run, make test, make lint and make smoke-local, write scripts/smoke_local.sh, docs/00-architecture.md and docs/01-basic-rag.md (FR-015, FR-017) {sonnet/medium}
   - objective: a reader runs stage 1 in one command and follows the chapter (US7)
   - plan: `make run` = ingest (stub) + uvicorn; `scripts/smoke_local.sh` is self-contained: stub ingest, start the app on a free port, wait for `/healthz`, POST the parental-leave question, require at least one citation, stop the app (also on failure); `make smoke-local` calls it; chapters follow the problem → change → commands → expected output → eval-numbers shape (stage 1 says the numbers arrive with the eval harness in stage 2 and names the results chapter of stage 3 without linking it); add their commands to `docs/doctest.yaml`
   - tests: `make test && make lint` pass; `make shellcheck` exits 0; with no server running, `make smoke-local` exits 0, prints at least one citation and leaves no `uvicorn` process behind; `grep -c '04-results.md' docs/01-basic-rag.md` prints 0

@@ -790,5 +790,149 @@
     "recorded_at": "2026-12-07T22:10:14Z",
     "seq": 1,
     "sha256": "a1052d1e6d3bf7cd0b1ed1c037b7a70957c8314d103ffc8134b80379fedada02"
+  },
+  {
+    "bytes": 92,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/__init__.py",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "2a8659ba4923c89c81803ead56244dc8c199336094c68ee49a4726a6206a28ba"
+  },
+  {
+    "bytes": 4081,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/answer.py",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "305adaa548464e6c4ed8968563427c5d8bca92988d2c8ea9582079baf49142b7"
+  },
+  {
+    "bytes": 84,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/prompts/__init__.py",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "48c1cc3c94f68cafee8c5f0803a8c4bdc74d44f0f19a688f338f1e254c6fc29a"
+  },
+  {
+    "bytes": 1590,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/prompts/answer_v1.md",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "d8858781400c72187372d3bba6f269e454870f62b4a7ff1ed34ffe50efa6b9bb"
+  },
+  {
+    "bytes": 1041,
+    "local_id": "T014",
+    "path": "src/hrbot/rag/retrieve.py",
+    "recorded_at": "2026-12-07T22:12:34Z",
+    "seq": 1,
+    "sha256": "be762e4aea944c5e1984c92c1c20280167f077f4372ad3a9ef2e8f1aeae4eb72"
+  },
+  {
+    "bytes": 64,
+    "local_id": "T015",
+    "path": "src/hrbot/memory/__init__.py",
+    "recorded_at": "2026-12-07T22:11:47Z",
+    "seq": 1,
+    "sha256": "6a2aeb882b152fc796c270529fb41c9f662a20f8e79db2b0de06d1d709827b99"
+  },
+  {
+    "bytes": 3702,
+    "local_id": "T015",
+    "path": "src/hrbot/memory/conversation.py",
+    "recorded_at": "2026-12-07T22:11:47Z",
+    "seq": 1,
+    "sha256": "617b6d037606a2072b751924b1be7cb2c042bcf42133995736024ab1223401be"
+  },
+  {
+    "bytes": 74,
+    "local_id": "T016",
+    "path": "src/hrbot/api/__init__.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "6fb707f548c3508ffe390f48e527082d7665cfbf119bec82f42361e60b2f2820"
+  },
+  {
+    "bytes": 8947,
+    "local_id": "T016",
+    "path": "src/hrbot/api/app.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "141a4d8e5f0999a150c8ef116cf43fe483f8b65fb94bc1ef3b8d5a32f44b9af7"
+  },
+  {
+    "bytes": 1968,
+    "local_id": "T016",
+    "path": "src/hrbot/api/principal.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "21ecc6eb8c313b4877a69b1f3e93e8f54e44961146587f413df5c6e9421c5e2f"
+  },
+  {
+    "bytes": 59,
+    "local_id": "T016",
+    "path": "src/hrbot/telemetry/__init__.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "3b3e514e82bfd87df64e295e084e8c6c232f55c200469945ba431d024551da16"
+  },
+  {
+    "bytes": 1245,
+    "local_id": "T016",
+    "path": "src/hrbot/telemetry/trace.py",
+    "recorded_at": "2026-12-07T22:15:26Z",
+    "seq": 1,
+    "sha256": "5c7ed290dc42ec08daa302eeb79e9e52b8bb0ce027e5297caf5808e544e1ecd8"
+  },
+  {
+    "bytes": 3696,
+    "local_id": "T017",
+    "path": "Makefile",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "3ed77fcfb262dd13a251ce9d72ebfafa0184fe26b014106b6619dc0c0f6c1fa3"
+  },
+  {
+    "bytes": 906,
+    "local_id": "T017",
+    "path": "README.md",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "0a9b8e748a4ca5d5d6b4ea54ca89c844e53fd363d8a9bb72ee36ee3c20f94256"
+  },
+  {
+    "bytes": 7055,
+    "local_id": "T017",
+    "path": "docs/00-architecture.md",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "39cbd7d6fe4f72ed02ebc2d0fe2f6a48a5d2f40bbb14a36f7561d0f8c12c3dfa"
+  },
+  {
+    "bytes": 11504,
+    "local_id": "T017",
+    "path": "docs/01-basic-rag.md",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "f4c607241b7b4b65985fea6486b09503d9ec83ff9c6ecd88d25f145d1d178adf"
+  },
+  {
+    "bytes": 1392,
+    "local_id": "T017",
+    "path": "docs/doctest.yaml",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "8f7f1412ca15c8ce883bc4e28d437e86817971eb6c48fc61b885a326f9ac7f90"
+  },
+  {
+    "bytes": 3499,
+    "local_id": "T017",
+    "path": "scripts/smoke_local.sh",
+    "recorded_at": "2026-12-07T22:20:24Z",
+    "seq": 1,
+    "sha256": "3307f2bfb9351fc24e0d4aac3ef1c8ef1cc3143e6d2576f7e2d0b28c03838a54"
   }
 ]

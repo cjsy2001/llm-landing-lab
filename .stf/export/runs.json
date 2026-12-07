@@ -120,13 +120,13 @@
     "summary": "Phase 3: US2 Ingest complete (T011, T012): ingest tests, pypdf 7.0.0 check, src/hrbot/ingest/ and the hrbot ingest command; 124 tests pass; commits 55dc876 and d643e9c, local only."
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-07T22:21:01Z",
     "kind": "implement",
     "run_key": "implement-001-20261207-4",
     "seq": 1,
     "session_id": "583e1a4e-1268-43ca-96bb-c36bf506ad81",
     "started_at": "2026-12-07T22:05:09Z",
-    "status": "open",
-    "summary": "Phase 4: US1 Basic RAG (T013-T017; T018 needs the owner)"
+    "status": "completed",
+    "summary": "Phase 4 US1 Basic RAG: T013-T017 done in six commits (2b55e8f..d3a00a4); 246 tests pass and make smoke-local is ok. T018 (push, stage 1 PR, tag) waits for the owner."
   }
 ]

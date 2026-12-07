@@ -166,26 +166,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-07T20:18:38Z",
     "effort": "medium",
     "execution_plan": "pydantic-settings `Settings` (no secret fields) with the variables in plan.md § Azure resources \"Runtime settings\" plus the ones in \"Other settings\" in the same section: `INDEX_PATH` (default `data/index/hr-<provider>.sqlite`), per-provider `RELEVANCE_THRESHOLD` (stub starts at `0.10`, Azure at `0.0`), per-provider `DOMAIN_THRESHOLD` (Azure starts at `-1.0`; the stub value is set in T023, until then `-1.0`), `TEMPERATURE` (default `0`), `MEMORY_MAX_TURNS`, `AGENT_MAX_STEPS`, `DEMO_PRINCIPAL_ID`, `DEMO_EMPLOYEE_ID`; `ChatProvider` / `EmbeddingProvider` protocols (`complete` takes an optional `temperature`), `StubProvider` per plan.md § Provider interface, including the judge-prompt branch",
     "local_id": "T008",
     "model_tier": "sonnet",
     "objective": "one interface for stub and Azure providers (D-001, D-005)",
     "ordinal": 8,
-    "output": null,
+    "output": "src/hrbot/config.py: pydantic-settings `Settings` with the 7 runtime and 8 other variables of plan.md § Azure resources, no secret fields; INDEX_PATH, RELEVANCE_THRESHOLD and DOMAIN_THRESHOLD default per provider from RELEVANCE_THRESHOLD_DEFAULTS (stub 0.10, azure 0.0) and DOMAIN_THRESHOLD_DEFAULTS (stub -1.0, azure -1.0); empty optional values are unset; `chat_temperature` is None for PROVIDER=azure (A-031 failed: the parameter is omitted) and `temperature_label` is then \"default\"; `get_settings()` is cached. src/hrbot/providers/base.py: runtime-checkable `ChatProvider` (`complete(messages, tools=None, temperature=None)`) and `EmbeddingProvider` protocols, `ChatResult`, `ToolCall`, `Usage`. src/hrbot/providers/stub.py: `StubProvider` with 256-dimension hashed bag-of-words embeddings (blake2b, L2-normalized), an extractive answer with [n] citations from `<documents>` passages, a scripted planner for tool-enabled calls (search first, plus get_leave_balance when the question asks for a balance; an answer once a tool result is present) and the judge branch (a `JUDGE` line; JSON groundedness/correctness from token overlap). src/hrbot/providers/__init__.py: `get_provider(settings)`; azure raises NotImplementedError until T024. Added the dependency pydantic-settings==2.16.4 (pyproject.toml, uv.lock; version from the PyPI JSON, recorded in verification.md because research.md is frozen). L51 handled: the config test pins fixed defaults by value and the tuned thresholds by their source constants, so T014/T020/T023/T044 change only the constants. Limit: the scripted planner is a first version; T033 owns the multi-hop script. Observed: `uv run pytest tests/unit/test_stub_provider.py tests/unit/test_config.py -q` went from collection errors (ModuleNotFoundError) to `49 passed in 0.41s`; the T007 tests were not changed. `uv run ruff check .` All checks passed; `uv run mypy` Success: no issues found in 5 source files; `uv sync --locked` passes.",
     "parallel": 0,
     "phase": "Phase 2: Foundational",
     "requirements": [
       "FR-016"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261207-2",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run pytest tests/unit/test_stub_provider.py tests/unit/test_config.py -q`, including a test that every variable of the two settings tables in plan.md § Azure resources is a field of `Settings` with the listed default",
+    "tests_command": "uv run pytest tests/unit/test_stub_provider.py tests/unit/test_config.py -q",
     "title": "Implement config and the provider interface in src/hrbot/config.py and src/hrbot/providers/",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-07T20:18:38Z"
   },
   {
     "blocked_reason": null,

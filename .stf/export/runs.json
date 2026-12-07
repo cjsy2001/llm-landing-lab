@@ -150,13 +150,13 @@
     "summary": "T018 done: PR #2 merged (302c908), stage-1 tagged and pushed, make test and make smoke-local pass from the tag. Phase 4 complete, 18 of 45 tasks done."
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-07T23:37:35Z",
     "kind": "implement",
     "run_key": "implement-001-20261207-7",
     "seq": 1,
     "session_id": "eed46e45-bc4f-4238-b4ac-76d45af9b1ab",
     "started_at": "2026-12-07T23:27:15Z",
-    "status": "open",
-    "summary": "Phase 5: US4 Evaluation (T019-T021) on feat/001-llm-landing-lab-phase5"
+    "status": "completed",
+    "summary": "Phase 5: US4 Evaluation complete: T019-T021 done (commits b3ef179, eae2f2d, 20d8628); 331 tests pass; stub baseline hit rate 1.0 on --limit 10; nothing pushed."
   }
 ]

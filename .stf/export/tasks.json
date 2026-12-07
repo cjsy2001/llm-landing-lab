@@ -286,14 +286,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-07T22:10:14Z",
     "effort": "medium",
     "execution_plan": "threshold drops weak chunks; the two anchor tests of plan.md § RAG (the parental-leave question keeps ≥ 1 citation; \"What is the boiling point of tungsten?\" gets IDK); no passages → IDK with zero citations and no LLM call; `[n]` markers resolve to citations; memory bounded and TTL-evicted; a second principal with the same `conversation_id` sees no turns; prior turns reach the answer prompt and the previous question reaches the retrieval query; `X-MS-CLIENT-PRINCIPAL` is ignored unless `ENV=azure`; with `ENV=azure` a missing header, a header that is not base64 JSON and a header without an object id each give 401 `{\"detail\":\"unauthenticated\"}` and never the demo principal (L40); `mode=agentic` gives 422 with the detail of contracts/api.md (L43); `POST /v1/ask` contract per contracts/api.md; `tests/integration/test_local_smoke.py` for the parental-leave question",
     "local_id": "T013",
     "model_tier": "sonnet",
     "objective": "fix the stage-1 behaviour, including SC-001 and conversation isolation (D-014)",
     "ordinal": 13,
-    "output": null,
+    "output": "Wrote the stage-1 tests (sonnet/medium subagent; re-run by the orchestrating session). tests/conftest.py: session fixture `corpus_index` (stub index of data/corpus in a temp dir). tests/unit/test_rag.py (38 tests): threshold drops weak chunks, top-k, build_query and the previous question in the retrieval query, the two anchors on the real corpus with Settings().relevance_threshold (canonical question \"How many days of parental leave do I get?\" keeps >= 1 citation; tungsten gets IDK), no passages -> IDK with zero citations and no LLM call, [n] markers -> citations, a reply without a valid marker -> IDK, history in the answer prompt, temperature passed through. tests/unit/test_memory.py (18): max_turns, LRU cap, TTL with a fake clock, a second principal with the same conversation_id sees nothing (D-014). tests/unit/test_principal.py (13 functions): header ignored unless ENV=azure; with ENV=azure missing / not base64 JSON / no object id -> Unauthenticated, never the demo principal (L40). tests/integration/test_api.py (24 functions): POST /v1/ask contract, debug trace, 422 for mode=agentic with the contract detail (L43), validation 422s, 401 {\"detail\":\"unauthenticated\"} cases, isolation between principals over HTTP, follow-up carries history and the previous question, /healthz env local, /openapi.json 404 with ENV=azure, X-Request-ID, one JSON log line without the question. tests/integration/test_local_smoke.py (SC-001). The tests fix the interface of hrbot.rag.{retrieve,answer}, hrbot.memory.conversation, hrbot.api.{principal,app} for T014-T016. Observed (this session): `uv run pytest -q` -> 5 collection errors, all `ModuleNotFoundError: No module named 'hrbot.api'` (3) or `'hrbot.memory'` (2), i.e. missing code only; with the five new modules ignored `124 passed`; `uv run ruff check .` -> All checks passed. Known limit recorded for T014 and docs/01: on the stub, the canonical question's top-5 does not contain leave/parental.md (rank 6, cosine 0.304; top hit leave/carryover.md#3 at 0.453), so the anchor asserts >= 1 citation as plan.md § RAG words it, not the cited document.",
     "parallel": 0,
     "phase": "Phase 4: US1 Basic RAG",
     "requirements": [
@@ -301,13 +301,13 @@
       "FR-004",
       "FR-005"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261207-4",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US1",
-    "tests_command": "`uv run pytest -q` fails only on missing code",
+    "tests_command": "uv run pytest -q",
     "title": "Write tests for retrieval, citations, the I-don't-know path, memory, the principal and the API in tests/",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-07T22:10:14Z"
   },
   {
     "blocked_reason": null,

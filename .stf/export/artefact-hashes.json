@@ -742,5 +742,53 @@
     "recorded_at": "2026-12-07T20:46:17Z",
     "seq": 1,
     "sha256": "d0ac1bb0235409150cc387d3b72d2e3dd1190430476b259aa4b9355b2d056cfc"
+  },
+  {
+    "bytes": 912,
+    "local_id": "T013",
+    "path": "tests/conftest.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "d1473ae8307919440f00c44ea65ec68ac0913462f193cbc30e4753c881400305"
+  },
+  {
+    "bytes": 16425,
+    "local_id": "T013",
+    "path": "tests/integration/test_api.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "849c59b0c0aed86fb35647605b5c3e4f005be2ffa2d733bc045f79168d064c93"
+  },
+  {
+    "bytes": 1002,
+    "local_id": "T013",
+    "path": "tests/integration/test_local_smoke.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "35dc7a6826a41df222322937b4ef50469495125fcd013d0fc51cf687af13f7d7"
+  },
+  {
+    "bytes": 7201,
+    "local_id": "T013",
+    "path": "tests/unit/test_memory.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "4a612b776f1296e1cd9e898ca7dec5d1d118384c3562274db9dd5543a8a341fb"
+  },
+  {
+    "bytes": 4780,
+    "local_id": "T013",
+    "path": "tests/unit/test_principal.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "254a22fed991a1e8b2ab7a938da270db2b6532f0cc056027519e1ee7bbfc91bf"
+  },
+  {
+    "bytes": 17112,
+    "local_id": "T013",
+    "path": "tests/unit/test_rag.py",
+    "recorded_at": "2026-12-07T22:10:14Z",
+    "seq": 1,
+    "sha256": "a1052d1e6d3bf7cd0b1ed1c037b7a70957c8314d103ffc8134b80379fedada02"
   }
 ]

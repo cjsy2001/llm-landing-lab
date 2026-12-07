@@ -1,0 +1,18 @@
+{
+  "stub_rag_hit_limit10": 1.0,
+  "context": {
+    "measured_on": "2026-12-07",
+    "command": "make eval MODE=rag LIMIT=10",
+    "provider": "stub",
+    "mode": "rag",
+    "eval_set": "v1",
+    "limit": 10,
+    "cases_scored": 10,
+    "case_ids": "the first 10 test cases of eval/sets/v1.jsonl in file order (all single-hop)",
+    "relevance_threshold": 0.1,
+    "corpus_hash": "4e5264e119884b8c7bf4ad854e0e89a74de35b64e1e81ec5be10c8b4bb43bc26",
+    "metric": "metrics.all.retrieval_hit_rate of the report",
+    "deterministic": "the stub has no randomness: two runs gave the same value",
+    "refresh": "re-measure and update this file whenever the corpus, the eval set, the stub embedding or RELEVANCE_THRESHOLD changes"
+  }
+}

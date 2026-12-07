@@ -158,3 +158,5 @@
 {"at":"2026-12-07T23:27:15Z","id":158,"kind":"run","run_key":"implement-001-20261207-7","seq":1,"session_id":"eed46e45-bc4f-4238-b4ac-76d45af9b1ab","summary":"run opened: implement-001-20261207-7"}
 {"at":"2026-12-07T23:27:21Z","id":159,"kind":"task","run_key":null,"seq":1,"session_id":"eed46e45-bc4f-4238-b4ac-76d45af9b1ab","summary":"T019: pending → in_progress"}
 {"at":"2026-12-07T23:30:15Z","id":160,"kind":"task","run_key":"implement-001-20261207-7","seq":1,"session_id":"eed46e45-bc4f-4238-b4ac-76d45af9b1ab","summary":"T019 done (1 artefact(s) hashed)"}
+{"at":"2026-12-07T23:30:27Z","id":161,"kind":"task","run_key":null,"seq":1,"session_id":"eed46e45-bc4f-4238-b4ac-76d45af9b1ab","summary":"T020: pending → in_progress"}
+{"at":"2026-12-07T23:36:21Z","id":162,"kind":"task","run_key":"implement-001-20261207-7","seq":1,"session_id":"eed46e45-bc4f-4238-b4ac-76d45af9b1ab","summary":"T020 done (12 artefact(s) hashed)"}

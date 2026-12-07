@@ -44,8 +44,16 @@ run: ## ingest, then serve the API on 127.0.0.1 (PORT=8000; stub provider unless
 ingest: ## build the local index from data/corpus (PROVIDER=stub unless set)
 	uv run hrbot ingest data/corpus
 
-eval: ## run the eval harness
-	@echo "eval: not yet (the eval harness does not exist yet)"
+MODE ?= rag
+EVAL_SET ?= eval/sets/v1.jsonl
+
+# MODE=rag|agentic, LIMIT=N, SUBSET=single|multi, OUT=dir are optional. PROVIDER (and INDEX_PATH)
+# reach both commands through the environment. The stub index is (re)built first: it is local,
+# deterministic and unchanged files are skipped. Azure ingest costs embedding calls, so run
+# `make ingest PROVIDER=azure` yourself before `make eval PROVIDER=azure`.
+eval: ## run the eval harness (MODE=rag LIMIT=10; stub unless PROVIDER is set)
+	@if [ "$${PROVIDER:-stub}" = "stub" ]; then uv run hrbot ingest data/corpus; fi
+	uv run hrbot eval --mode $(MODE) --set $(EVAL_SET) $(if $(LIMIT),--limit $(LIMIT)) $(if $(SUBSET),--subset $(SUBSET)) $(if $(OUT),--out $(OUT))
 
 domain-check: ## run the HR-domain gate check
 	@echo "domain-check: not yet (the domain check does not exist yet)"

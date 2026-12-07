@@ -452,26 +452,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-07T23:36:21Z",
     "effort": "high",
     "execution_plan": "runner.py (in-process calls, `latency_ms` from question to final answer, the `TEMPERATURE` setting passed to answer and judge calls and recorded in `params`), metrics.py, judge.py with prompts/judge_v1.md, report.py writing `<out>/<run_id>.json`, `.md` and the `latest-<mode>` copies with `counts`; `--mode --set --subset --limit --out`; `scripts/check_eval.py`; tune the stub `RELEVANCE_THRESHOLD` on the `dev` cases and store it in `config.py`; measure the stub retrieval hit rate on `--limit 10` and store it in `eval/baselines.json`; wire `make eval`",
     "local_id": "T020",
     "model_tier": "sonnet",
     "objective": "comparable per-mode scores (US4, D-007)",
     "ordinal": 20,
-    "output": null,
+    "output": "Built src/hrbot/eval: runner.py (in-process retrieve + answer, latency_ms from question to final answer with the judge call excluded, Settings.chat_temperature passed to answer and judge, temperature_label recorded in params; dev cases never run; --subset filters first, then --limit keeps the first N test cases in file order), metrics.py, judge.py with prompts/judge_v1.md (malformed judge reply -> the run fails naming the case, no report, no default score), report.py (<run_id>.json/.md plus latest-<mode> copies, counts, stub runs under eval/reports/stub). `hrbot eval --mode --set --subset --limit --out` added to cli.py; --mode agentic exits 1 with \"not implemented yet\" (T033); a missing index, a bad eval set and PROVIDER=azure exit 1 with a message. scripts/check_eval.py is stdlib-only and fails closed (--schema-only, --min-hit, --subset, --compare, --max-p95-ms, --max-refused). `make eval` wired (MODE, LIMIT, SUBSET, OUT, EVAL_SET; rebuilds the stub index first). A rag report records prompt_versions.planner as null. Threshold tuning on the 10 dev cases only: retrieval hit rate is 10/10 for every threshold 0.00-0.30, 9/10 at 0.35, 8/10 at 0.40, 7/10 at 0.45; dev has no unanswerable question, so no higher value shows a gain and RELEVANCE_THRESHOLD_DEFAULTS[\"stub\"] stays 0.10 (config.py: comment only). Stub baseline in eval/baselines.json: stub_rag_hit_limit10 = 1.0 (10 cases scored, all single-hop because the first 10 test cases in file order are single-hop; groundedness 0.95945, correctness 0.65218; corpus hash 4e5264e1...bb43bc26). The hit rate is not low as the handoff expected; the measured value is recorded unchanged. tests/unit/test_eval.py was not modified. Observed in this session, re-run by the orchestrator: before, `uv run pytest tests/unit/test_eval.py -q` -> ModuleNotFoundError hrbot.eval (1 collection error); after -> 85 passed; `uv run pytest -q` -> 331 passed; `uv run ruff check --no-cache .` -> All checks passed; `uv run mypy` -> no issues in 29 source files; check_workflows ok; check_data ok; smoke-local ok; after deleting eval/reports/stub, `make eval MODE=rag LIMIT=10 && uv run python scripts/check_eval.py --schema-only eval/reports/stub/latest-rag.json` -> exit 0; the T021 gate form (--schema-only --max-refused 0 --min-hit from baselines.json) -> exit 0; an empty-object report -> exit 1; `hrbot eval --mode agentic` -> exit 1; eval/reports/ stays git-ignored. Not verified: the judge prompt against a real model (Azure provider not built yet).",
     "parallel": 0,
     "phase": "Phase 5: US4 Evaluation",
     "requirements": [
       "FR-009"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261207-7",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US4",
-    "tests_command": "`uv run pytest tests/unit/test_eval.py -q` and `make eval MODE=rag LIMIT=10 && uv run python scripts/check_eval.py --schema-only eval/reports/stub/latest-rag.json` exits 0",
+    "tests_command": "uv run pytest tests/unit/test_eval.py -q && make eval MODE=rag LIMIT=10 && uv run python scripts/check_eval.py --schema-only eval/reports/stub/latest-rag.json",
     "title": "Implement the eval harness, the hrbot eval command, scripts/check_eval.py and the stub baseline",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-07T23:36:21Z"
   },
   {
     "blocked_reason": null,

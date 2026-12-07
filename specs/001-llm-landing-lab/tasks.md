@@ -102,7 +102,7 @@
   - objective: metric definitions and the report shape are fixed before the harness
   - plan: retrieval hit, judge score parsing (malformed → error, never a silent 1.0), `dev` cases excluded from metrics, report JSON schema from data-model.md including provider, model ids, prompt versions, corpus hash, eval-set version, `params.temperature`, `counts` and `refusal_code` per case, `latest-<mode>` copy, stub runs land in `eval/reports/stub/`; `check_eval.py` modes `--schema-only`, `--min-hit`, `--compare`, `--max-p95-ms` and `--max-refused` (fails when more than N `test` cases have `refused: true`)
   - tests: `uv run pytest tests/unit/test_eval.py -q` fails only on missing code
-- [ ] T020 [US4] Implement the eval harness, the hrbot eval command, scripts/check_eval.py and the stub baseline (FR-009) {sonnet/high}
+- [X] T020 [US4] Implement the eval harness, the hrbot eval command, scripts/check_eval.py and the stub baseline (FR-009) {sonnet/high}
   - objective: comparable per-mode scores (US4, D-007)
   - plan: runner.py (in-process calls, `latency_ms` from question to final answer, the `TEMPERATURE` setting passed to answer and judge calls and recorded in `params`), metrics.py, judge.py with prompts/judge_v1.md, report.py writing `<out>/<run_id>.json`, `.md` and the `latest-<mode>` copies with `counts`; `--mode --set --subset --limit --out`; `scripts/check_eval.py`; tune the stub `RELEVANCE_THRESHOLD` on the `dev` cases and store it in `config.py`; measure the stub retrieval hit rate on `--limit 10` and store it in `eval/baselines.json`; wire `make eval`
   - tests: `uv run pytest tests/unit/test_eval.py -q` and `make eval MODE=rag LIMIT=10 && uv run python scripts/check_eval.py --schema-only eval/reports/stub/latest-rag.json` exits 0

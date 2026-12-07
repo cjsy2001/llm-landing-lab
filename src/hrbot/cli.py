@@ -1,17 +1,28 @@
-"""The `hrbot` command. So far: `hrbot ingest`."""
+"""The `hrbot` command. So far: `hrbot ingest` and `hrbot eval`."""
 
 import argparse
+import sqlite3
 import sys
 from collections.abc import Sequence
 from pathlib import Path
 
 from hrbot import __version__
 from hrbot.config import Settings
+from hrbot.eval.report import default_out_dir, write_report
+from hrbot.eval.runner import MODES, SUBSETS, EvalError, load_cases, run_eval, select_cases
 from hrbot.index.store import ProviderMismatchError, SqliteVectorStore
 from hrbot.ingest.pipeline import ingest
 from hrbot.providers import get_provider
 
 DEFAULT_CORPUS = Path("data/corpus")
+DEFAULT_EVAL_SET = Path("eval/sets/v1.jsonl")
+
+
+def _positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -36,9 +47,33 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="index file (default: INDEX_PATH, which is data/index/hr-<provider>.sqlite)",
     )
+    eval_parser = commands.add_parser(
+        "eval", help="run an eval set through the pipeline and write a scored report"
+    )
+    eval_parser.add_argument("--mode", choices=MODES, required=True, help="pipeline to evaluate")
+    eval_parser.add_argument(
+        "--set", dest="eval_set", type=Path, default=DEFAULT_EVAL_SET, help="eval set (JSON lines)"
+    )
+    eval_parser.add_argument(
+        "--subset", choices=SUBSETS, default=None, help="only single-hop or only multi-hop cases"
+    )
+    eval_parser.add_argument(
+        "--limit",
+        type=_positive_int,
+        default=None,
+        help="run only the first N test cases (after --subset)",
+    )
+    eval_parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="report directory (default: eval/reports for azure, eval/reports/stub for the stub)",
+    )
     args = parser.parse_args(argv)
     if args.command == "ingest":
         return _ingest(args.corpus, args.index)
+    if args.command == "eval":
+        return _eval(args.mode, args.eval_set, args.subset, args.limit, args.out)
     parser.print_help()
     return 0
 
@@ -61,6 +96,39 @@ def _ingest(corpus: Path, index: Path | None) -> int:
     print(
         f"ingest: documents={result.documents} added={result.added} "
         f"unchanged={result.unchanged} removed={result.removed} index={path}"
+    )
+    return 0
+
+
+def _eval(
+    mode: str, eval_set: Path, subset: str | None, limit: int | None, out: Path | None
+) -> int:
+    settings = Settings()  # read now, not cached: the environment decides the provider and index
+    try:
+        if mode != "rag":
+            raise EvalError(f"--mode {mode} is not implemented yet (the agent loop comes in T033)")
+        cases = select_cases(load_cases(eval_set), subset=subset, limit=limit)
+        total = len(cases)
+        report = run_eval(
+            cases,
+            mode=mode,
+            settings=settings,
+            eval_set=eval_set.stem,
+            on_case=lambda n, _total, r: print(
+                f"eval: {n}/{total} {r.id} hit={str(r.retrieval_hit).lower()} "
+                f"correctness={r.correctness:.2f} latency_ms={r.latency_ms}"
+            ),
+        )
+        path = write_report(report, out if out is not None else default_out_dir(settings.provider))
+    except (EvalError, NotImplementedError, ProviderMismatchError, sqlite3.Error, OSError) as error:
+        print(f"eval: {error}", file=sys.stderr)
+        return 1
+    overall = report["metrics"]["all"]
+    print(
+        f"eval: mode={mode} cases={report['counts']['all']} "
+        f"retrieval_hit_rate={overall['retrieval_hit_rate']:.4f} "
+        f"groundedness={overall['groundedness']:.4f} correctness={overall['correctness']:.4f} "
+        f"p95_latency_ms={overall['p95_latency_ms']} report={path}"
     )
     return 0
 

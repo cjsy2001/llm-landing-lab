@@ -1030,5 +1030,101 @@
     "recorded_at": "2026-12-07T23:30:15Z",
     "seq": 1,
     "sha256": "91289838fff94be49d755cf9ff6317df019a837267e429d3f26b0f6cf98437e6"
+  },
+  {
+    "bytes": 4325,
+    "local_id": "T020",
+    "path": "Makefile",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "fdd94de72cf85a3969079b97150f5f239cfe48c7124acab10d2c3273b9de632d"
+  },
+  {
+    "bytes": 731,
+    "local_id": "T020",
+    "path": "eval/baselines.json",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "7f453f48eda68a272a6e4191ec6c839d909dc231d4c1a94719f6e7549eaa7ce7"
+  },
+  {
+    "bytes": 9209,
+    "local_id": "T020",
+    "path": "scripts/check_eval.py",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "4c81d0fadcf150fe5d0b6e2833c1d10c60e8a3620a25040a3a8107b596d72ea8"
+  },
+  {
+    "bytes": 5154,
+    "local_id": "T020",
+    "path": "src/hrbot/cli.py",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "868d47480520135f80a9b01baca78deacf1dc60d8ea4e7192d129a64735f13b8"
+  },
+  {
+    "bytes": 4241,
+    "local_id": "T020",
+    "path": "src/hrbot/config.py",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "03a6800e92dad622cb8a6e2989bb941bf0a6ceb60de8c848ab9575eb357366e6"
+  },
+  {
+    "bytes": 95,
+    "local_id": "T020",
+    "path": "src/hrbot/eval/__init__.py",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "a5d2bdb80d44ff629a4617219a79a311e5bf92bcfc2f6cc903755b288f0ed7d9"
+  },
+  {
+    "bytes": 3609,
+    "local_id": "T020",
+    "path": "src/hrbot/eval/judge.py",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "d5bf0475d3f94e86cb24806f3418e603afc16b1b5f0e555bb4a8ebe15318d7ae"
+  },
+  {
+    "bytes": 2509,
+    "local_id": "T020",
+    "path": "src/hrbot/eval/metrics.py",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "dd8fee260ae2f2bd2d523b2e5de2ab89c56c000763f52edda136842e1c61a0f8"
+  },
+  {
+    "bytes": 84,
+    "local_id": "T020",
+    "path": "src/hrbot/eval/prompts/__init__.py",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "48c1cc3c94f68cafee8c5f0803a8c4bdc74d44f0f19a688f338f1e254c6fc29a"
+  },
+  {
+    "bytes": 1049,
+    "local_id": "T020",
+    "path": "src/hrbot/eval/prompts/judge_v1.md",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "a94ea96686a9cb11d80e95427c51a1e319ef1430dda5a6f1948bef95839ca5cd"
+  },
+  {
+    "bytes": 4649,
+    "local_id": "T020",
+    "path": "src/hrbot/eval/report.py",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "ca45ec2d5068bad0f7e5110665a8a809efaab6cfa05ff53dff605d6d82d74605"
+  },
+  {
+    "bytes": 8467,
+    "local_id": "T020",
+    "path": "src/hrbot/eval/runner.py",
+    "recorded_at": "2026-12-07T23:36:21Z",
+    "seq": 1,
+    "sha256": "0f2de81614299ab4ffa58f09a67ed092c78d5e47229f591c494df142ea6d1b0a"
   }
 ]

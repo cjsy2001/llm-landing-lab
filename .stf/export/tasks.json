@@ -475,27 +475,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-07T23:37:13Z",
     "effort": "medium",
     "execution_plan": "job runs `hrbot eval --mode rag --limit 10` and `scripts/check_eval.py --schema-only --max-refused 0 --min-hit` with the value from `eval/baselines.json`; SHA-pinned actions; add `smoke-eval` to `ci-gate`'s `needs`",
     "local_id": "T021",
     "model_tier": "sonnet",
     "objective": "every PR runs a small eval on the stub provider",
     "ordinal": 21,
-    "output": null,
+    "output": "Added the `smoke-eval` job to .github/workflows/ci.yml: checkout and setup-uv pinned by the same SHAs as the other jobs, `uv sync --locked`, `uv run hrbot ingest data/corpus` (the index is not committed), `uv run hrbot eval --mode rag --limit 10`, then `scripts/check_eval.py --schema-only --max-refused 0 --min-hit \"$MIN_HIT\" eval/reports/stub/latest-rag.json` with MIN_HIT read by `jq -er .stub_rag_hit_limit10 eval/baselines.json` in its own assignment, so a missing key or file fails the step (fail closed). `smoke-eval` added to ci-gate's needs. Done by the orchestrator session directly (above the task's sonnet/medium tier), not dispatched. Observed in this session: before, `grep smoke-eval .github/workflows/ci.yml` -> exit 1 (no job). After, with eval/reports/stub and data/index deleted, the job's four commands run in order under `bash -e` -> exit 0 (retrieval_hit_rate[all] 1.0 >= 1.0, refused 0 <= 0); the task's tests command -> exit 0; `bash scripts/check_workflows.sh` -> check_workflows: ok, exit 0 (it checks SHA pins and that every job is in ci-gate's needs); a missing baseline key -> exit 1; ruff --no-cache, mypy, 331 tests, check_data and smoke-local pass. Not verified: the job has not run on GitHub Actions, because nothing is pushed (Phases 5 to 7 go into the stage 2 PR, D-016); `jq` on the runner image is assumed, as ci-gate already uses it.",
     "parallel": 0,
     "phase": "Phase 5: US4 Evaluation",
     "requirements": [
       "FR-009",
       "FR-014"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261207-7",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US4",
-    "tests_command": "`uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit \"$(uv run python -c 'import json;print(json.load(open(\"eval/baselines.json\"))[\"stub_rag_hit_limit10\"])')\" eval/reports/stub/latest-rag.json` exits 0; `bash scripts/check_workflows.sh` exits 0",
+    "tests_command": "uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit \"$(uv run python -c 'import json;print(json.load(open(\"eval/baselines.json\"))[\"stub_rag_hit_limit10\"])')\" eval/reports/stub/latest-rag.json && bash scripts/check_workflows.sh",
     "title": "Add the smoke-eval job to .github/workflows/ci.yml",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-07T23:37:13Z"
   },
   {
     "blocked_reason": null,

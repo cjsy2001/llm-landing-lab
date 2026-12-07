@@ -36,8 +36,26 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest -q
 
+  smoke-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run hrbot ingest data/corpus
+      - run: uv run hrbot eval --mode rag --limit 10
+      - name: check the report against the stub baseline
+        run: |
+          MIN_HIT=$(jq -er '.stub_rag_hit_limit10' eval/baselines.json)
+          uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit "$MIN_HIT" eval/reports/stub/latest-rag.json
+
   ci-gate:
-    needs: [lint, test]
+    needs: [lint, test, smoke-eval]
     if: always()
     runs-on: ubuntu-latest
     steps:

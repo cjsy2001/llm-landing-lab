@@ -1126,5 +1126,13 @@
     "recorded_at": "2026-12-07T23:36:21Z",
     "seq": 1,
     "sha256": "0f2de81614299ab4ffa58f09a67ed092c78d5e47229f591c494df142ea6d1b0a"
+  },
+  {
+    "bytes": 2077,
+    "local_id": "T021",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-07T23:37:13Z",
+    "seq": 1,
+    "sha256": "6668d991ca53e0e99224e182d8d80fda2924baf0286b84b08cfc3e49883861e5"
   }
 ]

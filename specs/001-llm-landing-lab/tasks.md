@@ -106,7 +106,7 @@
   - objective: comparable per-mode scores (US4, D-007)
   - plan: runner.py (in-process calls, `latency_ms` from question to final answer, the `TEMPERATURE` setting passed to answer and judge calls and recorded in `params`), metrics.py, judge.py with prompts/judge_v1.md, report.py writing `<out>/<run_id>.json`, `.md` and the `latest-<mode>` copies with `counts`; `--mode --set --subset --limit --out`; `scripts/check_eval.py`; tune the stub `RELEVANCE_THRESHOLD` on the `dev` cases and store it in `config.py`; measure the stub retrieval hit rate on `--limit 10` and store it in `eval/baselines.json`; wire `make eval`
   - tests: `uv run pytest tests/unit/test_eval.py -q` and `make eval MODE=rag LIMIT=10 && uv run python scripts/check_eval.py --schema-only eval/reports/stub/latest-rag.json` exits 0
-- [ ] T021 [US4] Add the smoke-eval job to .github/workflows/ci.yml (FR-009, FR-014) {sonnet/medium}
+- [X] T021 [US4] Add the smoke-eval job to .github/workflows/ci.yml (FR-009, FR-014) {sonnet/medium}
   - objective: every PR runs a small eval on the stub provider
   - plan: job runs `hrbot eval --mode rag --limit 10` and `scripts/check_eval.py --schema-only --max-refused 0 --min-hit` with the value from `eval/baselines.json`; SHA-pinned actions; add `smoke-eval` to `ci-gate`'s `needs`
   - tests: `uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit "$(uv run python -c 'import json;print(json.load(open("eval/baselines.json"))["stub_rag_hit_limit10"])')" eval/reports/stub/latest-rag.json` exits 0; `bash scripts/check_workflows.sh` exits 0

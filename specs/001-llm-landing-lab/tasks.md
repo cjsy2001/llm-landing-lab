@@ -60,11 +60,11 @@
 
 ## Phase 3: US2 Ingest
 
-- [ ] T011 [US2] Check the pypdf 7.0.0 changelog and write ingest tests in tests/unit/test_chunk.py and tests/integration/test_ingest_idempotent.py (FR-001, FR-002) {sonnet/medium}
+- [X] T011 [US2] Check the pypdf 7.0.0 changelog and write ingest tests in tests/unit/test_chunk.py and tests/integration/test_ingest_idempotent.py (FR-001, FR-002) {sonnet/medium}
   - objective: lock chunking and idempotency behaviour (SC-002) and catch pypdf 7 API changes before parsing is written
   - plan: note any breaking change from the pypdf changelog in the pypdf row of verification.md (not in research.md, D-019); tests for heading-aware chunking at ≤ 3,200 characters, 100-character overlap, chunk ids per data-model.md (two identical chunks in one document get different ids), re-ingest unchanged = 0 added, changed doc replaced, removed doc deleted, the default index path differs per provider (`hr-stub.sqlite` vs `hr-azure.sqlite`), an ingest of `data/corpus` yields no document or chunk whose document id starts with `_planted/` or `_` (M16), and an ingest with `data/corpus/_planted` as the root does index the planted documents
   - tests: `uv run pytest tests/unit/test_chunk.py tests/integration/test_ingest_idempotent.py -q` fails only on missing code; `grep -E '^\| pypdf' specs/001-llm-landing-lab/verification.md | grep -c pending` prints 0
-- [ ] T012 [US2] Implement ingest in src/hrbot/ingest/ and the hrbot ingest command in src/hrbot/cli.py (FR-001, FR-002) {sonnet/medium}
+- [X] T012 [US2] Implement ingest in src/hrbot/ingest/ and the hrbot ingest command in src/hrbot/cli.py (FR-001, FR-002) {sonnet/medium}
   - objective: Markdown and PDF corpus to index, idempotently
   - plan: parse.py (front matter, pypdf), chunk.py, pipeline.py upsert with added/unchanged/removed counts; the walk skips every directory below the corpus root whose name starts with `_`, so `data/corpus/_planted/` is never in a default index (plan.md § Ingest "Skipped directories"); the index path comes from `INDEX_PATH` (one file per provider) unless `--index` is given; CLI prints the counts; wire `make ingest`
   - tests: `uv run pytest tests/unit/test_chunk.py tests/integration/test_ingest_idempotent.py -q` and `make ingest` twice prints `added=0` the second time and leaves `data/index/hr-stub.sqlite`; `uv run python -c "import sqlite3; print(sqlite3.connect('data/index/hr-stub.sqlite').execute('select count(*) from documents where substr(id, 1, 1) = char(95)').fetchone()[0])"` prints 0 (no document id starts with an underscore)

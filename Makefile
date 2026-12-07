@@ -35,8 +35,11 @@ setup: ## install the secret-scanning git hook
 gitleaks: ## full-history secret scan (docker)
 	docker run --rm -v "$(CURDIR):/repo" -w /repo zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git --redact --no-banner --config .gitleaks.toml
 
-run: ## start the API locally with the stub provider
-	@echo "run: not yet (the API does not exist yet)"
+PORT ?= 8000
+
+run: ## ingest, then serve the API on 127.0.0.1 (PORT=8000; stub provider unless PROVIDER is set)
+	uv run hrbot ingest data/corpus
+	uv run uvicorn hrbot.api.app:create_app --factory --host 127.0.0.1 --port $(PORT)
 
 ingest: ## build the local index from data/corpus (PROVIDER=stub unless set)
 	uv run hrbot ingest data/corpus
@@ -50,8 +53,9 @@ domain-check: ## run the HR-domain gate check
 test: ## run the pytest suites
 	uv run pytest -q
 
-lint: ## run ruff
+lint: ## run ruff and mypy
 	uv run ruff check .
+	uv run mypy
 
 shellcheck: ## ShellCheck over scripts/*.sh (container, pinned by digest)
 	@if [ -z "$(wildcard scripts/*.sh)" ]; then echo "shellcheck: no scripts yet"; \
@@ -60,8 +64,8 @@ shellcheck: ## ShellCheck over scripts/*.sh (container, pinned by digest)
 scan: ## gitleaks, OSV-Scanner, hadolint, Trivy
 	@echo "scan: not yet (only 'make gitleaks' exists so far)"
 
-smoke-local: ## local smoke check
-	@echo "smoke-local: not yet (scripts/smoke_local.sh does not exist yet)"
+smoke-local: ## local smoke check: stub ingest, start the app, ask one question, stop the app
+	bash scripts/smoke_local.sh
 
 tf-init: ## terraform init
 	@echo "tf-init: not yet (infra/ does not exist yet)"

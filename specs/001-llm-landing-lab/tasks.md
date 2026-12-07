@@ -49,7 +49,7 @@
   - objective: one interface for stub and Azure providers (D-001, D-005)
   - plan: pydantic-settings `Settings` (no secret fields) with the variables in plan.md § Azure resources "Runtime settings" plus the ones in "Other settings" in the same section: `INDEX_PATH` (default `data/index/hr-<provider>.sqlite`), per-provider `RELEVANCE_THRESHOLD` (stub starts at `0.10`, Azure at `0.0`), per-provider `DOMAIN_THRESHOLD` (Azure starts at `-1.0`; the stub value is set in T023, until then `-1.0`), `TEMPERATURE` (default `0`), `MEMORY_MAX_TURNS`, `AGENT_MAX_STEPS`, `DEMO_PRINCIPAL_ID`, `DEMO_EMPLOYEE_ID`; `ChatProvider` / `EmbeddingProvider` protocols (`complete` takes an optional `temperature`), `StubProvider` per plan.md § Provider interface, including the judge-prompt branch
   - tests: `uv run pytest tests/unit/test_stub_provider.py tests/unit/test_config.py -q`, including a test that every variable of the two settings tables in plan.md § Azure resources is a field of `Settings` with the listed default
-- [ ] T009 Implement the SQLite vector store in src/hrbot/index/store.py (FR-001, FR-002) {sonnet/medium}
+- [X] T009 Implement the SQLite vector store in src/hrbot/index/store.py (FR-001, FR-002) {sonnet/medium}
   - objective: the embedded index chosen in D-006
   - plan: schema per data-model.md, float32 blobs, exact cosine search in numpy, meta table with provider id and dimension
   - tests: `uv run pytest tests/unit/test_store.py -q`

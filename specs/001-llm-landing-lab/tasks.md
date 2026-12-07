@@ -71,7 +71,7 @@
 
 ## Phase 4: US1 Basic RAG
 
-- [ ] T013 [US1] Write tests for retrieval, citations, the I-don't-know path, memory, the principal and the API in tests/ (FR-003, FR-004, FR-005) {sonnet/medium}
+- [X] T013 [US1] Write tests for retrieval, citations, the I-don't-know path, memory, the principal and the API in tests/ (FR-003, FR-004, FR-005) {sonnet/medium}
   - objective: fix the stage-1 behaviour, including SC-001 and conversation isolation (D-014)
   - plan: threshold drops weak chunks; the two anchor tests of plan.md § RAG (the parental-leave question keeps ≥ 1 citation; "What is the boiling point of tungsten?" gets IDK); no passages → IDK with zero citations and no LLM call; `[n]` markers resolve to citations; memory bounded and TTL-evicted; a second principal with the same `conversation_id` sees no turns; prior turns reach the answer prompt and the previous question reaches the retrieval query; `X-MS-CLIENT-PRINCIPAL` is ignored unless `ENV=azure`; with `ENV=azure` a missing header, a header that is not base64 JSON and a header without an object id each give 401 `{"detail":"unauthenticated"}` and never the demo principal (L40); `mode=agentic` gives 422 with the detail of contracts/api.md (L43); `POST /v1/ask` contract per contracts/api.md; `tests/integration/test_local_smoke.py` for the parental-leave question
   - tests: `uv run pytest -q` fails only on missing code

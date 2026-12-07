@@ -13,10 +13,11 @@ dependencies = [
     "numpy==2.5.4",
     "pypdf==7.0.0",
     "httpx==0.28.1",
+    "pydantic-settings==2.16.4",
 ]
 
 [project.scripts]
-hrbot = "hrbot:main"
+hrbot = "hrbot.cli:main"
 
 [dependency-groups]
 dev = [

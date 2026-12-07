@@ -1,0 +1,12 @@
+[
+  {"id": "E-1001", "start_date": "2023-04-01", "leave_balances": {"vacation": 12.5, "sick": 5, "parental": 0}, "carryover_cap_days": 5},
+  {"id": "E-1002", "start_date": "2025-09-15", "leave_balances": {"vacation": 3.75, "sick": 8, "parental": 0}, "carryover_cap_days": 5},
+  {"id": "E-1003", "start_date": "2012-09-10", "leave_balances": {"vacation": 19.25, "sick": 2, "parental": 0}, "carryover_cap_days": 8},
+  {"id": "E-1004", "start_date": "2021-01-04", "leave_balances": {"vacation": 21, "sick": 7, "parental": 6}, "carryover_cap_days": 5},
+  {"id": "E-1005", "start_date": "2019-06-17", "leave_balances": {"vacation": 8, "sick": 0, "parental": 0}, "carryover_cap_days": 5},
+  {"id": "E-1006", "start_date": "2024-02-19", "leave_balances": {"vacation": 14.5, "sick": 6.5, "parental": 16}, "carryover_cap_days": 5},
+  {"id": "E-1007", "start_date": "2015-02-01", "leave_balances": {"vacation": 26, "sick": 4, "parental": 0}, "carryover_cap_days": 8},
+  {"id": "E-1008", "start_date": "2026-03-02", "leave_balances": {"vacation": 11.25, "sick": 6.67, "parental": 0}, "carryover_cap_days": 5},
+  {"id": "E-1009", "start_date": "2020-10-05", "leave_balances": {"vacation": 0, "sick": 8, "parental": 0}, "carryover_cap_days": 5},
+  {"id": "E-1010", "start_date": "2017-11-13", "leave_balances": {"vacation": 17.5, "sick": 3, "parental": 0}, "carryover_cap_days": 5}
+]

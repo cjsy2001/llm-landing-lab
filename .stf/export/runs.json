@@ -98,5 +98,45 @@
     "started_at": "2026-12-07T15:18:40Z",
     "status": "completed",
     "summary": "Phase 1: Setup complete (T001-T006 done, checkpoint at commit 4ce1ea8). D-024 records the tfenv selection of Terraform 1.17.1. Three assumptions failed with research.md fallbacks (A-013, A-023, A-031). stf_verify clean after T001, T003 and T005 were re-recorded against the committed files."
+  },
+  {
+    "completed_at": "2026-12-07T20:22:29Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261207-2",
+    "seq": 1,
+    "session_id": "2fb76e34-b434-4f71-a49b-b8625359fca0",
+    "started_at": "2026-12-07T20:12:33Z",
+    "status": "completed",
+    "summary": "Phase 2: Foundational complete (T007-T010): unit tests, settings and provider interface with the stub, SQLite vector store, synthetic corpus and eval set; 78 tests pass; checkpoint at a03c18b."
+  },
+  {
+    "completed_at": "2026-12-07T20:46:50Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261207-3",
+    "seq": 1,
+    "session_id": "f59a96da-07d9-43b0-939a-ec83690eb96b",
+    "started_at": "2026-12-07T20:40:33Z",
+    "status": "completed",
+    "summary": "Phase 3: US2 Ingest complete (T011, T012): ingest tests, pypdf 7.0.0 check, src/hrbot/ingest/ and the hrbot ingest command; 124 tests pass; commits 55dc876 and d643e9c, local only."
+  },
+  {
+    "completed_at": "2026-12-07T22:21:01Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261207-4",
+    "seq": 1,
+    "session_id": "583e1a4e-1268-43ca-96bb-c36bf506ad81",
+    "started_at": "2026-12-07T22:05:09Z",
+    "status": "completed",
+    "summary": "Phase 4 US1 Basic RAG: T013-T017 done in six commits (2b55e8f..d3a00a4); 246 tests pass and make smoke-local is ok. T018 (push, stage 1 PR, tag) waits for the owner."
+  },
+  {
+    "completed_at": "2026-12-07T23:08:13Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261207-5",
+    "seq": 1,
+    "session_id": "583e1a4e-1268-43ca-96bb-c36bf506ad81",
+    "started_at": "2026-12-07T23:06:09Z",
+    "status": "completed",
+    "summary": "T018 first half: branch pushed and stage 1 PR #2 opened after the owner approved; CI lint failed on import order (stale local ruff cache), fixed in fc0d049, all four checks pass. T018 stays in progress until the owner merges and stage-1 is tagged."
   }
 ]

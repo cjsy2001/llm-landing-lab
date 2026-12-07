@@ -1,14 +1,14 @@
 [
   {
     "blocked_reason": null,
-    "completed_at": "2026-12-07T17:36:34Z",
+    "completed_at": "2026-12-07T18:17:36Z",
     "effort": "low",
     "execution_plan": "owner: needs `sudo`. Add the keyring and apt source per developer.hashicorp.com/terraform/install, `apt-get install terraform=1.17.1-*`, record the key fingerprint printed by `gpg --show-keys`",
     "local_id": "T001",
     "model_tier": "haiku",
     "objective": "the machine has Terraform 0.13.7; the azure rules require ≥ 1.6 (research.md R-10)",
     "ordinal": 1,
-    "output": "Failing check first: `terraform version` printed `Terraform v0.13.7` (tfenv shim, .bashrc default). The owner ran the install with sudo: replaced the HashiCorp apt keyring (the old key failed apt-get update with NO_PUBKEY FC9CA96ACA026560 after HashiCorp's September 2026 key rotation), `apt-get install terraform=1.17.1-*` (installed 1.17.1-1 to /usr/bin/terraform), and linked it into tfenv as /usr/local/lib/tfenv/versions/1.17.1/terraform. Passing check, run by me in this session: `TFENV_TERRAFORM_VERSION=1.17.1 terraform version` prints `Terraform v1.17.1 on linux_amd64`; `/usr/bin/terraform version` prints the same. Departure from the task wording (D-024): a bare `terraform version` in a plain shell still prints v0.13.7, because the machine default is kept for the owner's other work; this repo selects 1.17.1 with TFENV_TERRAFORM_VERSION=1.17.1 (set for Claude sessions in the uncommitted .claude/settings.local.json). Key fingerprint from `gpg --show-keys`: D55C 0D1A C78A 8D81 26CB 631C FC9C A96A CA02 6560 (created 2026-09-09, expires 2031-09-08), matched against hashicorp.com/trust/security. Recorded in verification.md (Values, T001 row); evidence EV for D-024. Note: apt's candidate is now 1.17.3-1, so an unpinned upgrade would move the binary off 1.17.1.",
+    "output": "Re-recorded against the committed file (commit 4ce1ea8): the first record hashed a version of verification.md that T005 and T006 changed before any commit, so stf_verify found that content nowhere and marked the task blocked. The work is unchanged. Failing check first: `terraform version` printed `Terraform v0.13.7` (tfenv shim, .bashrc default). The owner ran the install with sudo: replaced the HashiCorp apt keyring (the old key failed apt-get update with NO_PUBKEY FC9CA96ACA026560 after HashiCorp's September 2026 key rotation), `apt-get install terraform=1.17.1-*` (1.17.1-1 at /usr/bin/terraform), linked into tfenv as /usr/local/lib/tfenv/versions/1.17.1/terraform. Passing check, re-run now: `TFENV_TERRAFORM_VERSION=1.17.1 terraform version` prints `Terraform v1.17.1`; the T001 row is in verification.md (Values). Departure from the task wording (D-024, EV-002): a bare `terraform version` in a plain shell still prints v0.13.7; this repo selects 1.17.1 with TFENV_TERRAFORM_VERSION=1.17.1 (the Makefile exports it). Key fingerprint from `gpg --show-keys`: D55C 0D1A C78A 8D81 26CB 631C FC9C A96A CA02 6560 (created 2026-09-09, expires 2031-09-08), matched against hashicorp.com/trust/security. apt's candidate is 1.17.3-1, so an unpinned upgrade would move the binary off 1.17.1.",
     "parallel": 0,
     "phase": "Phase 1: Setup",
     "requirements": [
@@ -20,7 +20,7 @@
     "story": null,
     "tests_command": "TFENV_TERRAFORM_VERSION=1.17.1 terraform version",
     "title": "Install Terraform 1.17.1 locally from the HashiCorp apt repo",
-    "updated_at": "2026-12-07T17:36:34Z"
+    "updated_at": "2026-12-07T18:17:36Z"
   },
   {
     "blocked_reason": null,
@@ -48,14 +48,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": "2026-12-07T17:40:10Z",
+    "completed_at": "2026-12-07T18:17:43Z",
     "effort": "low",
     "execution_plan": "keep `setup` and `gitleaks`; add `help doctor run ingest eval domain-check test lint shellcheck scan smoke-local tf-init tf-plan deploy teardown doccheck` (stubs that print \"not yet\" where the code does not exist); `doctor` exits 1 and names the tool if `uv`, `docker`, `jq`, `gh`, `az` or `terraform` (≥ 1.6) is missing; `shellcheck` runs the ShellCheck container over `scripts/*.sh` (exit 0 when there is no script yet) and a `YQ` variable holds the `docker run` command for the yq container, both images at their current stable release tag written as `tag@sha256:…` (digest read with `docker buildx imagetools inspect`); `.env.example` with the placeholders listed in plan.md § Repository layout; `.gitignore` gets `data/index/`, `eval/reports/*` with `!eval/reports/latest-*.json` and `!eval/reports/latest-*.md`, `*.tfplan`, `plan.json`",
     "local_id": "T003",
     "model_tier": "sonnet",
     "objective": "one-command entry points readers and CI share; generated and sensitive files stay out of git",
     "ordinal": 3,
-    "output": "Failing checks first: `make help`, `make doctor`, `make shellcheck` each exited 2 (\"No rule to make target\"); the digest grep printed 0; `git check-ignore` failed at data/index/hr-stub.sqlite. Changed: Makefile (all 18 targets of plan.md § Repository layout with `help` generated from `## ` comments; `doctor` names a missing tool and fails, and fails if terraform < 1.6; `shellcheck` and the `YQ` variable use containers pinned as koalaman/shellcheck:v0.12.0@sha256:58f379f5… and mikefarah/yq:4.54.3@sha256:78341875…; `export TFENV_TERRAFORM_VERSION := 1.17.1` per D-024; `test` and `lint` call uv; the other new targets are \"not yet\" stubs that exit 0), .env.example (the six placeholders from plan.md, no values), .gitignore (data/index/, eval/reports/* with the two latest-* exceptions, *.tfplan, plan.json, .mypy_cache/, .ruff_cache/). Re-run by the orchestrator in this session: `make help` lists 18 targets; `make doctor` prints \"doctor: ok (terraform 1.17.1)\" exit 0, also with TFENV_TERRAFORM_VERSION=0.13.7 in the environment and with it unset; `make shellcheck` exit 0 (\"no scripts yet\"); the grep prints 2; the three generated paths are ignored and eval/reports/latest-rag.json is not; `make gitleaks`: 1 commit scanned, no leaks found, exit 0 (it scans committed history only; the new files are not committed yet). `docker buildx imagetools inspect` of both tags prints the pinned digests as OCI image indexes. Notes: a failing `doctor` exits 1 in the recipe, which make reports as exit 2; `make test` exits 2 until the first test exists (pytest exit 5); `make shellcheck` has not yet run against a real script. Worked by a sonnet subagent.",
+    "output": "Re-recorded against the committed files (commit 4ce1ea8): the first record hashed a Makefile that T004 changed before any commit (gitleaks digest, print-yq-image), so stf_verify found that content nowhere and marked the task blocked. The work is unchanged. Failing checks first: `make help`, `make doctor`, `make shellcheck` each exited 2 (\"No rule to make target\"); the digest grep printed 0; `git check-ignore` failed at data/index/hr-stub.sqlite. Changed: Makefile (all 18 targets of plan.md § Repository layout, `help` from `## ` comments; `doctor` names a missing tool and fails, and fails if terraform < 1.6; ShellCheck and yq containers pinned as koalaman/shellcheck:v0.12.0@sha256:58f379f5… and mikefarah/yq:4.54.3@sha256:78341875…; `export TFENV_TERRAFORM_VERSION := 1.17.1` per D-024; stubs print \"not yet\"), .env.example (six placeholders, no values), .gitignore (data/index/, eval/reports/* with the two latest-* exceptions, *.tfplan, plan.json, caches). Re-run now on the committed tree: `make help` lists 18 targets; `make doctor` prints \"doctor: ok (terraform 1.17.1)\"; `make shellcheck` exit 0 (it now checks scripts/check_workflows.sh); the digest grep prints 2; plan.json is ignored. Earlier in this session also: doctor passes with TFENV_TERRAFORM_VERSION=0.13.7 in the environment and with it unset; eval/reports/latest-rag.json is not ignored; `make gitleaks` no leaks. Notes: a failing `doctor` exits 1 in the recipe, which make reports as 2; `make test` is red until the first test exists. Worked by a sonnet subagent.",
     "parallel": 1,
     "phase": "Phase 1: Setup",
     "requirements": [
@@ -67,7 +67,7 @@
     "story": null,
     "tests_command": "make help; make doctor; make shellcheck; grep -cE '(shellcheck|yq)[^ ]*@sha256:' Makefile; git check-ignore -q <paths>; make gitleaks",
     "title": "Add Makefile targets, .env.example and .gitignore entries",
-    "updated_at": "2026-12-07T17:40:10Z"
+    "updated_at": "2026-12-07T18:17:43Z"
   },
   {
     "blocked_reason": null,
@@ -94,14 +94,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": "2026-12-07T17:41:05Z",
+    "completed_at": "2026-12-07T18:17:50Z",
     "effort": "medium",
     "execution_plan": "query prices.azure.com for each † row and gpt-5.4-mini GlobalStandard; read the azure-monitor-opentelemetry PyPI page; read the Container Apps auth docs for any charge; read the current Trivy release and its advisory status, and check on the filtering page of that version that the plain `.trivyignore` still takes `exp:` and comment lines (R-19; note it in the Trivy row); fill the matching rows of verification.md (status, date, source, result). Do not edit plan.md or research.md (D-019). If the idle total would exceed the $30 target, stop: that is a plan reopen",
     "local_id": "T005",
     "model_tier": "sonnet",
     "objective": "research.md prices marked † and assumptions A-010, A-011, A-017 must be confirmed before deploy (SC-010); the Trivy version and the azure-monitor-opentelemetry version are still unread",
     "ordinal": 5,
-    "output": "Failing check first: the rows A-010, A-011, A-017 and the four T005 Values rows were all `pending`. A sonnet subagent queried the sources and filled the rows in verification.md (all `verified`, dated 2026-12-07, each with a URL or command). Results: every † price matches research.md (AI Search Basic $0.101/h = $73.73/mo; ACR Basic $0.1666/day = $5.07/mo; Cosmos serverless $0.25 per 1M RU; PostgreSQL B1MS compute $0.017/h = $12.41/mo, and research.md's $16.09 equals that plus 32 GB of storage at $0.115, the 32 GB being an inference; Storage Hot LRS $0.0184/GB). gpt-5.4-mini Global: $0.75 input / $4.50 output per 1M tokens (A-010). Container Apps built-in auth: the docs page states no charge (A-011 verified on silence, not on an explicit \"free\"). azure-monitor-opentelemetry 1.8.12, Python >= 3.10 (A-017, metadata only; T042 exercises it). Trivy v0.77.0 (2026-12-01), trivy-action v0.36.0; no listed advisory covers these versions; the v0.77.0 filtering doc still shows plain `.trivyignore` with `#` comments and `exp:` (R-19); difference from R-19: the plain file's support table now also lists licenses. Idle month recomputed ≈ $0.01 (≈ $5.08 with the ACR fallback), under the $30 target, so no plan reopen. Re-run by the orchestrator in this session: the pending count for A-010/A-011/A-017 prints 0; plan.md and research.md still have the hashes in .stf/export/specs.json; spot checks against the live sources agree (Retail Prices API: `5.4 mini Opt Gl` 4.5 per 1M, ACR `Basic Registry Unit` 0.1666 per day; PyPI azure-monitor-opentelemetry 1.8.12; GitHub latest Trivy release v0.77.0 published 2026-12-01). Not re-checked: the trivy-action SHA in R-11. The same file holds T001's row; its recorded hash for T001 is superseded by this write.",
+    "output": "Re-recorded against the committed file (commit 4ce1ea8): the first record hashed a version of verification.md that T006 changed before any commit, so stf_verify found that content nowhere and marked the task blocked. The work is unchanged. Failing check first: rows A-010, A-011, A-017 and the four T005 Values rows were `pending`. A sonnet subagent queried the sources and filled them (all `verified`, 2026-12-07, each with a URL or command). Results: every † price matches research.md (AI Search Basic $73.73/mo; ACR Basic $5.07/mo; Cosmos serverless $0.25 per 1M RU; PostgreSQL B1MS $12.41/mo compute, $16.09 with an inferred 32 GB of storage; Storage Hot LRS $0.0184/GB). gpt-5.4-mini Global $0.75 input / $4.50 output per 1M tokens (A-010). Container Apps built-in auth: the page states no charge (A-011, on silence). azure-monitor-opentelemetry 1.8.12 (A-017, metadata only). Trivy v0.77.0, trivy-action v0.36.0, no listed advisory covers them; plain `.trivyignore` still takes `#` comments and `exp:` (R-19). Idle month ≈ $0.01 (≈ $5.08 with the ACR fallback), under the $30 target. Re-run now: the pending count for A-010/A-011/A-017 prints 0 and the four Values rows are `verified`; earlier in this session the frozen-file hash check passed and spot checks against the live sources agreed (Retail Prices API, PyPI, GitHub releases). Not re-checked: the trivy-action SHA in R-11.",
     "parallel": 1,
     "phase": "Phase 1: Setup",
     "requirements": [
@@ -113,7 +113,7 @@
     "story": null,
     "tests_command": "grep -E '^\\| (A-010|A-011|A-017) ' specs/001-llm-landing-lab/verification.md | grep -c pending; for f in plan.md research.md; do grep -q \"$(sha256sum < specs/001-llm-landing-lab/$f | cut -d' ' -f1)\" .stf/export/specs.json || exit 1; done",
     "title": "Re-query Azure prices and package versions and record them in specs/001-llm-landing-lab/verification.md",
-    "updated_at": "2026-12-07T17:41:05Z"
+    "updated_at": "2026-12-07T18:17:50Z"
   },
   {
     "blocked_reason": null,

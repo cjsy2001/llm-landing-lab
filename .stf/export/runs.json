@@ -90,13 +90,13 @@
     "summary": "Fourth analyze of spec 001: 88/100, 0 High, 1 Medium (M18), 8 Low (L51..L58); gate passed, phase done."
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-07T18:17:58Z",
     "kind": "implement",
     "run_key": "implement-001-20261207-1",
     "seq": 1,
     "session_id": "fcdf1db4-5e43-4f13-a074-d18d94c779e9",
     "started_at": "2026-12-07T15:18:40Z",
-    "status": "open",
-    "summary": "Phase 1 Setup, starting with T001 (Terraform 1.17.1 install, owner sudo)"
+    "status": "completed",
+    "summary": "Phase 1: Setup complete (T001-T006 done, checkpoint at commit 4ce1ea8). D-024 records the tfenv selection of Terraform 1.17.1. Three assumptions failed with research.md fallbacks (A-013, A-023, A-031). stf_verify clean after T001, T003 and T005 were re-recorded against the committed files."
   }
 ]

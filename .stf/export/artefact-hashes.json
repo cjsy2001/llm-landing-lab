@@ -1,11 +1,11 @@
 [
   {
-    "bytes": 3126,
+    "bytes": 27763,
     "local_id": "T001",
     "path": "specs/001-llm-landing-lab/verification.md",
-    "recorded_at": "2026-12-07T17:36:34Z",
+    "recorded_at": "2026-12-07T18:17:36Z",
     "seq": 1,
-    "sha256": "40ebdc6c273926f455fd73ef7a70d648706e54e26e4d54c8966412fb0d0134d2"
+    "sha256": "21593435258a4e5a3922c04503033ffb0b427a9d0a9f64332d5b19c111e97b1a"
   },
   {
     "bytes": 5,
@@ -43,7 +43,7 @@
     "bytes": 252,
     "local_id": "T003",
     "path": ".env.example",
-    "recorded_at": "2026-12-07T17:40:10Z",
+    "recorded_at": "2026-12-07T18:17:43Z",
     "seq": 1,
     "sha256": "05b84954349e6101c8d887d7438456c17c7dfb334beef11841ae2c0453876d59"
   },
@@ -51,17 +51,17 @@
     "bytes": 521,
     "local_id": "T003",
     "path": ".gitignore",
-    "recorded_at": "2026-12-07T17:40:10Z",
+    "recorded_at": "2026-12-07T18:17:43Z",
     "seq": 1,
     "sha256": "c07a0ae0d90b4fa7525ee188f7aced5c4e9cf58a14a23289ad29baf7edb1d0cc"
   },
   {
-    "bytes": 3315,
+    "bytes": 3541,
     "local_id": "T003",
     "path": "Makefile",
-    "recorded_at": "2026-12-07T17:40:10Z",
+    "recorded_at": "2026-12-07T18:17:43Z",
     "seq": 1,
-    "sha256": "b1abff91c13fa9243f9fd0e14a7545370b13b61fc18aafe4b3570f35050cbf27"
+    "sha256": "908f9b43987b05f48fe7e223dfd695ba623a0f6860275e6f623971356caa7316"
   },
   {
     "bytes": 645,
@@ -120,12 +120,12 @@
     "sha256": "9f67a0f4e195be25517476352e8416bee2cac5c9f3b3c1ab7f85c7eb38a35615"
   },
   {
-    "bytes": 6923,
+    "bytes": 27763,
     "local_id": "T005",
     "path": "specs/001-llm-landing-lab/verification.md",
-    "recorded_at": "2026-12-07T17:41:05Z",
+    "recorded_at": "2026-12-07T18:17:50Z",
     "seq": 1,
-    "sha256": "8dfefc05fe39372e16c80765c47e6d0b30b3cfef2e08b5e905f1cc29755539f9"
+    "sha256": "21593435258a4e5a3922c04503033ffb0b427a9d0a9f64332d5b19c111e97b1a"
   },
   {
     "bytes": 27763,

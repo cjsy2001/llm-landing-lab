@@ -3,6 +3,7 @@
 .stf/dashboard.html
 .stf/spec-page-*.html
 .stf/hub.html
+.stf/pages.json
 .stf/export/*.tmp-*
 
 # secrets & local state — never committed

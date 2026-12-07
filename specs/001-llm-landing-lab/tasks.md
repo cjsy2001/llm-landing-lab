@@ -91,7 +91,7 @@
   - objective: a reader runs stage 1 in one command and follows the chapter (US7)
   - plan: `make run` = ingest (stub) + uvicorn; `scripts/smoke_local.sh` is self-contained: stub ingest, start the app on a free port, wait for `/healthz`, POST the parental-leave question, require at least one citation, stop the app (also on failure); `make smoke-local` calls it; chapters follow the problem → change → commands → expected output → eval-numbers shape (stage 1 says the numbers arrive with the eval harness in stage 2 and names the results chapter of stage 3 without linking it); add their commands to `docs/doctest.yaml`
   - tests: `make test && make lint` pass; `make shellcheck` exits 0; with no server running, `make smoke-local` exits 0, prints at least one citation and leaves no `uvicorn` process behind; `grep -c '04-results.md' docs/01-basic-rag.md` prints 0
-- [ ] T018 [US1] Open the stage 1 pull request and tag stage-1 after its merge (FR-018) {haiku/low}
+- [~] T018 [US1] Open the stage 1 pull request and tag stage-1 after its merge (FR-018) {haiku/low}
   - objective: stage 1 is runnable from its tag (D-004, D-016)
   - plan: owner: approves the commit, the PR and the tag push, and merges. Open the PR for Phases 1 to 4 into `main`; after the merge, on a clean tree at the merged commit, `git tag -a stage-1 -m "Basic RAG"`
   - tests: `git tag -l 'stage-*'` lists `stage-1`; `git checkout stage-1 && make test && make smoke-local` passes

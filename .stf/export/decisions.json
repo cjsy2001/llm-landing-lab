@@ -1,1 +1,440 @@
-[]
+[
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-08T22:07:17Z",
+    "local_id": "D-001",
+    "rationale": "Native Azure resource, keyless auth via managed identity, single Terraform provider, fits NFR-001.",
+    "rejects": [
+      "ALT-001",
+      "ALT-002",
+      "ALT-003"
+    ],
+    "resolves": [
+      "OQ-001"
+    ],
+    "seq": 1,
+    "statement": "The deployed app uses Azure OpenAI for chat and embeddings via managed identity. Tests use a local stub behind the same provider interface (FR-016).",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Primary LLM provider: Azure OpenAI",
+    "updated_at": "2026-11-08T22:07:17Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-08T22:07:20Z",
+    "local_id": "D-002",
+    "rationale": "Owner's choice at clarify, per the azure rules. eastus2 has wide Azure OpenAI model availability (to be confirmed against the docs in research.md).",
+    "rejects": [
+      "ALT-004",
+      "ALT-005",
+      "ALT-006"
+    ],
+    "resolves": [
+      "OQ-002"
+    ],
+    "seq": 1,
+    "statement": "Region eastus2. Subscription: the owner's default az CLI subscription (its ID is never committed; CI gets it from a GitHub secret). Naming prefix llmlab (e.g. ca-llmlab-api). Resource group rg-stf-llm-landing-lab.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Azure region, subscription and naming prefix",
+    "updated_at": "2026-11-08T22:07:20Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-08T22:07:22Z",
+    "local_id": "D-003",
+    "rationale": "Keeps the demo reachable for a portfolio at near-zero idle cost. A VNet and private endpoints would add standing cost.",
+    "rejects": [
+      "ALT-007",
+      "ALT-008"
+    ],
+    "resolves": [
+      "OQ-003"
+    ],
+    "seq": 1,
+    "statement": "The API is exposed through public Container Apps ingress. Every request needs a Microsoft Entra ID token (FR-011), and the app scales to zero when idle.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "API exposure: public ingress with Entra ID auth",
+    "updated_at": "2026-11-08T22:07:22Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-08T22:43:32Z",
+    "local_id": "D-004",
+    "rationale": "Turns a reference repo into a hands-on lab without the cost or abuse risk of a public demo, and stays consistent with D-003.",
+    "rejects": [
+      "ALT-009",
+      "ALT-010",
+      "ALT-011"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "Readers get runnable code plus docs/00-04 chapters (problem, change, run commands, expected output, eval numbers per stage). Each increment is tagged stage-1..3 and runnable from its tag. The results chapter is generated from the eval reports (FR-017..FR-019).",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Reader experience: repo + tutorial chapters",
+    "updated_at": "2026-11-08T22:43:32Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-09T15:51:07Z",
+    "local_id": "D-005",
+    "rationale": "GA in eastus2, supports tools on Chat Completions, retires 2027-09-21; the older minis are not deployable on a fresh subscription; one API surface for RAG and agent mode; pinned versions keep eval runs reproducible (research.md R-01, R-02).",
+    "rejects": [
+      "ALT-012",
+      "ALT-013"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "Chat uses gpt-5.4-mini (2026-03-17) and embeddings use text-embedding-3-small (v1), both GlobalStandard in eastus2 with NoAutoUpgrade, called through the Azure OpenAI v1 API with the OpenAI client and Chat Completions + tools, authenticated with a managed-identity token for scope https://ai.azure.com/.default.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Models: gpt-5.4-mini + text-embedding-3-small on GlobalStandard, v1 API",
+    "updated_at": "2026-11-09T15:51:07Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-09T15:51:10Z",
+    "local_id": "D-006",
+    "rationale": "A few thousand chunks need no ANN; $0 idle; deterministic for eval; avoids pre-1.0/alpha stores (sqlite-vec, lancedb) and managed services that cost $16-74/month or need >=1,000 vectors (research.md R-03).",
+    "rejects": [
+      "ALT-014",
+      "ALT-015"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "The index is one SQLite file (stdlib sqlite3) with chunks keyed by content hash and float32 embeddings, searched by exact cosine in numpy behind a VectorStore interface; the deploy job builds it and bakes it into the image, read-only at runtime. Resolves assumption A-003.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Vector index: embedded SQLite + exact numpy search, baked into the image",
+    "updated_at": "2026-11-09T15:51:10Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-09T15:51:13Z",
+    "local_id": "D-007",
+    "rationale": "The loop and the metric definitions are what the lab teaches, so they stay visible; OpenAI documents the hand-rolled loop; ragas has stalled and azure-ai-evaluation is heavy (research.md R-07, R-08).",
+    "rejects": [
+      "ALT-016",
+      "ALT-017"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "The agent is an in-repo tool-calling loop capped by AGENT_MAX_STEPS, and evaluation is an in-repo harness (deterministic retrieval hit rate + a versioned LLM-judge prompt) through the same provider interface. Resolves assumptions A-007 and A-008.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Agent loop and eval judge are hand-rolled on the openai SDK",
+    "updated_at": "2026-11-09T15:51:13Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-09T15:51:15Z",
+    "local_id": "D-008",
+    "rationale": "The repo and image contents are public and synthetic; $0 versus ~$5.07/month; no extra identity (research.md R-06).",
+    "rejects": [
+      "ALT-018"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "The release image is pushed to ghcr.io/cjsy2001/llm-landing-lab and Container Apps deploys it by digest with no registry credentials. If a credential-free pull fails (A-014), fall back to ACR Basic with an AcrPull user-assigned identity.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Image registry: public GHCR, deployed by digest",
+    "updated_at": "2026-11-09T15:51:15Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-09T15:51:18Z",
+    "local_id": "D-009",
+    "rationale": "The default filter leaves document attack detection off and lets requests through unfiltered when the filter is unavailable (content_filter_error); the gate must fail closed (NFR-003); app detectors make SC-005 provable offline in CI (research.md R-09).",
+    "rejects": [
+      "ALT-019"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "The chat deployment uses a custom content-filter policy with document (indirect) attack detection on, and passages are sent in document-delimiter format. The app adds deterministic injection, HR-domain and PII guardrails, and maps content_filter (HTTP 400 / finish_reason) and content_filter_error to a refusal.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Guardrails: platform filter + app detectors, both fail-closed",
+    "updated_at": "2026-11-09T15:51:18Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-09T15:51:21Z",
+    "local_id": "D-010",
+    "rationale": "The March 2026 trivy-action/setup-trivy tag hijack (GHSA-69fq-xp46-6x23) showed tags are not immutable; one pin rule for all workflows; credential-free scan jobs limit what a compromised scanner can reach (research.md R-11, R-12).",
+    "rejects": [
+      "ALT-020"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "All GitHub Actions (first- and third-party) are pinned by full commit SHA with the tag in a comment. Scanners: gitleaks v8.30.1 Docker image, OSV-Scanner on uv.lock, Trivy (image + Terraform config) with an explicit Trivy version, hadolint. Scan jobs run with contents: read and no Azure credentials.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "CI supply chain: every action pinned by SHA; Trivy, OSV-Scanner, hadolint, gitleaks",
+    "updated_at": "2026-11-09T15:51:21Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-11-09T15:51:24Z",
+    "local_id": "D-011",
+    "rationale": "Least privilege per the security and azure rules (never subscription scope); user-assigned identities can be granted roles before the app exists; teardown stays one command (SC-009) (research.md R-10, R-15).",
+    "rejects": [],
+    "resolves": [],
+    "seq": 1,
+    "statement": "id-llmlab-app holds only Cognitive Services OpenAI User on the OpenAI account; id-llmlab-deploy (GitHub federated credential, subject environment:azure-prod) holds Contributor and Storage Blob Data Contributor scoped to rg-stf-llm-landing-lab plus constrained RBAC Administrator. A bootstrap script creates the RG, state storage, deploy identity and the llmlab-api Entra app; Terraform state lives in the spec RG, so teardown is one az group delete. No Key Vault (no runtime secrets).",
+    "status": "superseded",
+    "supersedes": [],
+    "title": "Identities and state: two user-assigned identities, RG-scoped roles, state in the spec RG",
+    "updated_at": "2026-12-04T17:41:02Z"
+  },
+  {
+    "consequences": "Role assignments take up to 5 minutes to apply, so the ingest step retries. If A-018 fails, bootstrap assigns Cognitive Services OpenAI User at RG scope instead.",
+    "corrects": [],
+    "created_at": "2026-12-04T17:41:02Z",
+    "local_id": "D-012",
+    "rationale": "Analysis H1: with one apply the first deploy cannot run (the index needs the embed deployment the same apply creates) and the deploy identity could not call embeddings at all because local auth is off. Two roots give a real ordering without -target. The added role is data-plane only and scoped to one account. A local eval with the owner's own identity needs no extra workflow or identity (M1). Everything else carries over from D-011.",
+    "rejects": [
+      "ALT-021",
+      "ALT-028"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "Terraform has two root modules with separate state keys in the spec RG: infra/platform (OpenAI account, deployments, content-filter policy, Log Analytics, App Insights, Container Apps environment, id-llmlab-app, role assignments) and infra/app (container app and its auth config, by image digest). The deploy applies platform, then ingests and builds the image, then applies app. id-llmlab-app holds Cognitive Services OpenAI User on the OpenAI account. id-llmlab-deploy (GitHub federated credential, subject environment:azure-prod) holds Contributor and Storage Blob Data Contributor scoped to rg-stf-llm-landing-lab, RBAC Administrator on the RG constrained to assigning Cognitive Services OpenAI User, and Cognitive Services OpenAI User on the OpenAI account so the deploy job can embed the corpus. An optional eval principal (the owner's object id, from a GitHub secret) gets the same data-plane role so the owner can run the Azure eval locally. Bootstrap creates the RG, state storage, deploy identity and the API app registration, and tags everything it creates. State stays in the spec RG; teardown is one az group delete. No Key Vault.",
+    "status": "accepted",
+    "supersedes": [
+      "D-011"
+    ],
+    "title": "Identities, state and a two-step apply: platform first, app after the image",
+    "updated_at": "2026-12-04T17:41:02Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-04T17:41:06Z",
+    "local_id": "D-013",
+    "rationale": "Analysis H2: US5 says CI builds, scans and deploys, but the deployed image was built separately from the one CI scans and nothing made the deploy wait. Scanning the exact digest inside the deploy workflow closes that, and the ruleset makes \"every job is required\" true.",
+    "rejects": [
+      "ALT-022"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "deploy.yml has four jobs in order: platform (apply infra/platform), image (ingest with Azure embeddings, build, push to GHCR), scan (hadolint, OSV-Scanner on uv.lock, Trivy on the pushed digest; no Azure credentials; fails closed) and app (needs scan; plan, IaC assertions on the plan JSON, apply infra/app with that digest, smoke). A repository ruleset on main requires a pull request and the ci and secrets checks; the azure-prod environment accepts deployments from main only.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Deploy gate: scan the digest that is deployed; protect main",
+    "updated_at": "2026-12-04T17:41:06Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-04T17:41:09Z",
+    "local_id": "D-014",
+    "rationale": "Owner's choice on 2026-12-04 (analysis M5): one authenticated caller must not continue another caller's conversation by sending its id. The plan also did not say how memory is used.",
+    "rejects": [
+      "ALT-023"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "Memory is keyed by (principal id, conversation_id). In Azure the principal id is the caller's Entra object id from the validated principal header; local runs use a fixed demo principal. The last MEMORY_MAX_TURNS turns go into the answer prompt as prior conversation, and the previous user question is appended to the retrieval query.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Conversation memory is keyed by principal and conversation id",
+    "updated_at": "2026-12-04T17:41:09Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-04T17:41:11Z",
+    "local_id": "D-015",
+    "rationale": "Owner's choice on 2026-12-04 (analysis M10): proves SC-009 and that bootstrap and deploy are repeatable. Cost: one extra deploy cycle and new GitHub secret values, because the deploy identity is re-created.",
+    "rejects": [
+      "ALT-024",
+      "ALT-025"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "After the first green deploy, the owner runs make teardown, the check confirms the resource group is gone (SC-009), then bootstrap and the deploy run again before the Azure eval and the stage-2 tag.",
+    "status": "superseded",
+    "supersedes": [],
+    "title": "Teardown is rehearsed before stage-2",
+    "updated_at": "2026-12-06T22:53:21Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-04T17:41:14Z",
+    "local_id": "D-016",
+    "rationale": "Owner's choice on 2026-12-04 (analysis L10). Tags sit on merged commits, and a merge to main triggers the Azure deploy once deploy.yml exists, so the merge points have to be explicit.",
+    "rejects": [
+      "ALT-026",
+      "ALT-027"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "Work reaches main through one PR per stage: stage 1 (Phases 1 to 4), stage 2 (Phases 5 to 7) and stage 3 (Phases 8 to 10). Each stage tag is placed on main after its merge. Stage 2 needs one extra small results PR, because the Azure eval numbers can only exist after the first deploy from main; stage-2 is tagged on that results merge.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "One pull request per stage",
+    "updated_at": "2026-12-04T17:41:14Z"
+  },
+  {
+    "consequences": "The purge needs a subscription-level permission, which only the owner's own account has; the deploy identity never runs teardown. A-025 to A-027 are verified in T006 and proven in T043.",
+    "corrects": [],
+    "created_at": "2026-12-06T22:53:21Z",
+    "local_id": "D-017",
+    "rationale": "Analysis 2 H3: a deleted Azure OpenAI account blocks its name for 48 hours unless purged and a soft-deleted workspace reserves its name for 14 days, so az group delete alone made the rehearsal's second deploy fail. The owner's choice of 2026-12-04 to rehearse before stage-2 stands (research.md R-18).",
+    "rejects": [
+      "ALT-029"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "make teardown is run by the owner with their own az login. While the resource group still exists it permanently deletes the Log Analytics workspace (delete --force), deletes and purges the Azure OpenAI account, then deletes the resource group and the llmlab-api app registration, and checks that the group is gone (SC-009) and that no oai-llmlab account is left in the deleted list. After the first green deploy the owner runs it once, then bootstrap and the deploy again, before the Azure eval and the stage-2 tag.",
+    "status": "accepted",
+    "supersedes": [
+      "D-015"
+    ],
+    "title": "Teardown releases the reserved names and is rehearsed before stage-2",
+    "updated_at": "2026-12-06T22:53:21Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [
+      "D-012",
+      "D-013"
+    ],
+    "created_at": "2026-12-06T22:53:26Z",
+    "local_id": "D-018",
+    "rationale": "Analysis 2 M13, M14, M15, L14, L18: the assertions ran only on the root that has no OpenAI account or role assignment; ci and secrets are workflow names, not check contexts; a missing ENV=azure would silently turn off conversation isolation. ci-gate is the owner's choice on 2026-12-06.",
+    "rejects": [
+      "ALT-031"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "deploy.yml asserts each Terraform plan before applying it: job platform and job app both run plan, terraform show -json, pytest tests/iac for that root, then apply; a plan that lacks an expected resource type fails. ci.yml ends with an aggregate job ci-gate (needs every other job, if: always(), fails unless all succeeded); the ruleset on main requires a pull request and exactly the contexts ci-gate and gitleaks, and protect.sh is run once, in T030. The container app sets ENV=azure and PROVIDER=azure plus the OpenAI endpoint, deployment names, identity client id and App Insights connection string; ENV and PROVIDER are asserted in the app plan and by the smoke check. The deploy identity's Storage Blob Data Contributor role is on the tfstate container, not the resource group. deploy.yml also has workflow_dispatch and a concurrency group that never cancels a running deploy.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Deploy pipeline corrections: both plans asserted, ci-gate required, runtime settings checked",
+    "updated_at": "2026-12-06T22:53:26Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-06T22:53:27Z",
+    "local_id": "D-019",
+    "rationale": "Analysis 2 M12: four tasks edited hashed plan artefacts, which stf_verify reports as drift on every later session. Owner's choice on 2026-12-06.",
+    "rejects": [
+      "ALT-030"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "Tasks that verify a fact (T005, T006, T011, T041) write the result to specs/001-llm-landing-lab/verification.md, which is not a lifecycle artefact. plan.md and research.md are not edited after the plan phase completes. A failed assumption uses the fallback already named in research.md; one without a fallback stops the task and the plan phase is reopened on purpose.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Verification results go to verification.md; plan artefacts stay frozen",
+    "updated_at": "2026-12-06T22:53:27Z"
+  },
+  {
+    "consequences": "If no Azure threshold meets the three checks on the test half, T044 stops and the plan phase is reopened.",
+    "corrects": [],
+    "created_at": "2026-12-07T04:15:51Z",
+    "local_id": "D-020",
+    "rationale": "Analysis 3 M17: the gate had no combination rule and no value for Azure, and nothing measured it. Owner's choice on 2026-12-07: both signals must miss, so a valid HR question phrased without a listed keyword is not refused, and borderline questions fall through to retrieval, where the relevance threshold gives \"I don't know\".",
+    "rejects": [
+      "ALT-032",
+      "ALT-033"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "A question is refused as off_topic only when it contains no term of the versioned HR keyword list and its embedding's cosine similarity to the corpus centroid is below DOMAIN_THRESHOLD. DOMAIN_THRESHOLD is a per-provider setting: the stub value is tuned in T023 and the Azure value starts at -1.0 (the similarity signal never refuses) until T044 tunes it. Tuning uses the dev half of a labelled set, eval/sets/domain-v1.jsonl (12 off-topic and 12 on-topic questions that avoid the keyword list). hrbot domain-check runs the test half through the rag pipeline and check_eval.py requires: no on-topic question refused, no off-topic question answered (each is refused or gets \"I don't know\"), and at least half of the off-topic questions refused by the gate. The check runs on the stub in CI and on Azure in T044. check_eval.py --max-refused 0 also fails an eval report in which an eval-set test case was refused.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "HR-domain gate: refuse only when keyword and similarity both miss; threshold per provider, measured",
+    "updated_at": "2026-12-07T04:15:51Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-07T04:15:57Z",
+    "local_id": "D-021",
+    "rationale": "Analysis 3 L49: the gates fail on HIGH and CRITICAL and nothing said how an unfixed finding or a deliberate setting (public ingress, D-003) is handled. Owner's choice on 2026-12-07. Each exception is visible in git with its reason, and renewing it is the review (research.md R-19).",
+    "rejects": [
+      "ALT-034",
+      "ALT-035"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "A HIGH or CRITICAL scanner finding fails the job unless it has its own entry in a committed ignore file: .trivyignore (one id per line with exp:YYYY-MM-DD and a \"# reason:\" comment line above it) for Trivy image and config findings, and osv-scanner.toml next to uv.lock ([[IgnoredVulns]] with id, effectiveUntil and reason) for OSV-Scanner. The expiry is at most 90 days ahead. Findings without a fix are not skipped as a class: Trivy never runs with ignore-unfixed. hadolint rules are ignored only inline, with the reason after a second #; there is no .hadolint.yaml ignore list. gitleaks has no exception file. scripts/check_workflows.sh fails on an entry with no reason or no expiry, an expiry more than 90 days ahead, ignore-unfixed set to true, or a hadolint ignore list; an expired entry stops applying, so the scanner fails again. T040 reviews every entry. The same files are used by ci.yml, deploy.yml and make scan.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Scanner exceptions are listed, reasoned and expire within 90 days",
+    "updated_at": "2026-12-07T04:15:57Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [
+      "D-012",
+      "D-019",
+      "D-008"
+    ],
+    "created_at": "2026-12-07T04:16:03Z",
+    "local_id": "D-022",
+    "rationale": "Analysis 3 L33, L37, L38, L40, L43, L44, L47: each was a place where two artefacts disagreed or a path was not followed to its end. Gates fail closed (security rule), so a missing principal in Azure must not fall back to a shared demo identity. The fallback list is a file, not a repository variable, so the choice is visible in git and needs no unverified fact about unset variables (research.md R-19).",
+    "rejects": [],
+    "resolves": [],
+    "seq": 1,
+    "statement": "(1) Teardown is not one az group delete: D-012's last sentence is replaced by D-017 (workspace force-delete, account delete and purge, group delete, app registration delete, two checks). (2) verification.md has five writers: T005, T006, T011, T041 and T043; T043 keeps the status \"verified\" for A-025..A-027 and A-034 and adds its evidence to the Note column. (3) The A-014 and A-018 fallbacks are selected by one list, the committed file infra/fallbacks.txt (values a014, a018; empty by default), which bootstrap reads and deploy.yml passes to both Terraform roots as var.fallbacks and to the plan assertions as --fallback; in the A-014 fallback bootstrap creates the registry, id-llmlab-app and the AcrPull and AcrPush assignments, so the deploy identity's role constraint and the role assertion are unchanged. (4) With ENV=azure, a request whose X-MS-CLIENT-PRINCIPAL header is missing or cannot be parsed gets 401 from the app; the demo principal is never used in Azure. (5) mode=agentic returns 422 until stage 3. (6) One TEMPERATURE setting (default 0) is used by the API and the eval.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Corrections after analysis 3: teardown clause, verification.md writers, fallback switch, fail-closed principal",
+    "updated_at": "2026-12-07T04:19:45Z"
+  },
+  {
+    "consequences": "plan.md § Guardrails \"Tuning\", the T023 and T044 plan lines and D-020 still carry the old sentence; this decision takes precedence, and T023 and T044 must be dispatched with it. The phrase \"If no Azure threshold passes\" in plan.md and D-020 now means: the one midpoint threshold does not meet the limits. L51..L58 of the same report are not covered here.",
+    "corrects": [
+      "D-020"
+    ],
+    "created_at": "2026-12-07T15:05:30Z",
+    "local_id": "D-023",
+    "rationale": "Analysis 4, M18: with the threshold exactly at the lowest on-topic dev similarity, any on-topic test question that scores below it is refused, and with 12 questions split 6 and 6 the lowest of the 12 is in the test half in about one case out of two, so the check failed by construction about half the time on either provider. The midpoint gives on-topic questions the largest margin that still refuses every off-topic dev question the old rule refused, needs no fixed number, and is the same rule for the stub and Azure. Owner's choice on 2026-12-07, recorded as a decision instead of a plan reopen because plan.md is frozen and the gate passed (88/100, 0 High).",
+    "rejects": [
+      "ALT-036",
+      "ALT-037",
+      "ALT-038"
+    ],
+    "resolves": [],
+    "seq": 1,
+    "statement": "The tuning sentence of D-020 and plan.md § Guardrails \"Tuning\" (\"the largest threshold at which no on-topic dev question is refused\") is replaced for both providers. On the dev half of eval/sets/domain-v1.jsonl, let L be the lowest similarity among the 6 on-topic questions and H the highest similarity among the off-topic questions that score below L. DOMAIN_THRESHOLD = (L + H) / 2. If no off-topic dev question scores below L, the similarity signal cannot separate the two groups and the task stops. T023 applies this to the stub and T044 to Azure; each records L, H and the threshold in its task outcome. The test half is run once per provider with that threshold; the threshold is not changed after the test half has been seen. If the three limits of the check (no on-topic refusal, no off-topic answer, at least half of the off-topic questions refused) are not met, the task stops and the plan phase is reopened. That stop rule now applies to the stub in T023 as it already did to Azure in T044. Everything else in D-020 stands: the both-signals-miss rule, the per-provider setting, the starting values, the domain set and the three limits.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "DOMAIN_THRESHOLD is tuned to the midpoint between off-topic and on-topic dev similarities",
+    "updated_at": "2026-12-07T15:05:30Z"
+  },
+  {
+    "consequences": "T001's test is read as `TFENV_TERRAFORM_VERSION=1.17.1 terraform version` prints `Terraform v1.17.1`. Claude sessions in this repo get the variable from .claude/settings.local.json (not committed); a plain shell does not, so the Makefile and scripts written in later tasks (T029, T030, T031 and any that run terraform) must set it themselves or the 0.13.7 default will run. CI is not affected: it installs its own Terraform. apt now offers 1.17.3-1 as the candidate; an unpinned `apt upgrade` would move /usr/bin/terraform off 1.17.1.",
+    "corrects": [],
+    "created_at": "2026-12-07T17:36:19Z",
+    "local_id": "D-024",
+    "rationale": "/usr/local/bin/terraform is a tfenv shim that comes before /usr/bin on PATH, and ~/.bashrc pins TFENV_TERRAFORM_VERSION=0.13.7, which the owner's other work needs. An apt install alone would leave a bare `terraform version` printing v0.13.7, so T001's test as worded cannot pass without changing the machine default. The owner chose \"apt + tfenv link\" on 2026-12-07. The old apt key (798A EC65 4E5C 1542 8C8E 42EE AA16 FCBC A621 E701) made apt-get update fail with NO_PUBKEY FC9CA96ACA026560.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 1,
+    "statement": "Terraform 1.17.1 is installed from the HashiCorp apt repo to /usr/bin/terraform (package 1.17.1-1) and linked into tfenv as /usr/local/lib/tfenv/versions/1.17.1/terraform. This repo selects it with the environment variable TFENV_TERRAFORM_VERSION=1.17.1. The machine default in ~/.bashrc stays 0.13.7. Every local Terraform command in this spec (Makefile targets, scripts, task tests) must either set TFENV_TERRAFORM_VERSION=1.17.1 or call /usr/bin/terraform. The HashiCorp apt keyring on the machine was replaced with the key D55C 0D1A C78A 8D81 26CB 631C FC9C A96A CA02 6560 after HashiCorp rotated its package-signing key in September 2026.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Terraform 1.17.1 is selected per repo through tfenv; the machine default stays 0.13.7",
+    "updated_at": "2026-12-07T17:36:19Z"
+  }
+]

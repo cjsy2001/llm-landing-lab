@@ -1,1 +1,138 @@
-[]
+[
+  {
+    "bytes": 27763,
+    "local_id": "T001",
+    "path": "specs/001-llm-landing-lab/verification.md",
+    "recorded_at": "2026-12-07T18:17:36Z",
+    "seq": 1,
+    "sha256": "21593435258a4e5a3922c04503033ffb0b427a9d0a9f64332d5b19c111e97b1a"
+  },
+  {
+    "bytes": 5,
+    "local_id": "T002",
+    "path": ".python-version",
+    "recorded_at": "2026-12-07T17:39:05Z",
+    "seq": 1,
+    "sha256": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d"
+  },
+  {
+    "bytes": 989,
+    "local_id": "T002",
+    "path": "pyproject.toml",
+    "recorded_at": "2026-12-07T17:39:05Z",
+    "seq": 1,
+    "sha256": "3fdd3ca92194d45c9a2ff279b53c3cadc78753ebab8c04ea672485f1ba8f38f4"
+  },
+  {
+    "bytes": 249,
+    "local_id": "T002",
+    "path": "src/hrbot/__init__.py",
+    "recorded_at": "2026-12-07T17:39:05Z",
+    "seq": 1,
+    "sha256": "b6af9e709f3928aef58d3c4c001149932b39cd6db00e325500eafea93d64233c"
+  },
+  {
+    "bytes": 102654,
+    "local_id": "T002",
+    "path": "uv.lock",
+    "recorded_at": "2026-12-07T17:39:05Z",
+    "seq": 1,
+    "sha256": "4a56816183d287837ec0d922d9acc22cab2cb8ec94918b20535d96c5df0b2375"
+  },
+  {
+    "bytes": 252,
+    "local_id": "T003",
+    "path": ".env.example",
+    "recorded_at": "2026-12-07T18:17:43Z",
+    "seq": 1,
+    "sha256": "05b84954349e6101c8d887d7438456c17c7dfb334beef11841ae2c0453876d59"
+  },
+  {
+    "bytes": 521,
+    "local_id": "T003",
+    "path": ".gitignore",
+    "recorded_at": "2026-12-07T18:17:43Z",
+    "seq": 1,
+    "sha256": "c07a0ae0d90b4fa7525ee188f7aced5c4e9cf58a14a23289ad29baf7edb1d0cc"
+  },
+  {
+    "bytes": 3541,
+    "local_id": "T003",
+    "path": "Makefile",
+    "recorded_at": "2026-12-07T18:17:43Z",
+    "seq": 1,
+    "sha256": "908f9b43987b05f48fe7e223dfd695ba623a0f6860275e6f623971356caa7316"
+  },
+  {
+    "bytes": 645,
+    "local_id": "T004",
+    "path": ".githooks/pre-commit",
+    "recorded_at": "2026-12-07T17:51:44Z",
+    "seq": 1,
+    "sha256": "6619259abd87fb12ba9435007f24086ad8e87bbec88e2b821c4bd4082d4b551e"
+  },
+  {
+    "bytes": 1743,
+    "local_id": "T004",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-07T17:51:44Z",
+    "seq": 1,
+    "sha256": "880fac190cf9d5c64f8d2886f9906f3cf3d7ad12ab0ba4b95362730b286faea5"
+  },
+  {
+    "bytes": 513,
+    "local_id": "T004",
+    "path": ".github/workflows/secrets.yml",
+    "recorded_at": "2026-12-07T17:51:44Z",
+    "seq": 1,
+    "sha256": "8e1e9af483061cdcd2dcda68cdb2078d78b4b291379ecd2146bce7eb200dabcd"
+  },
+  {
+    "bytes": 320,
+    "local_id": "T004",
+    "path": ".trivyignore",
+    "recorded_at": "2026-12-07T17:51:44Z",
+    "seq": 1,
+    "sha256": "c94641b149672384b25cec199aaa3db53ed9acd1fa8d0ba3c8fbd0eb55c82d8d"
+  },
+  {
+    "bytes": 3541,
+    "local_id": "T004",
+    "path": "Makefile",
+    "recorded_at": "2026-12-07T17:51:44Z",
+    "seq": 1,
+    "sha256": "908f9b43987b05f48fe7e223dfd695ba623a0f6860275e6f623971356caa7316"
+  },
+  {
+    "bytes": 285,
+    "local_id": "T004",
+    "path": "osv-scanner.toml",
+    "recorded_at": "2026-12-07T17:51:44Z",
+    "seq": 1,
+    "sha256": "e843aa59e52c71f99db0d971a40c8487801b4eb0ab7cebc7409b31c52487c858"
+  },
+  {
+    "bytes": 10111,
+    "local_id": "T004",
+    "path": "scripts/check_workflows.sh",
+    "recorded_at": "2026-12-07T17:51:44Z",
+    "seq": 1,
+    "sha256": "9f67a0f4e195be25517476352e8416bee2cac5c9f3b3c1ab7f85c7eb38a35615"
+  },
+  {
+    "bytes": 27763,
+    "local_id": "T005",
+    "path": "specs/001-llm-landing-lab/verification.md",
+    "recorded_at": "2026-12-07T18:17:50Z",
+    "seq": 1,
+    "sha256": "21593435258a4e5a3922c04503033ffb0b427a9d0a9f64332d5b19c111e97b1a"
+  },
+  {
+    "bytes": 27763,
+    "local_id": "T006",
+    "path": "specs/001-llm-landing-lab/verification.md",
+    "recorded_at": "2026-12-07T18:15:06Z",
+    "seq": 1,
+    "sha256": "21593435258a4e5a3922c04503033ffb0b427a9d0a9f64332d5b19c111e97b1a"
+  }
+]

@@ -1,15 +1,39 @@
 [
   {
-    "artefacts": {},
+    "artefacts": {
+      "analyze": {
+        "specs/001-llm-landing-lab/analysis/cross-artifact-analysis-2026-12-07.md": "189e2841a852f892779aec4206815e468dc3fd4bf86f7e9a0070f70a8959af33"
+      },
+      "clarify": {
+        "specs/001-llm-landing-lab/spec.md": "156fcb92fae461d2b006cb958084fe031bacb3436eb96339b2ff47e4e82d46cc"
+      },
+      "plan": {
+        "specs/001-llm-landing-lab/contracts/api.md": "ba05492fbc5497d0a82b3d8a8b385dfcac6850c35aa16f3d2c704b5a5ac75e04",
+        "specs/001-llm-landing-lab/data-model.md": "6b23f55388ac3462aa3d0b0b22341348bd8cffbb3d1fde650ac2175a1fe3a217",
+        "specs/001-llm-landing-lab/plan.md": "eb36ba0aaf2703a170b6335cc98d23a98af31dc05b754d5f6de0fad3cdf25c8c",
+        "specs/001-llm-landing-lab/research.md": "ba163acc3f317ff920c271821b1d7a4f62de0cd13203913e99cbc4c1e646b455"
+      },
+      "specify": {
+        "specs/001-llm-landing-lab/spec.md": "6dd31dd962d496a6aeee40f314615a75113d796014e75bf8df396574928b11f6"
+      },
+      "tasks": {
+        "specs/001-llm-landing-lab/tasks.md": "fd4b51c86c9790620b2878f87aff0428af26d9d203036eb63b94b0cdc53c233e"
+      }
+    },
     "created_at": "2026-11-08T21:52:50Z",
     "gate": null,
-    "health": null,
+    "health": {
+      "at": "2026-12-07T14:01:57Z",
+      "highFindings": 0,
+      "report": "specs/001-llm-landing-lab/analysis/cross-artifact-analysis-2026-12-07.md",
+      "score": 88
+    },
     "moved": null,
-    "phase": "specify",
+    "phase": "done",
     "seq": 1,
     "slug": "llm-landing-lab",
     "summary": "A hands-on path from demo to production LLM app: an HR assistant built on the perceive-reason-remember-act architecture, growing from basic RAG to Agentic RAG with multi-hop retrieval, deployed on Azure.",
     "title": "LLM Landing Lab",
-    "updated_at": "2026-11-08T21:52:50Z"
+    "updated_at": "2026-12-07T14:01:57Z"
   }
 ]

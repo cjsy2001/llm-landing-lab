@@ -7,3 +7,8 @@ useDefault = true
 description = "stf plane session ids are random UUIDs, not credentials — only this exact field shape is exempt"
 regexTarget = "line"
 regexes = ['''"run_key": ?"(lifecycle|implement|analyze|other)-(\d{3}|x)-\d{8}-\d+"''', '''"session_id": ?"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"''', '''"emitted_session": ?"[0-9a-f-]{36}"''']
+
+[[allowlists]]
+description = "stf plane artefact hashes: the sha256 of a spec file keyed by its path (e.g. contracts/api.md, which the generic-api-key rule reads as a key) — only this exact field shape is exempt, not the file"
+regexTarget = "line"
+regexes = ['''"specs/[0-9]{3}-[a-z0-9-]+/[A-Za-z0-9_./-]+": ?"[0-9a-f]{64}",?\s*$''']

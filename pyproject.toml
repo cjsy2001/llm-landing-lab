@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.scripts]
-hrbot = "hrbot:main"
+hrbot = "hrbot.cli:main"
 
 [dependency-groups]
 dev = [

@@ -38,8 +38,8 @@ gitleaks: ## full-history secret scan (docker)
 run: ## start the API locally with the stub provider
 	@echo "run: not yet (the API does not exist yet)"
 
-ingest: ## build the local index from data/corpus
-	@echo "ingest: not yet (the ingest pipeline does not exist yet)"
+ingest: ## build the local index from data/corpus (PROVIDER=stub unless set)
+	uv run hrbot ingest data/corpus
 
 eval: ## run the eval harness
 	@echo "eval: not yet (the eval harness does not exist yet)"

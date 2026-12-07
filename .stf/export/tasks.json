@@ -421,11 +421,11 @@
     ],
     "run_key": null,
     "seq": 1,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US1",
     "tests_command": "`git tag -l 'stage-*'` lists `stage-1`; `git checkout stage-1 && make test && make smoke-local` passes",
     "title": "Open the stage 1 pull request and tag stage-1 after its merge",
-    "updated_at": "2026-12-04T17:46:25Z"
+    "updated_at": "2026-12-07T23:06:17Z"
   },
   {
     "blocked_reason": null,

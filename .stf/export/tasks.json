@@ -141,14 +141,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-07T20:16:02Z",
     "effort": "medium",
     "execution_plan": "tests for stub embedding determinism and normalization, stub extractive answer, stub judge answer is well-formed, `SqliteVectorStore` upsert/skip/delete/search, provider-id mismatch raising",
     "local_id": "T007",
     "model_tier": "sonnet",
     "objective": "pin the interfaces before implementing them",
     "ordinal": 7,
-    "output": null,
+    "output": "Wrote tests/unit/test_config.py (every variable of the two plan settings tables is a field; fixed defaults; per-provider INDEX_PATH; thresholds come from RELEVANCE_THRESHOLD_DEFAULTS / DOMAIN_THRESHOLD_DEFAULTS and are range-checked rather than pinned, per analysis L51; empty optional values are unset; no secret-like field names; chat_temperature is None for Azure per A-031), tests/unit/test_stub_provider.py (protocol conformance; embedding shape, dtype, L2 norm, determinism in process, across batches and across processes with a different PYTHONHASHSEED; extractive answer with a [n] citation from a <documents> block; I-don't-know without or with unrelated passages; judge branch returns well-formed JSON scores from token overlap, also for degenerate prompts; scripted tool calls) and tests/unit/test_store.py (chunk id formula, schema and meta, provider/model/dimension mismatch raising ProviderMismatchError, read-only open, upsert add/skip/replace, atomic failure on a missing or wrong-size vector, float32 little-endian blobs, delete, cosine search order/k/ties/zero query, corpus hash). These tests fix three contracts that later tasks must follow: passages are `[n] text` lines inside <documents>…</documents> and the question is a `Question:` line (T014); the judge prompt has a `JUDGE` line and <answer> / <expected_answer> blocks and the reply is JSON with groundedness and correctness (T019); upsert_document takes vectors only for new chunk ids (T012). Removed the pytest exit-5 allowance from the test job in .github/workflows/ci.yml (handoff gate). Observed: `uv run pytest tests/unit -q` exits 2 with exactly three collection errors, ModuleNotFoundError for hrbot.config, hrbot.index and hrbot.providers, i.e. it fails only on missing implementations. `uv run ruff check .` passes and `bash scripts/check_workflows.sh` prints `check_workflows: ok`.",
     "parallel": 1,
     "phase": "Phase 2: Foundational",
     "requirements": [
@@ -156,13 +156,13 @@
       "FR-002",
       "FR-016"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261207-2",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run pytest tests/unit -q` fails only on missing implementations",
+    "tests_command": "uv run pytest tests/unit -q",
     "title": "Write unit tests for config, the stub provider and the vector store in tests/unit/",
-    "updated_at": "2026-12-04T17:46:25Z"
+    "updated_at": "2026-12-07T20:16:02Z"
   },
   {
     "blocked_reason": null,
@@ -230,11 +230,11 @@
     ],
     "run_key": null,
     "seq": 1,
-    "status": "pending",
+    "status": "in_progress",
     "story": null,
     "tests_command": "`uv run python scripts/check_data.py` (every expected source exists, hop counts valid, exactly 10 `dev` cases, no expected source under a `_` directory, no email/phone patterns outside an allowlist)",
     "title": "Author the synthetic corpus, planted injection docs, mock HR data, eval set and scripts/check_data.py",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-07T20:12:37Z"
   },
   {
     "blocked_reason": null,

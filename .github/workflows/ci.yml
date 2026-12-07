@@ -34,17 +34,7 @@ jobs:
           version: "0.13.7"
           enable-cache: false
       - run: uv sync --locked
-      - name: pytest
-        run: |
-          rc=0
-          uv run pytest -q || rc=$?
-          # Temporary: there are no tests yet and pytest exits 5 ("no tests collected").
-          # Only exit code 5 is tolerated; every other failure still fails. T007 (the first test) removes this.
-          if [ "$rc" -eq 5 ]; then
-            echo "pytest collected no tests (exit 5); tolerated until T007"
-            exit 0
-          fi
-          exit "$rc"
+      - run: uv run pytest -q
 
   ci-gate:
     needs: [lint, test]

@@ -134,5 +134,53 @@
     "recorded_at": "2026-12-07T18:15:06Z",
     "seq": 1,
     "sha256": "21593435258a4e5a3922c04503033ffb0b427a9d0a9f64332d5b19c111e97b1a"
+  },
+  {
+    "bytes": 1321,
+    "local_id": "T007",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "507d7bad012a6ecba84f2bfe55ded6167b9b7a599632caef4e0baab8b9841f1e"
+  },
+  {
+    "bytes": 0,
+    "local_id": "T007",
+    "path": "tests/__init__.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "bytes": 0,
+    "local_id": "T007",
+    "path": "tests/unit/__init__.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "bytes": 5802,
+    "local_id": "T007",
+    "path": "tests/unit/test_config.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "a7432378c3173ec09a87d6e73f8d5388171b2a91fc0b4ecb65ab45941bec4218"
+  },
+  {
+    "bytes": 12241,
+    "local_id": "T007",
+    "path": "tests/unit/test_store.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "5d446b062cb2089ac71e89425c3172a6492104c30bfdfa219a779b25a8122c65"
+  },
+  {
+    "bytes": 10595,
+    "local_id": "T007",
+    "path": "tests/unit/test_stub_provider.py",
+    "recorded_at": "2026-12-07T20:16:02Z",
+    "seq": 1,
+    "sha256": "b4367428f772f4cadc2349997d2e48df58b3f02ebb6c0f94ed3f5dc9b8f4d4bd"
   }
 ]

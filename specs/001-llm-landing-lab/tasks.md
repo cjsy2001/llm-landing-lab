@@ -45,7 +45,7 @@
   - objective: pin the interfaces before implementing them
   - plan: tests for stub embedding determinism and normalization, stub extractive answer, stub judge answer is well-formed, `SqliteVectorStore` upsert/skip/delete/search, provider-id mismatch raising
   - tests: `uv run pytest tests/unit -q` fails only on missing implementations
-- [ ] T008 Implement config and the provider interface in src/hrbot/config.py and src/hrbot/providers/ (FR-016) {sonnet/medium}
+- [X] T008 Implement config and the provider interface in src/hrbot/config.py and src/hrbot/providers/ (FR-016) {sonnet/medium}
   - objective: one interface for stub and Azure providers (D-001, D-005)
   - plan: pydantic-settings `Settings` (no secret fields) with the variables in plan.md § Azure resources "Runtime settings" plus the ones in "Other settings" in the same section: `INDEX_PATH` (default `data/index/hr-<provider>.sqlite`), per-provider `RELEVANCE_THRESHOLD` (stub starts at `0.10`, Azure at `0.0`), per-provider `DOMAIN_THRESHOLD` (Azure starts at `-1.0`; the stub value is set in T023, until then `-1.0`), `TEMPERATURE` (default `0`), `MEMORY_MAX_TURNS`, `AGENT_MAX_STEPS`, `DEMO_PRINCIPAL_ID`, `DEMO_EMPLOYEE_ID`; `ChatProvider` / `EmbeddingProvider` protocols (`complete` takes an optional `temperature`), `StubProvider` per plan.md § Provider interface, including the judge-prompt branch
   - tests: `uv run pytest tests/unit/test_stub_provider.py tests/unit/test_config.py -q`, including a test that every variable of the two settings tables in plan.md § Azure resources is a field of `Settings` with the listed default

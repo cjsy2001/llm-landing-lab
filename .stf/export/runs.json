@@ -100,13 +100,13 @@
     "summary": "Phase 1: Setup complete (T001-T006 done, checkpoint at commit 4ce1ea8). D-024 records the tfenv selection of Terraform 1.17.1. Three assumptions failed with research.md fallbacks (A-013, A-023, A-031). stf_verify clean after T001, T003 and T005 were re-recorded against the committed files."
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-07T20:22:29Z",
     "kind": "implement",
     "run_key": "implement-001-20261207-2",
     "seq": 1,
     "session_id": "2fb76e34-b434-4f71-a49b-b8625359fca0",
     "started_at": "2026-12-07T20:12:33Z",
-    "status": "open",
-    "summary": "Phase 2: Foundational (T007-T010), picked up from H-010"
+    "status": "completed",
+    "summary": "Phase 2: Foundational complete (T007-T010): unit tests, settings and provider interface with the stub, SQLite vector store, synthetic corpus and eval set; 78 tests pass; checkpoint at a03c18b."
   }
 ]

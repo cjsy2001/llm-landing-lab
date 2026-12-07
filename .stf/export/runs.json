@@ -138,5 +138,15 @@
     "started_at": "2026-12-07T23:06:09Z",
     "status": "completed",
     "summary": "T018 first half: branch pushed and stage 1 PR #2 opened after the owner approved; CI lint failed on import order (stale local ruff cache), fixed in fc0d049, all four checks pass. T018 stays in progress until the owner merges and stage-1 is tagged."
+  },
+  {
+    "completed_at": "2026-12-07T23:21:12Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261207-6",
+    "seq": 1,
+    "session_id": "583e1a4e-1268-43ca-96bb-c36bf506ad81",
+    "started_at": "2026-12-07T23:20:49Z",
+    "status": "completed",
+    "summary": "T018 done: PR #2 merged (302c908), stage-1 tagged and pushed, make test and make smoke-local pass from the tag. Phase 4 complete, 18 of 45 tasks done."
   }
 ]

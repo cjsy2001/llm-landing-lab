@@ -934,5 +934,93 @@
     "recorded_at": "2026-12-07T22:20:24Z",
     "seq": 1,
     "sha256": "3307f2bfb9351fc24e0d4aac3ef1c8ef1cc3143e6d2576f7e2d0b28c03838a54"
+  },
+  {
+    "bytes": 3707,
+    "local_id": "T018",
+    "path": "Makefile",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "1cba58d227746570e92b73ea9d39fb9d5989db11d8d2a20e9b403668275f0d54"
+  },
+  {
+    "bytes": 16425,
+    "local_id": "T018",
+    "path": "tests/integration/test_api.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "31f179a13dfd30e52988c38454160f78cf8561ed69b8ff23d8bfd12cb76ab78d"
+  },
+  {
+    "bytes": 12688,
+    "local_id": "T018",
+    "path": "tests/integration/test_ingest_idempotent.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "a583cbb423eb0339fc5d4d86ff5462fb57cd72a09d5ce43913243b259c6678ca"
+  },
+  {
+    "bytes": 1002,
+    "local_id": "T018",
+    "path": "tests/integration/test_local_smoke.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "f2ba4eb7fb3c87ba4fa52c7038a56f2c79bfd1198fe5f5161ccf395ff5f85ec3"
+  },
+  {
+    "bytes": 6831,
+    "local_id": "T018",
+    "path": "tests/unit/test_chunk.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "2500619023a76f663813bbbc4fae8275de63319afc82fa055b645c28e9becbc5"
+  },
+  {
+    "bytes": 5802,
+    "local_id": "T018",
+    "path": "tests/unit/test_config.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "33e3f4e63fb0487e19c75b52e3b5d203e17389377c49f2d4da6ae187ba5ab9fd"
+  },
+  {
+    "bytes": 7202,
+    "local_id": "T018",
+    "path": "tests/unit/test_memory.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "64b4317438cbea4df52814249768f60a0fec976a1613b8a717376cf13b84904e"
+  },
+  {
+    "bytes": 4780,
+    "local_id": "T018",
+    "path": "tests/unit/test_principal.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "945c3d6a526ebbaccaa445479b6a24b66f83ee375048f504729e10299b06beb1"
+  },
+  {
+    "bytes": 17112,
+    "local_id": "T018",
+    "path": "tests/unit/test_rag.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "2998d6737696bc27c1e9c60e2bbd3c6043b79b009f2a682e43ca12502fb343b5"
+  },
+  {
+    "bytes": 12242,
+    "local_id": "T018",
+    "path": "tests/unit/test_store.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "a7e436e5d4741eed57553a455c7a25f7e18bb22529fdd3bf05ae648717b22fb3"
+  },
+  {
+    "bytes": 10596,
+    "local_id": "T018",
+    "path": "tests/unit/test_stub_provider.py",
+    "recorded_at": "2026-12-07T23:21:00Z",
+    "seq": 1,
+    "sha256": "879f73f62119454dcfa0f4153690c33fe7d2a2587fc4987b2553959e31d396e2"
   }
 ]

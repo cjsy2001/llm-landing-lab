@@ -406,26 +406,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-07T23:21:00Z",
     "effort": "low",
     "execution_plan": "owner: approves the commit, the PR and the tag push, and merges. Open the PR for Phases 1 to 4 into `main`; after the merge, on a clean tree at the merged commit, `git tag -a stage-1 -m \"Basic RAG\"`",
     "local_id": "T018",
     "model_tier": "haiku",
     "objective": "stage 1 is runnable from its tag (D-004, D-016)",
     "ordinal": 18,
-    "output": null,
+    "output": "Owner steps, each approved in session by the owner: \"Push and open the PR\", \"merge PR #2\", \"tag stage-1 and close T018\". Pushed feat/001-llm-landing-lab-phase2 and opened stage 1 PR #2 into main (https://github.com/cjsy2001/llm-landing-lab/pull/2). It holds Phases 2 to 4 (T007-T017); Phase 1 was already on main. The first CI run failed `lint` (ruff I001 in 10 test files; local runs had passed on a stale ruff cache); fixed in fc0d049 by re-sorting the test imports and making `make lint` run `ruff check --no-cache`: those are the files this task changed. After the fix the four checks (lint, test, ci-gate, gitleaks) passed, also on the last pushed commit fef6223. PR #2 was merged with a merge commit, 302c90802f63241715e20f603bf93491167d606e (2026-12-07T23:19:48Z). On a clean tree at that commit on main: `git tag -a stage-1 -m \"Basic RAG\"` and `git push origin stage-1`; `git ls-remote --tags origin` shows refs/tags/stage-1^{} = 302c908. Test, observed in this session: `git tag -l 'stage-*'` -> stage-1; `git checkout stage-1 && make test && make smoke-local` -> 246 passed, 1 warning; smoke-local: ok (2 citations), exit 0. `make gitleaks` over the full history before the push: no leaks found. Nothing is deployed. The plane export commits made after the merge are on feat/001-llm-landing-lab-phase5 (branched from main at 302c908), not on main.",
     "parallel": 0,
     "phase": "Phase 4: US1 Basic RAG",
     "requirements": [
       "FR-018"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261207-6",
     "seq": 1,
-    "status": "in_progress",
+    "status": "done",
     "story": "US1",
-    "tests_command": "`git tag -l 'stage-*'` lists `stage-1`; `git checkout stage-1 && make test && make smoke-local` passes",
+    "tests_command": "git tag -l 'stage-*' && git checkout stage-1 && make test && make smoke-local",
     "title": "Open the stage 1 pull request and tag stage-1 after its merge",
-    "updated_at": "2026-12-07T23:06:17Z"
+    "updated_at": "2026-12-07T23:21:00Z"
   },
   {
     "blocked_reason": null,

@@ -238,5 +238,21 @@
     "recorded_at": "2026-12-07T20:18:38Z",
     "seq": 1,
     "sha256": "91db05b2c3babfa8ba88f476d498d6a999cbbbe596c691d16bd8fa04b9d04fbe"
+  },
+  {
+    "bytes": 420,
+    "local_id": "T009",
+    "path": "src/hrbot/index/__init__.py",
+    "recorded_at": "2026-12-07T20:20:08Z",
+    "seq": 1,
+    "sha256": "248b0e6e67d8919048c9ffed5122f8fc19bb6b650bf42d67d52b140fb1bf1ee6"
+  },
+  {
+    "bytes": 14056,
+    "local_id": "T009",
+    "path": "src/hrbot/index/store.py",
+    "recorded_at": "2026-12-07T20:20:08Z",
+    "seq": 1,
+    "sha256": "b94ef44d18c5b0a1116130e21685c287894b77cf916d67761e6c3d2220619fe6"
   }
 ]

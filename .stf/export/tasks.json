@@ -189,27 +189,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-07T20:20:08Z",
     "effort": "medium",
     "execution_plan": "schema per data-model.md, float32 blobs, exact cosine search in numpy, meta table with provider id and dimension",
     "local_id": "T009",
     "model_tier": "sonnet",
     "objective": "the embedded index chosen in D-006",
     "ordinal": 9,
-    "output": null,
+    "output": "src/hrbot/index/store.py: `VectorStore` protocol and `SqliteVectorStore` with the schema of data-model.md (meta, documents, chunks with ON DELETE CASCADE and UNIQUE (document_id, ordinal)), float32 little-endian blobs, and exact cosine search in numpy over a matrix cached until the next write (ties ordered by document id, then ordinal). The meta table records schema_version, embedding_provider, embedding_model, embedding_dim, corpus_hash (sha256 of the sorted chunk ids joined by newlines) and built_at; opening a file with another provider, model or dimension raises ProviderMismatchError. `upsert_document` skips chunk ids already stored (no vector needed), inserts new ones, removes the rest and returns added/unchanged/removed; a missing or wrong-size vector raises before anything is written. `delete_document`, `document_ids`, `get_document`, `chunk_ids`, `count_chunks`, `corpus_hash`, `meta`, `close`; `read_only=True` opens an existing file with mode=ro and never creates one (for the index baked into the image). `chunk_id(document_id, ordinal, text)` is the data-model formula. src/hrbot/index/__init__.py re-exports the names. The T007 tests were not changed. Observed: `uv run pytest tests/unit/test_store.py -q` went from a collection error (ModuleNotFoundError: hrbot.index) to `29 passed`; the whole suite `uv run pytest -q` gives `78 passed in 1.56s`; `uv run ruff check .` All checks passed; `uv run mypy` Success: no issues found in 7 source files.",
     "parallel": 0,
     "phase": "Phase 2: Foundational",
     "requirements": [
       "FR-001",
       "FR-002"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261207-2",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run pytest tests/unit/test_store.py -q`",
+    "tests_command": "uv run pytest tests/unit/test_store.py -q",
     "title": "Implement the SQLite vector store in src/hrbot/index/store.py",
-    "updated_at": "2026-11-09T15:53:23Z"
+    "updated_at": "2026-12-07T20:20:08Z"
   },
   {
     "blocked_reason": null,

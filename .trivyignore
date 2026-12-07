@@ -1,0 +1,4 @@
+# Trivy exceptions (plan.md "Scanner exceptions", D-021). One id per line, one entry per finding.
+# Rule: every id line is `<id> exp:YYYY-MM-DD`, with a `# reason: <why>` line directly above it,
+# and an expiry at most 90 days ahead. `ignore-unfixed` stays off. Enforced by scripts/check_workflows.sh.
+# No entries yet.

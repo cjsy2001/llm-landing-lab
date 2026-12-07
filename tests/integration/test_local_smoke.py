@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from hrbot.api.app import create_app
 
+from hrbot.api.app import create_app
 from hrbot.config import Settings
 
 CANONICAL = "How many days of parental leave do I get?"

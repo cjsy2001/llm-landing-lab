@@ -54,7 +54,7 @@ test: ## run the pytest suites
 	uv run pytest -q
 
 lint: ## run ruff and mypy
-	uv run ruff check .
+	uv run ruff check --no-cache .
 	uv run mypy
 
 shellcheck: ## ShellCheck over scripts/*.sh (container, pinned by digest)

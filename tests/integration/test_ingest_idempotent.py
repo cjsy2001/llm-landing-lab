@@ -6,12 +6,12 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 import pytest
-from hrbot.cli import main
-from hrbot.ingest.chunk import MAX_CHARS
-from hrbot.ingest.pipeline import IngestResult, ingest
 
+from hrbot.cli import main
 from hrbot.config import Settings
 from hrbot.index.store import SqliteVectorStore
+from hrbot.ingest.chunk import MAX_CHARS
+from hrbot.ingest.pipeline import IngestResult, ingest
 from hrbot.providers.base import Embeddings
 from hrbot.providers.stub import StubProvider
 

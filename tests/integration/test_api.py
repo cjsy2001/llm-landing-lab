@@ -9,14 +9,14 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+
 from hrbot.api.app import create_app
 from hrbot.api.principal import OBJECT_ID_CLAIMS, PRINCIPAL_HEADER
-from hrbot.memory.conversation import ConversationMemory
-from hrbot.rag.answer import IDK_ANSWER
-
 from hrbot.config import Settings
+from hrbot.memory.conversation import ConversationMemory
 from hrbot.providers.base import ChatResult, Embeddings, Message, ToolSpec
 from hrbot.providers.stub import StubProvider
+from hrbot.rag.answer import IDK_ANSWER
 
 CANONICAL = "How many days of parental leave do I get?"
 FOLLOW_UP = "And how long must I give notice?"

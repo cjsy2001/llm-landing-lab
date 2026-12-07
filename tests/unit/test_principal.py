@@ -4,6 +4,7 @@ import base64
 import json
 
 import pytest
+
 from hrbot.api.principal import (
     OBJECT_ID_CLAIMS,
     PRINCIPAL_HEADER,
@@ -11,7 +12,6 @@ from hrbot.api.principal import (
     Unauthenticated,
     resolve_principal,
 )
-
 from hrbot.config import Settings
 
 A = "00000000-0000-0000-0000-0000000000a1"

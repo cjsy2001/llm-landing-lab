@@ -3,9 +3,9 @@
 from pathlib import Path
 
 import pytest
-from hrbot.config import Settings
 
 from hrbot import config
+from hrbot.config import Settings
 
 ENV_NAMES = [
     "ENV",

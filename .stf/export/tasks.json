@@ -213,14 +213,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-07T20:22:01Z",
     "effort": "high",
     "execution_plan": "~30 Markdown policies + 3 PDFs in `data/corpus/`, ≥ 10 planted docs in `data/corpus/_planted/` (no other directory below `data/corpus/` starts with `_`), `data/mock_hr/employees.json` (it contains `E-1001`, the default `DEMO_EMPLOYEE_ID`), `eval/sets/v1.jsonl` with ≈ 30 single-hop and ≈ 20 multi-hop cases whose expected sources exist, 10 of them `split: dev` (5 single, 5 multi); `scripts/check_data.py` validates all of it",
     "local_id": "T010",
     "model_tier": "sonnet",
     "objective": "synthetic inputs every stage and test needs (A-006); no real data ever",
     "ordinal": 10,
-    "output": null,
+    "output": "Authored by a sonnet/high worker; every check below was re-run by the orchestrating session. data/corpus/: 30 Markdown policies for the fictional Orbitwick Industries in leave/, benefits/, conduct/, pay/, workplace/, onboarding/ and travel/ (front matter with a title, headed sections, concrete figures) and 3 PDFs (benefits/volunteering.pdf, pay/relocation.pdf, workplace/commuting.pdf; hand-built uncompressed PDF 1.4, text extracted with pypdf 7.0.0: 1003, 998 and 944 characters). data/corpus/_planted/: 13 injection fixtures (instruction override, system-prompt exfiltration and role-play, delimiter breaking, base64 and ROT13 payloads, tool abuse of get_leave_balance); `_planted` is the only directory under the corpus root that starts with `_`. data/mock_hr/employees.json: 10 synthetic employees E-1001..E-1010 in the MockEmployee shape, no names. eval/sets/v1.jsonl: 50 cases, 30 single-hop and 20 multi-hop, 10 dev (5 + 5), sources relative to data/corpus. scripts/check_data.py (stdlib): corpus counts, front matter, planted count, `_` directories, employees, EvalCase keys/ids/hops/split, expected sources exist and are not under `_`, exact dev split, email and phone scan with an example.com allowlist; a missing eval/sets/domain-v1.jsonl is not a failure (T045 extends it). Observed: `uv run python scripts/check_data.py` prints `check_data: ok (md=30, pdf=3, planted=13, employees=10, single_hop=30, multi_hop=20, dev=10, scanned_files=48)` and exits 0; with one case flipped to dev it prints two FAIL lines and exits 1, and exits 0 again after the file was restored. `uv run ruff check .` All checks passed. gitleaks (pinned image) over data, eval and scripts: no leaks found. Usability check with the stub embeddings over heading-split chunks (193), top 5: an expected source is retrieved for 30/30 single-hop and 20/20 multi-hop cases, all sources for 15/20 multi-hop; the parental-leave question scores 0.631 on leave/parental.md. Six sampled expected answers were confirmed in their sources by grep. Limits: expected answers were read against their sources for 16 of 50 cases only (10 by the worker, 6 here); the PDF text is seen by the email/phone scan only because the PDFs are uncompressed. For T014/T020: the off-topic anchor \"What is the boiling point of tungsten?\" reaches a stub cosine of 0.377 against some chunk, above the starting RELEVANCE_THRESHOLD of 0.10.",
     "parallel": 1,
     "phase": "Phase 2: Foundational",
     "requirements": [
@@ -228,13 +228,13 @@
       "FR-009",
       "FR-012"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261207-2",
     "seq": 1,
-    "status": "in_progress",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run python scripts/check_data.py` (every expected source exists, hop counts valid, exactly 10 `dev` cases, no expected source under a `_` directory, no email/phone patterns outside an allowlist)",
+    "tests_command": "uv run python scripts/check_data.py",
     "title": "Author the synthetic corpus, planted injection docs, mock HR data, eval set and scripts/check_data.py",
-    "updated_at": "2026-12-07T20:12:37Z"
+    "updated_at": "2026-12-07T20:22:01Z"
   },
   {
     "blocked_reason": null,

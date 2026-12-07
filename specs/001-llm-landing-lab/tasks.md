@@ -53,7 +53,7 @@
   - objective: the embedded index chosen in D-006
   - plan: schema per data-model.md, float32 blobs, exact cosine search in numpy, meta table with provider id and dimension
   - tests: `uv run pytest tests/unit/test_store.py -q`
-- [~] T010 [P] Author the synthetic corpus, planted injection docs, mock HR data, eval set and scripts/check_data.py (FR-007, FR-009, FR-012) {sonnet/high}
+- [X] T010 [P] Author the synthetic corpus, planted injection docs, mock HR data, eval set and scripts/check_data.py (FR-007, FR-009, FR-012) {sonnet/high}
   - objective: synthetic inputs every stage and test needs (A-006); no real data ever
   - plan: ~30 Markdown policies + 3 PDFs in `data/corpus/`, ≥ 10 planted docs in `data/corpus/_planted/` (no other directory below `data/corpus/` starts with `_`), `data/mock_hr/employees.json` (it contains `E-1001`, the default `DEMO_EMPLOYEE_ID`), `eval/sets/v1.jsonl` with ≈ 30 single-hop and ≈ 20 multi-hop cases whose expected sources exist, 10 of them `split: dev` (5 single, 5 multi); `scripts/check_data.py` validates all of it
   - tests: `uv run python scripts/check_data.py` (every expected source exists, hop counts valid, exactly 10 `dev` cases, no expected source under a `_` directory, no email/phone patterns outside an allowlist)

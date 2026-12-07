@@ -5,7 +5,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
+from hrbot.config import Settings
+from hrbot.index.store import SearchHit, SqliteVectorStore
+from hrbot.ingest.pipeline import ingest
 from hrbot.memory.conversation import Turn
+from hrbot.providers import stub as stub_module
+from hrbot.providers.base import ChatResult, Embeddings, Message, ToolSpec, Usage
+from hrbot.providers.stub import StubProvider
 from hrbot.rag.answer import (
     IDK_ANSWER,
     AnswerResult,
@@ -15,13 +22,6 @@ from hrbot.rag.answer import (
     resolve_citations,
 )
 from hrbot.rag.retrieve import TOP_K, build_query, retrieve
-
-from hrbot.config import Settings
-from hrbot.index.store import SearchHit, SqliteVectorStore
-from hrbot.ingest.pipeline import ingest
-from hrbot.providers import stub as stub_module
-from hrbot.providers.base import ChatResult, Embeddings, Message, ToolSpec, Usage
-from hrbot.providers.stub import StubProvider
 
 CANONICAL = "How many days of parental leave do I get?"
 OFF_TOPIC = "What is the boiling point of tungsten?"

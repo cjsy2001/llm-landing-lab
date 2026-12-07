@@ -1,6 +1,7 @@
 """ConversationMemory: bounded, LRU-capped, TTL-limited, keyed by (principal, conversation)."""
 
 import pytest
+
 from hrbot.memory.conversation import ConversationMemory, Turn
 
 A = "00000000-0000-0000-0000-0000000000a1"

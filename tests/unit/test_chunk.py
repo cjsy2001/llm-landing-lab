@@ -3,9 +3,9 @@
 import hashlib
 
 import pytest
-from hrbot.ingest.chunk import MAX_CHARS, OVERLAP, chunk_document, chunk_text
 
 from hrbot.index.store import chunk_id
+from hrbot.ingest.chunk import MAX_CHARS, OVERLAP, chunk_document, chunk_text
 
 DOC = """# Parental Leave Policy
 

@@ -6,6 +6,7 @@ import sys
 
 import numpy as np
 import pytest
+
 from hrbot.providers.base import ChatProvider, ChatResult, EmbeddingProvider
 from hrbot.providers.stub import JUDGE_MARKER, StubProvider
 

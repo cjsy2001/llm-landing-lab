@@ -1,7 +1,79 @@
-.PHONY: setup gitleaks
+.PHONY: print-yq-image help doctor setup gitleaks run ingest eval domain-check test lint shellcheck scan smoke-local tf-init tf-plan deploy teardown doccheck
+
+# D-024: the tfenv shim default is 0.13.7 on the dev machine; pin 1.17.1 for every recipe.
+# ':=' (not '?=') so an inherited TFENV_TERRAFORM_VERSION=0.13.7 from the shell cannot win;
+# a command-line override (make TFENV_TERRAFORM_VERSION=...) still can. Harmless where tfenv is absent.
+export TFENV_TERRAFORM_VERSION := 1.17.1
+
+SHELLCHECK_IMAGE := koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149
+YQ_IMAGE := mikefarah/yq:4.54.3@sha256:7834187596ad56fd5a81436114e0b0b9dd54c91bb43946d1f7145b2be5f9c3d2
+YQ = docker run --rm -i -v "$(CURDIR):/workdir" -w /workdir $(YQ_IMAGE)
+
+# scripts/check_workflows.sh reads the pinned yq image from here instead of repeating the reference.
+print-yq-image:
+	@echo '$(YQ_IMAGE)'
+
+help: ## list the targets
+	@grep -hE '^[a-z][a-z-]*:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+
+doctor: ## check that the required tools are on the path (terraform >= 1.6)
+	@missing=0; \
+	for t in uv docker jq gh az terraform; do \
+	  command -v $$t >/dev/null 2>&1 || { echo "doctor: missing tool: $$t"; missing=1; }; \
+	done; \
+	[ $$missing -eq 0 ] || exit 1; \
+	v=$$(terraform version 2>/dev/null | head -n1 | sed -E 's/^[^0-9]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/'); \
+	case "$$v" in [0-9]*) ;; *) echo "doctor: cannot parse 'terraform version' (terraform)"; exit 1;; esac; \
+	if [ "$$(printf '%s\n1.6.0\n' "$$v" | sort -V | head -n1)" != "1.6.0" ]; then \
+	  echo "doctor: terraform $$v is below 1.6 (terraform)"; exit 1; \
+	fi; \
+	echo "doctor: ok (terraform $$v)"
 
 setup: ## install the secret-scanning git hook
 	git config core.hooksPath .githooks
 
 gitleaks: ## full-history secret scan (docker)
-	docker run --rm -v "$(CURDIR):/repo" -w /repo zricethezav/gitleaks:v8.30.1 git --redact --no-banner --config .gitleaks.toml
+	docker run --rm -v "$(CURDIR):/repo" -w /repo zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git --redact --no-banner --config .gitleaks.toml
+
+run: ## start the API locally with the stub provider
+	@echo "run: not yet (the API does not exist yet)"
+
+ingest: ## build the local index from data/corpus
+	@echo "ingest: not yet (the ingest pipeline does not exist yet)"
+
+eval: ## run the eval harness
+	@echo "eval: not yet (the eval harness does not exist yet)"
+
+domain-check: ## run the HR-domain gate check
+	@echo "domain-check: not yet (the domain check does not exist yet)"
+
+test: ## run the pytest suites
+	uv run pytest -q
+
+lint: ## run ruff
+	uv run ruff check .
+
+shellcheck: ## ShellCheck over scripts/*.sh (container, pinned by digest)
+	@if [ -z "$(wildcard scripts/*.sh)" ]; then echo "shellcheck: no scripts yet"; \
+	else docker run --rm -v "$(CURDIR):/mnt" -w /mnt $(SHELLCHECK_IMAGE) $(wildcard scripts/*.sh); fi
+
+scan: ## gitleaks, OSV-Scanner, hadolint, Trivy
+	@echo "scan: not yet (only 'make gitleaks' exists so far)"
+
+smoke-local: ## local smoke check
+	@echo "smoke-local: not yet (scripts/smoke_local.sh does not exist yet)"
+
+tf-init: ## terraform init
+	@echo "tf-init: not yet (infra/ does not exist yet)"
+
+tf-plan: ## terraform plan
+	@echo "tf-plan: not yet (infra/ does not exist yet)"
+
+deploy: ## trigger the deploy workflow
+	@echo "deploy: not yet (deploy.yml does not exist yet)"
+
+teardown: ## destroy the Azure resources of this spec
+	@echo "teardown: not yet (scripts/teardown.sh does not exist yet)"
+
+doccheck: ## run the documentation tests
+	@echo "doccheck: not yet (scripts/doccheck.py does not exist yet)"

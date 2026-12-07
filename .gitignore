@@ -23,4 +23,14 @@ id_rsa*
 .venv/
 __pycache__/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 coverage/
+
+# generated artefacts
+data/index/
+eval/reports/*
+!eval/reports/latest-*.json
+!eval/reports/latest-*.md
+*.tfplan
+plan.json

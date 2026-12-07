@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "claim": "The tuning rule of plan.md § Guardrails puts DOMAIN_THRESHOLD exactly at the lowest on-topic dev similarity, so the check that allows no on-topic test refusal fails in about one case out of two; the stub has no stop rule.",
+    "created_at": "2026-12-07T15:05:45Z",
+    "detail": "Reasoning, not a measurement: a question without a keyword is refused when its similarity is below the threshold, so the largest threshold that refuses no on-topic dev question equals the lowest on-topic dev similarity. With 12 on-topic questions split 6 dev and 6 test, the lowest of the 12 falls in the test half with probability about 1/2 if the two halves are alike. Owner chose the midpoint rule through AskUserQuestion on 2026-12-07.",
+    "evidences": "D-023",
+    "link": null,
+    "local_id": "EV-001",
+    "seq": 1,
+    "source": "specs/001-llm-landing-lab/analysis/cross-artifact-analysis-2026-12-07.md:94 (finding M18; file sha256 189e2841a852f892779aec4206815e468dc3fd4bf86f7e9a0070f70a8959af33); the rule itself is specs/001-llm-landing-lab/plan.md:180"
+  },
+  {
+    "claim": "Terraform 1.17.1 runs through the tfenv link, the machine default is still 0.13.7, and the installed HashiCorp apt key is D55C 0D1A C78A 8D81 26CB 631C FC9C A96A CA02 6560",
+    "created_at": "2026-12-07T17:36:27Z",
+    "detail": "With TFENV_TERRAFORM_VERSION=1.17.1: \"Terraform v1.17.1 on linux_amd64\". /usr/bin/terraform: \"Terraform v1.17.1\". Interactive shell with the .bashrc default: \"Terraform v0.13.7\". /usr/local/lib/tfenv/versions/1.17.1/terraform -> /usr/bin/terraform. apt: Installed 1.17.1-1, Candidate 1.17.3-1. Keyring: pub rsa4096 2026-09-09 [SC] [expires: 2031-09-08], fingerprint D55C 0D1A C78A 8D81 26CB 631C FC9C A96A CA02 6560, uid HashiCorp Security (HashiCorp Package Signing); keyring file sha256 866ebcac7aa40ad5d862fa020665eb4769028d0f95a7657517aee2612e5ad7c5. HashiCorp's security page and official packaging guide list this fingerprint as the current Linux package key and 798A EC65 4E5C 1542 8C8E 42EE AA16 FCBC A621 E701 as the key used from 2023-01-23 to 2026-09-10.",
+    "evidences": "D-024",
+    "link": "https://www.hashicorp.com/trust/security",
+    "local_id": "EV-002",
+    "seq": 1,
+    "source": "command output, 2026-12-07: `TFENV_TERRAFORM_VERSION=1.17.1 terraform version`; `/usr/bin/terraform version`; `bash -ic 'terraform version'`; `gpg --show-keys --with-fingerprint /usr/share/keyrings/hashicorp-archive-keyring.gpg`; `apt-cache policy terraform`"
+  }
+]

@@ -1408,6 +1408,62 @@
     "sha256": "14f78af003ea7adac290a2661006beffb4744d820094abfcf4aa66a8449b08f1"
   },
   {
+    "bytes": 373,
+    "local_id": "T042",
+    "path": ".env.example",
+    "recorded_at": "2026-12-14T23:30:34Z",
+    "seq": 1,
+    "sha256": "ec9f0f393ed4f27b8f5341b40382b722d2029d086463bfcb2b1e155dc9d139da"
+  },
+  {
+    "bytes": 1069,
+    "local_id": "T042",
+    "path": "pyproject.toml",
+    "recorded_at": "2026-12-14T23:30:34Z",
+    "seq": 1,
+    "sha256": "1839532bd902213adc90aafac1c027a27595890900f540bdbc6f1fd9e36a91e8"
+  },
+  {
+    "bytes": 12727,
+    "local_id": "T042",
+    "path": "src/hrbot/api/app.py",
+    "recorded_at": "2026-12-14T23:30:34Z",
+    "seq": 1,
+    "sha256": "9ed71c7de5d6053cbdd6d32e937ee067ffad48423c8d41d54319d15254468280"
+  },
+  {
+    "bytes": 88,
+    "local_id": "T042",
+    "path": "src/hrbot/telemetry/__init__.py",
+    "recorded_at": "2026-12-14T23:30:34Z",
+    "seq": 1,
+    "sha256": "d8e8970eb669efe04a4c7f4eddfd273995746598b38c89cad35a1c516fbfe943"
+  },
+  {
+    "bytes": 4716,
+    "local_id": "T042",
+    "path": "src/hrbot/telemetry/otel.py",
+    "recorded_at": "2026-12-14T23:30:34Z",
+    "seq": 1,
+    "sha256": "b9a6aed190725c28387f81875b7c59e98d01a30cb141b88b1ec39e21f68355fa"
+  },
+  {
+    "bytes": 13298,
+    "local_id": "T042",
+    "path": "tests/unit/test_otel.py",
+    "recorded_at": "2026-12-14T23:30:34Z",
+    "seq": 1,
+    "sha256": "3b8345aec6c79c15c1c47bc55de94d7f953be1f26da34a620611d7f01b2f7a03"
+  },
+  {
+    "bytes": 135898,
+    "local_id": "T042",
+    "path": "uv.lock",
+    "recorded_at": "2026-12-14T23:30:34Z",
+    "seq": 1,
+    "sha256": "9906f456afa0961c8af2139c1581a96bad076c3f5aaa30eba1ec425fd0b8b180"
+  },
+  {
     "bytes": 2995,
     "local_id": "T045",
     "path": "eval/sets/domain-v1.jsonl",

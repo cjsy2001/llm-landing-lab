@@ -132,7 +132,7 @@
 
 ## Phase 7: US5 Azure deployment
 
-- [ ] T042 [US5] Write tests for and implement the OpenTelemetry export in src/hrbot/telemetry/otel.py (FR-008) {sonnet/medium}
+- [X] T042 [US5] Write tests for and implement the OpenTelemetry export in src/hrbot/telemetry/otel.py (FR-008) {sonnet/medium}
   - objective: traces reach Application Insights, not only the JSON log line (NFR-006, analysis M2)
   - plan: add `azure-monitor-opentelemetry` at the version recorded in verification.md by T005 and re-lock; tests first in `tests/unit/test_otel.py` with an in-memory span exporter: one span tree per request carrying the trace steps, PII redacted, export off when `APPLICATIONINSIGHTS_CONNECTION_STRING` is unset; then `otel.py` and its wiring in the API
   - tests: `uv run pytest tests/unit/test_otel.py -q` and `uv sync --locked`

@@ -593,26 +593,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-14T23:30:34Z",
     "effort": "medium",
     "execution_plan": "add `azure-monitor-opentelemetry` at the version recorded in verification.md by T005 and re-lock; tests first in `tests/unit/test_otel.py` with an in-memory span exporter: one span tree per request carrying the trace steps, PII redacted, export off when `APPLICATIONINSIGHTS_CONNECTION_STRING` is unset; then `otel.py` and its wiring in the API",
     "local_id": "T042",
     "model_tier": "sonnet",
     "objective": "traces reach Application Insights, not only the JSON log line (NFR-006, analysis M2)",
     "ordinal": 26,
-    "output": null,
+    "output": "Added azure-monitor-opentelemetry==1.8.12 (verification.md, T005) and re-locked: opentelemetry-api moved 1.46.1 -> 1.45.3 to meet the distro's sdk~=1.45 pin, exporter resolved to 1.0.0b61. Tests first: tests/unit/test_otel.py failed at collection (ImportError: cannot import name 'otel' from 'hrbot.telemetry'), then 16 passed after the code. src/hrbot/telemetry/otel.py: configure() calls the distro once per process only when APPLICATIONINSIGHTS_CONNECTION_STRING is set (logger_name=hrbot, the distro's FastAPI instrumentation off, live metrics off); emit() writes a Trace as one hrbot.ask span plus one child per step, every string attribute redacted, chunks by id only. API wiring: the trace is now built for every answered request and emitted as spans (returned only with debug); create_app takes tracer_provider for tests; FastAPI 0.162's built-in telemetry supplies the request (SERVER) span and its log records are switched off because a validation failure would carry the request body. Finding not in the plan: FastAPI 0.162.2 ships native OpenTelemetry request spans, so the distro's FastAPI instrumentation is disabled to avoid two request spans. Runtime probe against the real distro with a dead local ingestion endpoint (127.0.0.1:9): options accepted, 1 SERVER span, 1 trace id per request, hrbot.ask under it. No telemetry was sent to Azure; arrival in Application Insights is checked in T030 (A-030). Observed in this session: uv run pytest tests/unit/test_otel.py -q -> 16 passed; uv sync --locked -> exit 0; uv run pytest -q -> 576 passed; ruff check --no-cache clean; mypy clean (38 files); scripts/smoke_local.sh ok.",
     "parallel": 0,
     "phase": "Phase 7: US5 Azure deployment",
     "requirements": [
       "FR-008"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261214-1",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US5",
-    "tests_command": "`uv run pytest tests/unit/test_otel.py -q` and `uv sync --locked`",
+    "tests_command": "uv run pytest tests/unit/test_otel.py -q && uv sync --locked",
     "title": "Write tests for and implement the OpenTelemetry export in src/hrbot/telemetry/otel.py",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-14T23:30:34Z"
   },
   {
     "blocked_reason": null,

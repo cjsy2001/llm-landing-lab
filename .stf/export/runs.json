@@ -170,13 +170,13 @@
     "summary": "Phase 6: US6 Guardrails complete: T045, T022, T023, T024 done (commit 2aa8e56); closed on 2026-12-14 by the next session after re-running 560 tests, ruff and mypy green; nothing pushed."
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-14T23:30:53Z",
     "kind": "implement",
     "run_key": "implement-001-20261214-1",
     "seq": 1,
     "session_id": "0f1fc9d9-3897-4b14-a722-54f85256b170",
     "started_at": "2026-12-14T23:26:56Z",
-    "status": "open",
-    "summary": "Phase 7: US5 Azure deployment, starting at T042 (OpenTelemetry export)"
+    "status": "completed",
+    "summary": "T042 done (commit 423cedb): OpenTelemetry export with azure-monitor-opentelemetry 1.8.12; 576 tests pass, ruff and mypy clean, lockfile in sync. Also committed and checkpointed the previous session's Phase 6 (2aa8e56). Phase 7 is 1 of 11; nothing pushed."
   }
 ]

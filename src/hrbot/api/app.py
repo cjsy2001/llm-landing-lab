@@ -5,6 +5,9 @@ startup; if it cannot be opened the app still starts, `/healthz` answers 503 nam
 check and `/v1/ask` answers 503. Every response carries a fresh `X-Request-ID` and every request
 writes one JSON log line on `hrbot.api` that never holds the question, the answer or the principal.
 
+Every answered `/v1/ask` request also leaves an OpenTelemetry span tree (`hrbot.telemetry.otel`);
+it reaches Application Insights only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set.
+
 `/v1/ask` runs the guarded pipeline (`hrbot.rag.pipeline`). A guardrail refusal is a 200 with
 `refused: true` and a `refusal_code`; it is logged by code only and is not kept in memory. Log
 lines and the trace pass the PII redactor before they leave the process. A provider that stays
@@ -23,6 +26,7 @@ from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
+from opentelemetry.trace import TracerProvider
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from hrbot.api.principal import PRINCIPAL_HEADER, Unauthenticated, resolve_principal
@@ -34,6 +38,7 @@ from hrbot.memory.conversation import ConversationMemory
 from hrbot.providers import ProviderUnavailable, get_provider
 from hrbot.rag import pipeline
 from hrbot.rag.pipeline import PipelineResult
+from hrbot.telemetry import otel
 from hrbot.telemetry.trace import Refusal, Tokens, Trace, TraceStep
 
 logger = logging.getLogger("hrbot.api")
@@ -141,10 +146,16 @@ def create_app(
     *,
     provider: Any = None,
     memory: ConversationMemory | None = None,
+    tracer_provider: TracerProvider | None = None,
 ) -> FastAPI:
-    """Build the app. `provider` and `memory` default to the configured ones."""
+    """Build the app. `provider` and `memory` default to the configured ones.
+
+    `tracer_provider` (tests) takes the spans instead of the global provider, which is the
+    Azure Monitor one when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set and a no-op otherwise.
+    """
     settings = settings or Settings()
     _configure_logging()
+    otel.configure(settings.applicationinsights_connection_string)
     provider = provider if provider is not None else get_provider(settings)
     memory = (
         memory if memory is not None else ConversationMemory(max_turns=settings.memory_max_turns)
@@ -180,6 +191,10 @@ def create_app(
         openapi_url=None if azure else "/openapi.json",
         docs_url=None if azure else "/docs",
         redoc_url=None if azure else "/redoc",
+        # FastAPI's own request span is the parent of the `hrbot.ask` span tree. Its log
+        # records are off: a validation failure would carry the request body, and the question
+        # must not leave the process unredacted. The JSON line below is the request log.
+        telemetry={"tracer_provider": tracer_provider, "logs": False},
     )
 
     @app.middleware("http")
@@ -291,21 +306,21 @@ def create_app(
             "refused": result.refused,
             "refusal_code": result.refusal_code,
         }
-        trace: Trace | None = None
-        if body.debug:
-            trace = _trace(
-                result,
-                request_id=request.state.request_id,
-                mode=body.mode,
-                latency_ms=_elapsed_ms(request.state.started),
-            )
+        # The trace is always built and exported as spans; the caller gets it only with `debug`.
+        trace = _trace(
+            result,
+            request_id=request.state.request_id,
+            mode=body.mode,
+            latency_ms=_elapsed_ms(request.state.started),
+        )
+        otel.emit(trace, tracer_provider=tracer_provider)
         return AskResponse(
             answer=result.text,
             citations=citations,
             conversation_id=conversation_id,
             refused=result.refused,
             refusal_code=result.refusal_code,
-            trace=trace,
+            trace=trace if body.debug else None,
         )
 
     return app

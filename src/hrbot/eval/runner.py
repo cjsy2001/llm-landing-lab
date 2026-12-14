@@ -1,9 +1,10 @@
 """Run an eval set through the RAG pipeline in process and score each answer (plan.md § Evaluation).
 
 No HTTP: the runner wires the settings, the store and the provider like `hrbot.api.app` does and
-calls `retrieve` and `answer` directly. `latency_ms` is the time from the question to the final
-answer, judge call excluded. `TEMPERATURE` (`Settings.chat_temperature`) goes to both the answer
-call and the judge call.
+calls the guarded pipeline (`hrbot.rag.pipeline.run`) directly, so an eval question meets the same
+guardrails as an API request and a refusal shows in the report. `latency_ms` is the time from the
+question to the final answer, judge call excluded. `TEMPERATURE` (`Settings.chat_temperature`)
+goes to both the answer call and the judge call.
 """
 
 import json
@@ -22,8 +23,8 @@ from hrbot.eval.metrics import CaseResult, retrieval_hit
 from hrbot.eval.report import build_report, make_run_id
 from hrbot.index.store import SearchHit, SqliteVectorStore
 from hrbot.providers import get_provider
-from hrbot.rag.answer import PROMPT_VERSION, answer
-from hrbot.rag.retrieve import retrieve
+from hrbot.rag import pipeline
+from hrbot.rag.answer import PROMPT_VERSION
 
 MODES = ("rag", "agentic")
 SUBSETS = ("single", "multi")
@@ -50,8 +51,8 @@ class EvalCase:
 class Asked:
     """What the pipeline returned for one question.
 
-    A guardrail refusal (Phase 6) fills `refused` and `refusal_code`; the fixed "I don't know"
-    answer is not a refusal.
+    A guardrail refusal fills `refused` and `refusal_code`; the fixed "I don't know" answer is
+    not a refusal. `hits` are the passages the model was given (after the passage guardrail).
     """
 
     hits: Sequence[SearchHit]
@@ -166,7 +167,7 @@ def run_eval(
         raise EvalError(f"--mode {mode} is not implemented yet (the agent loop comes in T033)")
     if not cases:
         raise EvalError("no cases to run")
-    provider = get_provider(settings)  # NotImplementedError for azure surfaces to the caller
+    provider = get_provider(settings)  # a ProviderError surfaces to the caller
     if not settings.index_path.is_file():
         raise EvalError(
             f"no index at {settings.index_path}; "
@@ -182,17 +183,19 @@ def run_eval(
         read_only=True,
     ) as store:
         corpus_hash = store.corpus_hash()
+        gate = pipeline.make_gate(store, settings)
         for number, case in enumerate(cases, start=1):
             started = time.perf_counter()
-            hits = retrieve(
-                case.question,
-                store=store,
-                provider=provider,
-                threshold=settings.relevance_threshold,
+            result = pipeline.run(
+                case.question, store=store, provider=provider, settings=settings, gate=gate
             )
-            result = answer(case.question, hits, provider, temperature=temperature)
             latency_ms = max(0, int((time.perf_counter() - started) * 1000))
-            asked = Asked(hits=hits, text=result.text)
+            asked = Asked(
+                hits=result.hits,
+                text=result.text,
+                refused=result.refused,
+                refusal_code=result.refusal_code,
+            )
             try:
                 scores = score_answer(
                     provider,

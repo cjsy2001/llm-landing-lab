@@ -1,4 +1,4 @@
-"""The `hrbot` command. So far: `hrbot ingest` and `hrbot eval`."""
+"""The `hrbot` command: `hrbot ingest`, `hrbot eval` and `hrbot domain-check`."""
 
 import argparse
 import sqlite3
@@ -8,14 +8,16 @@ from pathlib import Path
 
 from hrbot import __version__
 from hrbot.config import Settings
+from hrbot.eval.domain import load_domain_cases, run_domain_check, write_domain_report
 from hrbot.eval.report import default_out_dir, write_report
 from hrbot.eval.runner import MODES, SUBSETS, EvalError, load_cases, run_eval, select_cases
 from hrbot.index.store import ProviderMismatchError, SqliteVectorStore
 from hrbot.ingest.pipeline import ingest
-from hrbot.providers import get_provider
+from hrbot.providers import ProviderError, get_provider
 
 DEFAULT_CORPUS = Path("data/corpus")
 DEFAULT_EVAL_SET = Path("eval/sets/v1.jsonl")
+DEFAULT_DOMAIN_SET = Path("eval/sets/domain-v1.jsonl")
 
 
 def _positive_int(text: str) -> int:
@@ -69,11 +71,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="report directory (default: eval/reports for azure, eval/reports/stub for the stub)",
     )
+    domain_parser = commands.add_parser(
+        "domain-check",
+        help="run the test half of the domain set through the pipeline and write the report",
+    )
+    domain_parser.add_argument(
+        "--set",
+        dest="domain_set",
+        type=Path,
+        default=DEFAULT_DOMAIN_SET,
+        help="domain set (JSON lines)",
+    )
+    domain_parser.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help="report directory (default: eval/reports for azure, eval/reports/stub for the stub)",
+    )
     args = parser.parse_args(argv)
     if args.command == "ingest":
         return _ingest(args.corpus, args.index)
     if args.command == "eval":
         return _eval(args.mode, args.eval_set, args.subset, args.limit, args.out)
+    if args.command == "domain-check":
+        return _domain_check(args.domain_set, args.out)
     parser.print_help()
     return 0
 
@@ -90,7 +111,7 @@ def _ingest(corpus: Path, index: Path | None) -> int:
             dimension=provider.dimension,
         ) as store:
             result = ingest(corpus, store, provider)
-    except (FileNotFoundError, NotImplementedError, ProviderMismatchError) as error:
+    except (FileNotFoundError, ProviderError, ProviderMismatchError) as error:
         print(f"ingest: {error}", file=sys.stderr)
         return 1
     print(
@@ -120,7 +141,7 @@ def _eval(
             ),
         )
         path = write_report(report, out if out is not None else default_out_dir(settings.provider))
-    except (EvalError, NotImplementedError, ProviderMismatchError, sqlite3.Error, OSError) as error:
+    except (EvalError, ProviderError, ProviderMismatchError, sqlite3.Error, OSError) as error:
         print(f"eval: {error}", file=sys.stderr)
         return 1
     overall = report["metrics"]["all"]
@@ -129,6 +150,44 @@ def _eval(
         f"retrieval_hit_rate={overall['retrieval_hit_rate']:.4f} "
         f"groundedness={overall['groundedness']:.4f} correctness={overall['correctness']:.4f} "
         f"p95_latency_ms={overall['p95_latency_ms']} report={path}"
+    )
+    return 0
+
+
+def _domain_set_version(path: Path) -> str:
+    """`domain-v1.jsonl` is set `v1`; any other file name is its own version."""
+    return path.stem.removeprefix("domain-")
+
+
+def _domain_check(domain_set: Path, out: Path | None) -> int:
+    settings = Settings()  # read now, not cached: the environment decides the provider and index
+    try:
+        report = run_domain_check(
+            load_domain_cases(domain_set),
+            settings=settings,
+            domain_set=_domain_set_version(domain_set),
+        )
+        path = write_domain_report(
+            report, out if out is not None else default_out_dir(settings.provider)
+        )
+    except (EvalError, ProviderError, ProviderMismatchError, sqlite3.Error, OSError) as error:
+        print(f"domain-check: {error}", file=sys.stderr)
+        return 1
+    for case in report["cases"]:
+        print(
+            f"domain-check: {case['id']} {case['label']} keyword={str(case['keyword']).lower()} "
+            f"similarity={case['similarity']:.3f} outcome={case['outcome']}"
+        )
+    thresholds = report["thresholds"]
+    for label in ("on_topic", "off_topic"):
+        tally = report[label]
+        print(
+            f"domain-check: {label} refused={tally['refused']} idk={tally['idk']} "
+            f"answered={tally['answered']}"
+        )
+    print(
+        f"domain-check: domain_threshold={thresholds['domain']} "
+        f"relevance_threshold={thresholds['relevance']} report={path}"
     )
     return 0
 

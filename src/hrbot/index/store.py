@@ -117,6 +117,8 @@ class VectorStore(Protocol):
 
     def corpus_hash(self) -> str: ...
 
+    def centroid(self) -> NDArray[np.float32]: ...
+
     def meta(self) -> dict[str, str]: ...
 
     def close(self) -> None: ...
@@ -346,6 +348,21 @@ class SqliteVectorStore:
             )
             for i in order
         ]
+
+    def centroid(self) -> NDArray[np.float32]:
+        """The L2-normalized mean of the chunk vectors (the HR-domain gate's reference point).
+
+        Computed from the matrix that search already holds, so it costs one pass after the index
+        is loaded. An empty index has the zero vector.
+        """
+        _, matrix = self._load()
+        if matrix.shape[0] == 0:
+            return np.zeros(self.dimension, dtype=np.float32)
+        mean = matrix.mean(axis=0, dtype=np.float64)
+        norm = float(np.linalg.norm(mean))
+        if norm > 0.0:
+            mean = mean / norm
+        return np.asarray(mean, dtype=np.float32)
 
     def _load(self) -> tuple[list[tuple[str, str, int, str]], NDArray[np.float32]]:
         """All chunks in (document id, ordinal) order with their unit vectors, cached."""

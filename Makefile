@@ -55,8 +55,15 @@ eval: ## run the eval harness (MODE=rag LIMIT=10; stub unless PROVIDER is set)
 	@if [ "$${PROVIDER:-stub}" = "stub" ]; then uv run hrbot ingest data/corpus; fi
 	uv run hrbot eval --mode $(MODE) --set $(EVAL_SET) $(if $(LIMIT),--limit $(LIMIT)) $(if $(SUBSET),--subset $(SUBSET)) $(if $(OUT),--out $(OUT))
 
-domain-check: ## run the HR-domain gate check
-	@echo "domain-check: not yet (the domain check does not exist yet)"
+DOMAIN_SET ?= eval/sets/domain-v1.jsonl
+
+# Runs the `test` half of the domain set and writes <out>/latest-domain.json (OUT=dir optional).
+# Like `make eval`, the stub index is (re)built first and an Azure index is not. Gate the report:
+#   uv run python scripts/check_eval.py --domain eval/reports/stub/latest-domain.json \
+#     --max-on-topic-refused 0 --max-off-topic-answered 0 --min-off-topic-refused 0.5
+domain-check: ## run the HR-domain gate check (stub unless PROVIDER is set)
+	@if [ "$${PROVIDER:-stub}" = "stub" ]; then uv run hrbot ingest data/corpus; fi
+	uv run hrbot domain-check --set $(DOMAIN_SET) $(if $(OUT),--out $(OUT))
 
 test: ## run the pytest suites
 	uv run pytest -q

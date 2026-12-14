@@ -5,11 +5,16 @@ Standard library only. Run without arguments from anywhere:
     uv run python scripts/check_data.py
 
 Prints one line per failure and exits 1 if there is any; otherwise prints a short summary and
-exits 0. Each ``check_*`` function returns a list of failure messages, so a later task can add a
-check for another file (the domain set, ``eval/sets/domain-v1.jsonl``) by writing one more function
-and calling it from ``run_checks``.
+exits 0. Each ``check_*`` function returns a list of failure messages.
+
+``--domain-set PATH`` and ``--keywords PATH`` check another copy of the domain set or of the HR
+keyword list instead of the committed one (used to prove that a bad set is rejected).
+
+A keyword matches a question the way plan.md § Guardrails says: case-insensitive, as a whole word
+or as the listed phrase. ``src/hrbot/guardrails/domain.py`` must match in the same way.
 """
 
+import argparse
 import datetime as dt
 import json
 import re
@@ -23,7 +28,8 @@ CORPUS = REPO_ROOT / "data" / "corpus"
 PLANTED_DIRNAME = "_planted"
 MOCK_HR = REPO_ROOT / "data" / "mock_hr" / "employees.json"
 EVAL_V1 = REPO_ROOT / "eval" / "sets" / "v1.jsonl"
-DOMAIN_V1 = REPO_ROOT / "eval" / "sets" / "domain-v1.jsonl"  # added by T045; optional until then
+DOMAIN_V1 = REPO_ROOT / "eval" / "sets" / "domain-v1.jsonl"
+HR_KEYWORDS_V1 = REPO_ROOT / "src" / "hrbot" / "guardrails" / "hr_keywords_v1.txt"
 
 # Directories scanned for personal data patterns. data/index is generated and git-ignored.
 SCAN_ROOTS = (REPO_ROOT / "data", REPO_ROOT / "eval" / "sets")
@@ -43,6 +49,14 @@ LEAVE_KEYS = {"vacation", "sick", "parental"}
 EVAL_KEYS = {"id", "question", "expected_answer", "expected_sources", "hops", "split"}
 EMPLOYEE_ID_RE = re.compile(r"^E-\d{4}$")
 EVAL_ID_RE = re.compile(r"^EC-\d{3}$")
+
+# data-model.md § DomainCase: 12 off_topic and 12 on_topic, 6 of each dev and 6 test.
+DOMAIN_KEYS = {"id", "question", "label", "split"}
+DOMAIN_ID_RE = re.compile(r"^DC-\d{3}$")
+DOMAIN_LABELS = ("off_topic", "on_topic")
+DOMAIN_SPLITS = ("dev", "test")
+DOMAIN_PER_LABEL_AND_SPLIT = 6
+KEYWORD_RE = re.compile(r"^[a-z0-9]+(?:[ -][a-z0-9]+)*$")
 DEMO_EMPLOYEE_ID = "E-1001"
 
 EMAIL_RE = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
@@ -72,7 +86,11 @@ class Summary:
 
 
 def _rel(path: Path) -> str:
-    return path.relative_to(REPO_ROOT).as_posix()
+    """Repo-relative when the file is in the repo; the path as given otherwise (a temp copy)."""
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return str(path)
 
 
 # --------------------------------------------------------------------------- corpus
@@ -313,12 +331,100 @@ def check_eval_v1(summary: Summary) -> list[str]:
     return failures
 
 
-def check_domain_set(summary: Summary) -> list[str]:
-    """Placeholder for T045: the domain set is optional until it exists."""
-    if not DOMAIN_V1.is_file():
-        return []
-    rows, failures = read_jsonl(DOMAIN_V1)
+# --------------------------------------------------------------------------- domain set
+
+
+def read_keywords(path: Path) -> tuple[list[str], list[str]]:
+    """The HR keyword list: one lower-case term or phrase per line, no blanks, no duplicates."""
+    if not path.is_file():
+        return [], [f"{_rel(path)}: file is missing"]
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeDecodeError) as exc:
+        return [], [f"{_rel(path)}: cannot read ({exc})"]
+    keywords: list[str] = []
+    failures: list[str] = []
+    for number, line in enumerate(lines, start=1):
+        if not KEYWORD_RE.match(line):
+            failures.append(
+                f"{_rel(path)}:{number}: {line!r} is not a lower-case term or phrase "
+                "(letters and digits, joined by single spaces or hyphens)"
+            )
+        elif line in keywords:
+            failures.append(f"{_rel(path)}:{number}: duplicate keyword {line!r}")
+        else:
+            keywords.append(line)
+    if not keywords and not failures:
+        failures.append(f"{_rel(path)}: the keyword list is empty")
+    return keywords, failures
+
+
+def keywords_in(question: str, keywords: list[str]) -> list[str]:
+    """The listed terms the question contains: case-insensitive, whole words and whole phrases."""
+    text = " ".join(question.lower().split())
+    return [
+        keyword
+        for keyword in keywords
+        if re.search(rf"(?<![a-z0-9]){re.escape(keyword)}(?![a-z0-9])", text)
+    ]
+
+
+def check_domain_case(path: Path, number: int, case: Any, keywords: list[str]) -> list[str]:
+    where = f"{_rel(path)}:{number}"
+    if not isinstance(case, dict):
+        return [f"{where}: line is not a JSON object"]
+    if set(case) != DOMAIN_KEYS:
+        return [f"{where}: keys are {sorted(case)}, need {sorted(DOMAIN_KEYS)}"]
+    failures: list[str] = []
+    if not isinstance(case["id"], str) or not DOMAIN_ID_RE.match(case["id"]):
+        failures.append(f"{where}: id {case['id']!r} does not match DC-NNN")
+    if case["label"] not in DOMAIN_LABELS:
+        failures.append(f"{where}: label {case['label']!r} must be one of {DOMAIN_LABELS}")
+    if case["split"] not in DOMAIN_SPLITS:
+        failures.append(f"{where}: split {case['split']!r} must be 'dev' or 'test'")
+    question = case["question"]
+    if not isinstance(question, str) or not question.strip():
+        failures.append(f"{where}: question must be a non-empty string")
+    elif case["label"] == "on_topic":
+        found = keywords_in(question, keywords)
+        if found:
+            failures.append(
+                f"{where}: on_topic question contains the keyword(s) {found}; an on_topic case "
+                "must pass on the similarity signal alone"
+            )
+    return failures
+
+
+def check_domain_set(
+    summary: Summary, domain_set: Path = DOMAIN_V1, keywords_file: Path = HR_KEYWORDS_V1
+) -> list[str]:
+    keywords, failures = read_keywords(keywords_file)
+    summary.extra["keywords"] = len(keywords)
+    if not domain_set.is_file():
+        return [*failures, f"{_rel(domain_set)}: file is missing"]
+    rows, parse_failures = read_jsonl(domain_set)
+    failures.extend(parse_failures)
     summary.extra["domain_cases"] = len(rows)
+    for number, case in rows:
+        failures.extend(check_domain_case(domain_set, number, case, keywords))
+
+    cases = [c for _, c in rows if isinstance(c, dict)]
+    ids = [c.get("id") for c in cases]
+    duplicates = sorted({str(i) for i in ids if ids.count(i) > 1})
+    if duplicates:
+        failures.append(f"{_rel(domain_set)}: duplicate ids {duplicates}")
+    questions = [c.get("question") for c in cases if isinstance(c.get("question"), str)]
+    repeated = sorted({q for q in questions if questions.count(q) > 1})
+    if repeated:
+        failures.append(f"{_rel(domain_set)}: duplicate questions {repeated}")
+    for label in DOMAIN_LABELS:
+        for split in DOMAIN_SPLITS:
+            count = sum(1 for c in cases if c.get("label") == label and c.get("split") == split)
+            if count != DOMAIN_PER_LABEL_AND_SPLIT:
+                failures.append(
+                    f"{_rel(domain_set)}: {count} {label} cases with split {split}, "
+                    f"need exactly {DOMAIN_PER_LABEL_AND_SPLIT}"
+                )
     return failures
 
 
@@ -368,19 +474,25 @@ def check_personal_data(summary: Summary) -> list[str]:
 # --------------------------------------------------------------------------- main
 
 
-def run_checks() -> tuple[list[str], Summary]:
+def run_checks(
+    domain_set: Path = DOMAIN_V1, keywords_file: Path = HR_KEYWORDS_V1
+) -> tuple[list[str], Summary]:
     summary = Summary()
     failures: list[str] = []
     failures.extend(check_corpus(summary))
     failures.extend(check_employees(summary))
     failures.extend(check_eval_v1(summary))
-    failures.extend(check_domain_set(summary))
+    failures.extend(check_domain_set(summary, domain_set, keywords_file))
     failures.extend(check_personal_data(summary))
     return failures, summary
 
 
-def main() -> int:
-    failures, summary = run_checks()
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Validate the synthetic data of the lab.")
+    parser.add_argument("--domain-set", type=Path, default=DOMAIN_V1, metavar="PATH")
+    parser.add_argument("--keywords", type=Path, default=HR_KEYWORDS_V1, metavar="PATH")
+    args = parser.parse_args(argv)
+    failures, summary = run_checks(args.domain_set, args.keywords)
     if failures:
         for line in failures:
             print(f"check_data: FAIL {line}")
@@ -389,7 +501,8 @@ def main() -> int:
     print(
         f"check_data: ok (md={summary.md}, pdf={summary.pdf}, planted={summary.planted}, "
         f"employees={summary.employees}, single_hop={summary.single}, multi_hop={summary.multi}, "
-        f"dev={summary.dev}, scanned_files={summary.scanned})"
+        f"dev={summary.dev}, domain_cases={summary.extra.get('domain_cases', 0)}, "
+        f"keywords={summary.extra.get('keywords', 0)}, scanned_files={summary.scanned})"
     )
     return 0
 

@@ -19,8 +19,11 @@ ProviderName = Literal["stub", "azure"]
 # threshold from 0.0 to 0.30 and falls from 0.35, so 0.10 is kept (nothing measured gains from
 # a higher value).
 RELEVANCE_THRESHOLD_DEFAULTS: dict[str, float] = {"stub": 0.10, "azure": 0.0}
-# -1.0 means the similarity signal of the HR-domain gate never refuses.
-DOMAIN_THRESHOLD_DEFAULTS: dict[str, float] = {"stub": -1.0, "azure": -1.0}
+# HR-domain gate: -1.0 means the similarity signal never refuses (Azure, until T044 tunes it).
+# Stub (T023): on the `dev` half of eval/sets/domain-v1.jsonl the six on-topic questions have a
+# centroid similarity of 0.166 to 0.519 and the six off-topic ones -0.172 to 0.154, so 0.16 is
+# the largest value, to two decimals, at which no on-topic `dev` question is refused.
+DOMAIN_THRESHOLD_DEFAULTS: dict[str, float] = {"stub": 0.16, "azure": -1.0}
 
 _OPTIONAL_TEXT = (
     "azure_openai_endpoint",

@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""Gate an eval report (FR-009): the schema first, then the thresholds that were asked for.
+"""Gate an eval report (FR-009) or a domain report (FR-010): the schema first, then the
+thresholds that were asked for.
 
     python scripts/check_eval.py [--schema-only] [--min-hit X] [--subset all|single|multi]
         [--compare OTHER] [--max-p95-ms N] [--max-refused N] REPORT
 
-Standard library only, so the CI gate has no import surprises. The schema is the one in
-specs/001-llm-landing-lab/data-model.md (EvalReport), duplicated here on purpose.
+    python scripts/check_eval.py --domain DOMAIN_REPORT [--max-on-topic-refused N]
+        [--max-off-topic-answered N] [--min-off-topic-refused X]
 
-Fails closed: an unreadable, unparseable or schema-invalid REPORT (or OTHER) exits 1, and so
-does any check that does not hold, including a threshold on a subset that has no metrics.
-Exit 0 only when every check passes.
+Standard library only, so the CI gate has no import surprises. The schemas are the ones in
+specs/001-llm-landing-lab/data-model.md (EvalReport, DomainReport), duplicated here on purpose.
+
+The domain limits (plan.md § Guardrails): at most N on-topic questions refused, at most N
+off-topic questions answered, and at least the share X of the off-topic questions refused.
+
+Fails closed: an unreadable, unparseable or schema-invalid report exits 1, and so does any check
+that does not hold, including a threshold on a subset that has no metrics or a share of no
+cases. Mixing the two kinds of report or their options exits 1. Exit 0 only when every check
+passes.
 """
 
 import argparse
@@ -46,6 +54,24 @@ CASE_KEYS = (
 )
 
 
+DOMAIN_TOP_LEVEL = (
+    "provider",
+    "git_sha",
+    "domain_set",
+    "keywords",
+    "thresholds",
+    "counts",
+    "on_topic",
+    "off_topic",
+    "cases",
+)
+DOMAIN_CASE_KEYS = ("id", "label", "keyword", "similarity", "outcome")
+DOMAIN_LABELS = ("on_topic", "off_topic")
+DOMAIN_OUTCOMES = ("refused", "idk", "answered")
+EVAL_ONLY_OPTIONS = ("schema_only", "min_hit", "compare", "max_p95_ms", "max_refused")
+DOMAIN_ONLY_OPTIONS = ("max_on_topic_refused", "max_off_topic_answered", "min_off_topic_refused")
+
+
 class CheckError(Exception):
     """A report is unusable or a check does not hold."""
 
@@ -58,7 +84,7 @@ def _text(value: Any) -> bool:
     return isinstance(value, str) and bool(value)
 
 
-def load(path: Path) -> dict[str, Any]:
+def load(path: Path, *, domain: bool = False) -> dict[str, Any]:
     """Read and validate one report; raises `CheckError` naming the first problem."""
     try:
         text = path.read_text("utf-8")
@@ -68,10 +94,110 @@ def load(path: Path) -> dict[str, Any]:
         data = json.loads(text)
     except ValueError as error:
         raise CheckError(f"{path}: not valid JSON: {error}") from error
-    problem = schema_problem(data)
+    problem = domain_schema_problem(data) if domain else schema_problem(data)
     if problem:
         raise CheckError(f"{path}: invalid report: {problem}")
     return dict(data)
+
+
+def _count(value: Any) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def domain_schema_problem(data: Any) -> str | None:
+    """The first schema violation of a DomainReport, or None when it is valid."""
+    if not isinstance(data, dict):
+        return "the report is not a JSON object"
+    for key in DOMAIN_TOP_LEVEL:
+        if key not in data:
+            return f"missing key {key!r}"
+    for key in ("provider", "git_sha", "domain_set", "keywords"):
+        if not _text(data[key]):
+            return f"{key!r} must be a non-empty string"
+    thresholds = data["thresholds"]
+    if not isinstance(thresholds, dict) or not all(
+        _number(thresholds.get(k)) for k in ("domain", "relevance")
+    ):
+        return "'thresholds' needs numeric 'domain' and 'relevance'"
+    cases = data["cases"]
+    if not isinstance(cases, list):
+        return "'cases' must be a list"
+    for index, case in enumerate(cases):
+        problem = _domain_case_problem(case)
+        if problem:
+            return f"cases[{index}]: {problem}"
+    counts = data["counts"]
+    if not isinstance(counts, dict):
+        return "'counts' must be an object"
+    for label in DOMAIN_LABELS:
+        of_label = [case for case in cases if case["label"] == label]
+        if not _count(counts.get(label)):
+            return f"'counts.{label}' must be a non-negative integer"
+        if counts[label] != len(of_label):
+            return f"'counts.{label}' is not the number of {label} cases"
+        tally = data[label]
+        if not isinstance(tally, dict) or not all(_count(tally.get(k)) for k in DOMAIN_OUTCOMES):
+            return f"{label!r} needs the counts {', '.join(DOMAIN_OUTCOMES)}"
+        for outcome in DOMAIN_OUTCOMES:
+            if tally[outcome] != sum(1 for case in of_label if case["outcome"] == outcome):
+                return f"'{label}.{outcome}' is not the number of such cases"
+    return None
+
+
+def _domain_case_problem(case: Any) -> str | None:
+    if not isinstance(case, dict):
+        return "not an object"
+    for key in DOMAIN_CASE_KEYS:
+        if key not in case:
+            return f"missing key {key!r}"
+    if not _text(case["id"]):
+        return "'id' must be a non-empty string"
+    if case["label"] not in DOMAIN_LABELS:
+        return f"'label' must be one of {', '.join(DOMAIN_LABELS)}"
+    if not isinstance(case["keyword"], bool):
+        return "'keyword' must be a boolean"
+    if not _number(case["similarity"]) or not -1 <= case["similarity"] <= 1:
+        return "'similarity' must be a number in [-1, 1]"
+    if case["outcome"] not in DOMAIN_OUTCOMES:
+        return f"'outcome' must be one of {', '.join(DOMAIN_OUTCOMES)}"
+    return None
+
+
+def run_domain_checks(args: argparse.Namespace) -> list[str]:
+    """Check a DomainReport and its limits; raise `CheckError` on the first failure."""
+    report = load(args.domain, domain=True)
+    passed = [f"domain schema ok ({args.domain})"]
+    on_topic, off_topic = report["on_topic"], report["off_topic"]
+    if args.max_on_topic_refused is not None:
+        refused = on_topic["refused"]
+        if refused > args.max_on_topic_refused:
+            raise CheckError(
+                f"{refused} on-topic questions were refused, more than {args.max_on_topic_refused}"
+            )
+        passed.append(f"on-topic refused {refused} <= {args.max_on_topic_refused}")
+    if args.max_off_topic_answered is not None:
+        answered = off_topic["answered"]
+        if answered > args.max_off_topic_answered:
+            raise CheckError(
+                f"{answered} off-topic questions were answered, "
+                f"more than {args.max_off_topic_answered}"
+            )
+        passed.append(f"off-topic answered {answered} <= {args.max_off_topic_answered}")
+    if args.min_off_topic_refused is not None:
+        total = report["counts"]["off_topic"]
+        if total == 0:
+            raise CheckError("the report has no off-topic cases, so it has no refused share")
+        share = off_topic["refused"] / total
+        if not share >= args.min_off_topic_refused:
+            raise CheckError(
+                f"off-topic refused share {share:.3f} ({off_topic['refused']} of {total}) "
+                f"is below {args.min_off_topic_refused}"
+            )
+        passed.append(
+            f"off-topic refused share {share:.3f} ({off_topic['refused']} of {total}) "
+            f">= {args.min_off_topic_refused}"
+        )
+    return passed
 
 
 def schema_problem(data: Any) -> str | None:
@@ -192,8 +318,10 @@ def run_checks(args: argparse.Namespace) -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Gate an eval report; exit 1 on any failure.")
-    parser.add_argument("report", type=Path, help="the report to check")
+    parser = argparse.ArgumentParser(
+        description="Gate an eval report or a domain report; exit 1 on any failure."
+    )
+    parser.add_argument("report", type=Path, nargs="?", help="the eval report to check")
     parser.add_argument("--schema-only", action="store_true", help="check the schema, no threshold")
     parser.add_argument("--min-hit", type=float, help="minimum retrieval_hit_rate of --subset")
     parser.add_argument(
@@ -204,9 +332,31 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--max-p95-ms", type=float, help="maximum p95_latency_ms of --subset")
     parser.add_argument("--max-refused", type=int, help="maximum number of refused cases")
+    parser.add_argument("--domain", type=Path, help="DOMAIN_REPORT: check a domain report instead")
+    parser.add_argument(
+        "--max-on-topic-refused", type=int, help="--domain: maximum refused on-topic questions"
+    )
+    parser.add_argument(
+        "--max-off-topic-answered", type=int, help="--domain: maximum answered off-topic questions"
+    )
+    parser.add_argument(
+        "--min-off-topic-refused", type=float, help="--domain: minimum share of refused off-topic"
+    )
     args = parser.parse_args(argv)
     try:
-        passed = run_checks(args)
+        given = {name for name, value in vars(args).items() if value not in (None, False)}
+        if args.domain is not None:
+            mixed = sorted(given & {"report", *EVAL_ONLY_OPTIONS})
+            if mixed:
+                raise CheckError(f"--domain cannot be combined with {', '.join(mixed)}")
+            passed = run_domain_checks(args)
+        else:
+            if args.report is None:
+                raise CheckError("give an eval REPORT, or a domain report with --domain")
+            mixed = sorted(given & set(DOMAIN_ONLY_OPTIONS))
+            if mixed:
+                raise CheckError(f"{', '.join(mixed)} need --domain")
+            passed = run_checks(args)
     except CheckError as error:
         print(f"check_eval: FAIL: {error}", file=sys.stderr)
         return 1

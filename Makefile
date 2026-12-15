@@ -76,8 +76,25 @@ shellcheck: ## ShellCheck over scripts/*.sh (container, pinned by digest)
 	@if [ -z "$(wildcard scripts/*.sh)" ]; then echo "shellcheck: no scripts yet"; \
 	else docker run --rm -v "$(CURDIR):/mnt" -w /mnt $(SHELLCHECK_IMAGE) $(wildcard scripts/*.sh); fi
 
-scan: ## gitleaks, OSV-Scanner, hadolint, Trivy
-	@echo "scan: not yet (only 'make gitleaks' exists so far)"
+# The scanners of CI, from container images pinned by digest (read with
+# `docker buildx imagetools inspect <image>:<tag>`). OSV-Scanner and Trivy are the versions CI
+# uses; hadolint is the image that hadolint-action v3.5.0 runs.
+OSV_IMAGE := ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
+HADOLINT_IMAGE := ghcr.io/hadolint/hadolint:v2.15.1-debian@sha256:9a3944b7fddcb947d1ffd90829ac1a6e5c30479223358f249d8b96c7d0019e27
+TRIVY_IMAGE := aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+TRIVY_FLAGS := --severity HIGH,CRITICAL --exit-code 1
+
+# Every step fails the target (no `-` prefix). The image scan needs hrbot:dev:
+#   make ingest && docker build -t hrbot:dev .
+scan: gitleaks ## gitleaks, OSV-Scanner, hadolint, Trivy config (infra/) and Trivy image (hrbot:dev)
+	docker run --rm -v "$(CURDIR):/src:ro" -w /src $(OSV_IMAGE) scan source --lockfile=uv.lock --config=osv-scanner.toml
+	docker run --rm -i $(HADOLINT_IMAGE) hadolint - < Dockerfile
+	@if [ -d infra ]; then \
+	  docker run --rm -v "$(CURDIR):/src:ro" -w /src $(TRIVY_IMAGE) config $(TRIVY_FLAGS) --ignorefile .trivyignore infra; \
+	else echo "scan: no infra/ yet, Trivy config skipped"; fi
+	@docker image inspect hrbot:dev >/dev/null 2>&1 || { echo "scan: image hrbot:dev not found; run: make ingest && docker build -t hrbot:dev ."; exit 1; }
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)/.trivyignore:/.trivyignore:ro" $(TRIVY_IMAGE) image --quiet $(TRIVY_FLAGS) --ignorefile /.trivyignore hrbot:dev
+	@echo "scan: ok"
 
 smoke-local: ## local smoke check: stub ingest, start the app, ask one question, stop the app
 	bash scripts/smoke_local.sh

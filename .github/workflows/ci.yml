@@ -54,6 +54,21 @@ jobs:
           MIN_HIT=$(jq -er '.stub_rag_hit_limit10' eval/baselines.json)
           uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit "$MIN_HIT" eval/reports/stub/latest-rag.json
 
+  deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The scanner step is used directly, not through the reusable workflow, which needs
+      # `security-events: write` and reports through a step with `continue-on-error`. Here the
+      # scanner's own exit code fails the job: non-zero on a finding and on a failed scan.
+      - uses: google/osv-scanner-action/osv-scanner-action@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
+        with:
+          scan-args: |-
+            --lockfile=uv.lock
+            --config=osv-scanner.toml
+
   image:
     runs-on: ubuntu-latest
     steps:
@@ -95,7 +110,7 @@ jobs:
           severity: HIGH,CRITICAL
 
   ci-gate:
-    needs: [lint, test, smoke-eval, image]
+    needs: [lint, test, smoke-eval, deps, image]
     if: always()
     runs-on: ubuntu-latest
     steps:

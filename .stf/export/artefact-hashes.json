@@ -1496,6 +1496,166 @@
     "sha256": "62ae31f5744b81f88a370c19e7a20a493a56697ca5f77996f9fa3e711374859f"
   },
   {
+    "bytes": 5739,
+    "local_id": "T028",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "1449841d07c9bde7fd2190b1f47b43d323c6d678c8af1773c77f22e4efbede7e"
+  },
+  {
+    "bytes": 7891,
+    "local_id": "T028",
+    "path": "Makefile",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "11338b178031150ae6a62d16588f6a397e58eb73892efba9c92ed1e38de82779"
+  },
+  {
+    "bytes": 2554,
+    "local_id": "T028",
+    "path": "infra/app/.terraform.lock.hcl",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "75f568d545a7f7988a09c6aab36eb7e604d5501893d6748eb18997521102f153"
+  },
+  {
+    "bytes": 5419,
+    "local_id": "T028",
+    "path": "infra/app/main.tf",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "7b6eaaa9269660f85d749ac0e6cf3cb88f83b5d119bbdb7ed9a6bd2968216123"
+  },
+  {
+    "bytes": 297,
+    "local_id": "T028",
+    "path": "infra/app/outputs.tf",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "846eef6de3d8f18b66560fb0c2f7aebf2e9c9990b3ba19ca350be4696976a28d"
+  },
+  {
+    "bytes": 1505,
+    "local_id": "T028",
+    "path": "infra/app/variables.tf",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "ed218556d659aa2f04d12520adb6cb39b4b71e6a7431ee169bb00b1c9412818b"
+  },
+  {
+    "bytes": 779,
+    "local_id": "T028",
+    "path": "infra/app/versions.tf",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "bc92ed1541bda49fc42221fc3c7978ddaba28a16dcc196907908cde1c48c8414"
+  },
+  {
+    "bytes": 1296,
+    "local_id": "T028",
+    "path": "infra/platform/.terraform.lock.hcl",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "e365511cb1df79ed1a3e58b935dbd85772222da7996506a567828ffd3f229882"
+  },
+  {
+    "bytes": 6994,
+    "local_id": "T028",
+    "path": "infra/platform/main.tf",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "48478327a06619b23188aab502be9812cb1b6c554ca48638d476c321aaf17b37"
+  },
+  {
+    "bytes": 537,
+    "local_id": "T028",
+    "path": "infra/platform/outputs.tf",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "73ef40ae3080c72460194f3db9625c850d93689ef95df9fc05e142f852a244b2"
+  },
+  {
+    "bytes": 1181,
+    "local_id": "T028",
+    "path": "infra/platform/variables.tf",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "31d24755dc0863e1c3e0dd75bc65cc8601efe08577844789dce3f6adcfaf53ee"
+  },
+  {
+    "bytes": 1253,
+    "local_id": "T028",
+    "path": "infra/platform/versions.tf",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "7e81173c6d65238c5170a9c8c625b8dbffc547321ade738569051eee78893b55"
+  },
+  {
+    "bytes": 568,
+    "local_id": "T028",
+    "path": "infra/public-ids.txt",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "6a08056896ac84ffcaeb4e08c9164ffe1329f26d255475eddb3d063d56180b00"
+  },
+  {
+    "bytes": 17098,
+    "local_id": "T028",
+    "path": "scripts/bootstrap.sh",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "6faadd0e7b89ce8a76a6e17748d8a3e626ec2a5eb6d347717acdbc4792bfd983"
+  },
+  {
+    "bytes": 1530,
+    "local_id": "T028",
+    "path": "tests/conftest.py",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "163f95a77c908de9139020bba3b20ebd0e8c8275c46d5cca56c2e3ebc86acedb"
+  },
+  {
+    "bytes": 0,
+    "local_id": "T028",
+    "path": "tests/iac/__init__.py",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "bytes": 5861,
+    "local_id": "T028",
+    "path": "tests/iac/fixtures/app.json",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "8fbcbd3223982127425c5b247522a9251a0d9098c4c8a6bb1b767ce9a969767a"
+  },
+  {
+    "bytes": 9758,
+    "local_id": "T028",
+    "path": "tests/iac/fixtures/platform.json",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "2d4ee118063dbe2ad2038da422290718e228648554c905d7b478aa079539695b"
+  },
+  {
+    "bytes": 10818,
+    "local_id": "T028",
+    "path": "tests/iac/plan_checks.py",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "0147d1e734dc96abaf4c7191b7160ba59683ca13624d5ea83c8b2db904aaa4f9"
+  },
+  {
+    "bytes": 12409,
+    "local_id": "T028",
+    "path": "tests/iac/test_plan.py",
+    "recorded_at": "2026-12-15T00:22:17Z",
+    "seq": 1,
+    "sha256": "8cc6c81f7ef19366178aafdf03dc124be424a0bd36b2eade8c02a9a7e1a9b1db"
+  },
+  {
     "bytes": 373,
     "local_id": "T042",
     "path": ".env.example",

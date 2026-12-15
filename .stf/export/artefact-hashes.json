@@ -1456,6 +1456,46 @@
     "sha256": "39e890ee67bd5ce339df707f4cea517eb7c4317e58a26ac99e3bf2da201f9538"
   },
   {
+    "bytes": 6515,
+    "local_id": "T027",
+    "path": "Makefile",
+    "recorded_at": "2026-12-15T00:11:11Z",
+    "seq": 1,
+    "sha256": "cdd6fcb258521c9c282f80ae634b554736c1d65e12f4f97b5490e393ec2be740"
+  },
+  {
+    "bytes": 2303,
+    "local_id": "T027",
+    "path": "README.md",
+    "recorded_at": "2026-12-15T00:11:11Z",
+    "seq": 1,
+    "sha256": "5050ce896702ffdb114c434cb978dec86a670d023672542416f43764205f4d22"
+  },
+  {
+    "bytes": 633,
+    "local_id": "T027",
+    "path": "infra/fallbacks.txt",
+    "recorded_at": "2026-12-15T00:11:11Z",
+    "seq": 1,
+    "sha256": "01adeb42f4a1dc8a723d2f8f32f958e9992e64f05a640a6f33972f420b54f71c"
+  },
+  {
+    "bytes": 16418,
+    "local_id": "T027",
+    "path": "scripts/bootstrap.sh",
+    "recorded_at": "2026-12-15T00:11:11Z",
+    "seq": 1,
+    "sha256": "91a4d0b51832b953557da602c76215ec442590af14eb45182d7b6a1d4ca32417"
+  },
+  {
+    "bytes": 6464,
+    "local_id": "T027",
+    "path": "scripts/teardown.sh",
+    "recorded_at": "2026-12-15T00:11:11Z",
+    "seq": 1,
+    "sha256": "62ae31f5744b81f88a370c19e7a20a493a56697ca5f77996f9fa3e711374859f"
+  },
+  {
     "bytes": 373,
     "local_id": "T042",
     "path": ".env.example",

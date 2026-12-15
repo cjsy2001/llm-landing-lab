@@ -1656,6 +1656,54 @@
     "sha256": "8cc6c81f7ef19366178aafdf03dc124be424a0bd36b2eade8c02a9a7e1a9b1db"
   },
   {
+    "bytes": 11099,
+    "local_id": "T029",
+    "path": ".github/workflows/deploy.yml",
+    "recorded_at": "2026-12-15T00:32:15Z",
+    "seq": 1,
+    "sha256": "0812c96d86195b24645ee59ee1bb61ce6574ca8d797ac7dc49554832b8cd16ed"
+  },
+  {
+    "bytes": 7910,
+    "local_id": "T029",
+    "path": "Makefile",
+    "recorded_at": "2026-12-15T00:32:15Z",
+    "seq": 1,
+    "sha256": "4008af5a55d28b19bd402ee7d8a843a4ee07e1dd304ef3883fbe75bbfdb8321d"
+  },
+  {
+    "bytes": 2213,
+    "local_id": "T029",
+    "path": "scripts/check_ci.sh",
+    "recorded_at": "2026-12-15T00:32:15Z",
+    "seq": 1,
+    "sha256": "c70f56802fa3552b158c123bf69d0dad7833ec21062150ced4be065337d331dd"
+  },
+  {
+    "bytes": 13710,
+    "local_id": "T029",
+    "path": "scripts/check_workflows.sh",
+    "recorded_at": "2026-12-15T00:32:15Z",
+    "seq": 1,
+    "sha256": "68f71b198f19121b74fe8db436d08e5e89be3dab179647ae5c07ba8092353567"
+  },
+  {
+    "bytes": 1181,
+    "local_id": "T029",
+    "path": "scripts/fallback_args.sh",
+    "recorded_at": "2026-12-15T00:32:15Z",
+    "seq": 1,
+    "sha256": "00e2cc8a7e2706a58029327ae3a9b1d5c638d2f1b4679693eaa87d7410f4e234"
+  },
+  {
+    "bytes": 5430,
+    "local_id": "T029",
+    "path": "scripts/smoke.sh",
+    "recorded_at": "2026-12-15T00:32:15Z",
+    "seq": 1,
+    "sha256": "eb10d05067b2616a9159d8be2a4c9e8a3cb22d189cf48ee41330fe81f97f4fd4"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

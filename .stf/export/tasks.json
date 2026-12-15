@@ -733,14 +733,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-15T00:32:15Z",
     "effort": "high",
     "execution_plan": "triggers `push` to `main` and `workflow_dispatch`; `concurrency` group `deploy-azure-prod` with `cancel-in-progress: false`; four jobs per plan.md § CI/CD: `platform` (plan, `pytest tests/iac --root platform --plan-json`, apply, output `openai_endpoint`) → `image` (ingest with `PROVIDER=azure` and the endpoint output, retried up to 10 minutes; Python and uv image digests as build args; push; digest output) → `scan` (no Azure login; hadolint, OSV-Scanner with `osv-scanner.toml`, Trivy on the pushed digest with `version:` from verification.md, `trivyignores: .trivyignore`, `ignore-unfixed: false`, `exit-code: 1`) → `app` (plan, `pytest tests/iac --root app --plan-json`, apply, `smoke.sh`); each Terraform job reads `infra/fallbacks.txt` (comments and blank lines dropped) and passes it as `-var fallbacks=[…]` to plan and as one `--fallback` per value to `pytest tests/iac`; with `a014` the `image` job also pushes the same image to the registry after `az acr login`; smoke.sh: healthz 200 with `\"env\":\"azure\"` and `\"provider\":\"azure\"`, unauthenticated 401, authenticated canonical question with ≥ 1 citation, authenticated `/openapi.json` 404, every resource tagged, every role assignment of `id-llmlab-app` and `id-llmlab-deploy` scoped inside the RG; `check_ci.sh`: latest `ci.yml` and `secrets.yml` runs on `main` are `success` with no skipped job; `make deploy` = `gh workflow run deploy.yml --ref main`",
     "local_id": "T029",
     "model_tier": "opus",
     "objective": "a merge to main deploys via OIDC, asserts each plan before applying it, scans the digest it deploys, and proves auth, runtime settings, tags and role scope (SC-006, SC-007, SC-008; D-012, D-013, D-018)",
     "ordinal": 32,
-    "output": null,
+    "output": "Added .github/workflows/deploy.yml (push to main + workflow_dispatch; concurrency deploy-azure-prod, cancel-in-progress false; jobs platform -> image -> scan -> app; OIDC login only in platform/image/app; scan holds no Azure credentials and no id-token; each terraform apply follows a plan-JSON assertion with pytest tests/iac; third-party actions pinned by SHA, checked against their tags with gh api), scripts/smoke.sh (six checks after deploy), scripts/check_ci.sh (latest ci.yml and secrets.yml runs on main are success with no job skipped), scripts/fallback_args.sh (not in the plan: turns infra/fallbacks.txt into the terraform var and the pytest --fallback args), a deploy.yml section in scripts/check_workflows.sh, and the Makefile deploy target (gh workflow run deploy.yml --ref main).\n\nFail first: before deploy.yml existed, check_workflows.sh failed with 'deploy.yml does not exist'.\nObserved after: make shellcheck exit 0. check_workflows.sh exit 0 on the real files. Ten negative copies each exit 1 with the one expected message: scan with azure/login; scan job id-token; workflow-level id-token; app without needs scan; no workflow_dispatch; cancel-in-progress true; trivy step without version (run with CW_WORKFLOWS_DIR, the generic checks read the directory); app without terraform apply; platform without the pytest assertion; app with apply before the assertion. fallback_args.sh: default file -> tf_var=[] and empty pytest_args; a018 temp file -> [\"a018\"] and --fallback a018; unknown value exit 1. make -n deploy prints the gh command. check_ci.sh against GitHub: ci.yml run on 238975b success 3 jobs, secrets.yml success 1 job, exit 0. smoke.sh without API_APP_CLIENT_ID exits 1. uv run pytest -q: 629 passed. ruff check --no-cache: clean. mypy: clean. No GUID in the new files.\n\nTwo bugs found and fixed while testing: (1) yq 4.54.3 prints a bare string constant after an empty select, which made the id-token and workflow_dispatch checks fire wrongly; every output line now takes a value from the node. (2) check_ci.sh used gh run list --branch and gh run view --json, which gh 2.4.0 (installed here) does not have; it now uses gh api REST endpoints.\n\nNot proven: deploy.yml has never run on GitHub, and smoke.sh has never run against a deployed app (both wait for T030). The real plan-JSON shape and the role-assignment listing in smoke.sh are untested against Azure.",
     "parallel": 0,
     "phase": "Phase 7: US5 Azure deployment",
     "requirements": [
@@ -748,13 +748,13 @@
       "FR-013",
       "FR-014"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261214-2",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US5",
-    "tests_command": "`make shellcheck` exits 0; `bash scripts/check_workflows.sh` exits 0, and it now also checks, with the yq container, that in `deploy.yml` the `scan` job has no `azure/login` step and no `id-token` permission, `app` lists `scan` in `needs`, both `platform` and `app` run `pytest tests/iac` before `terraform apply`, the Trivy step sets `version:`, `workflow_dispatch` is a trigger and `cancel-in-progress` is `false`; it exits 1 on a temp copy of `deploy.yml` in which `scan` has an `azure/login` step; the snippet that turns `infra/fallbacks.txt` into the `-var` and `--fallback` arguments prints an empty list for the default file and `[\"a018\"]` plus `--fallback a018` for a temp file with that value; `make -n deploy` prints the `gh workflow run` command",
+    "tests_command": "make shellcheck && bash scripts/check_workflows.sh && bash scripts/check_ci.sh && uv run pytest -q",
     "title": "Write .github/workflows/deploy.yml, scripts/smoke.sh and scripts/check_ci.sh",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-15T00:32:15Z"
   },
   {
     "blocked_reason": null,

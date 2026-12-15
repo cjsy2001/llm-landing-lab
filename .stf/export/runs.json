@@ -180,13 +180,13 @@
     "summary": "T042 done (commit 423cedb): OpenTelemetry export with azure-monitor-opentelemetry 1.8.12; 576 tests pass, ruff and mypy clean, lockfile in sync. Also committed and checkpointed the previous session's Phase 6 (2aa8e56). Phase 7 is 1 of 11; nothing pushed."
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-15T00:32:36Z",
     "kind": "implement",
     "run_key": "implement-001-20261214-2",
     "seq": 1,
     "session_id": "6bc86e21-0e16-4abf-b9ca-98cef2509c34",
     "started_at": "2026-12-14T23:57:18Z",
-    "status": "open",
-    "summary": "Phase 7: US5 Azure deployment, starting at T025 (Dockerfile, .dockerignore, ci.yml image job)"
+    "status": "completed",
+    "summary": "Phase 7 partial: T025, T026, T027, T028, T041, T029 done and committed locally on feat/001-llm-landing-lab-phase5 (code head 4c1f0c0). Nothing pushed, nothing run on GitHub or Azure. T030 needs the owner."
   }
 ]

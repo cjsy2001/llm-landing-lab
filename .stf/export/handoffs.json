@@ -302,7 +302,25 @@
     "prompt_sha256": "a4c9e3b576f9ec266e44d908e955bb9d8b5b4ee3d627d98406eeff643361bcf5",
     "seq": 1,
     "skill": "stf:implement",
-    "status": "picked_up",
-    "updated_at": "2026-12-14T23:56:43Z"
+    "status": "done",
+    "updated_at": "2026-12-15T00:32:46Z"
+  },
+  {
+    "archived_reason": null,
+    "continues": "H-017",
+    "created_at": "2026-12-15T00:32:46Z",
+    "effort": "high",
+    "emitted_session": "6bc86e21-0e16-4abf-b9ca-98cef2509c34",
+    "fresh_session": 0,
+    "invocation": "/stf:implement 1",
+    "local_id": "H-018",
+    "model_tier": "sonnet",
+    "picked_up_at": null,
+    "prompt": "Spec 001 llm-landing-lab, Phase 7 \"US5 Azure deployment\". 7 of 11 tasks are done; the next four need the owner.\n\n## Position\n\nEach line is a claim. Run its probe before trusting it.\n\n- Branch `feat/001-llm-landing-lab-phase5` holds stage 2 (Phases 5 to 7 up to T029), 21+ commits ahead of main, not pushed. Probe: `git status -sb` and `git log --oneline main..HEAD | head`.\n- T025, T026, T027, T028, T041 and T029 are done; T030 is the first pending task. Probe: `stf_next_task {seq: 1}`.\n- Evidence is intact. Probe: `stf_verify {seq: 1}` is clean with no open runs.\n- Local checks pass. Probe: `make shellcheck && bash scripts/check_workflows.sh && uv run pytest -q` (last result: 629 passed) and `uv run ruff check --no-cache .`.\n- Nothing from this phase has run on GitHub or against Azure: the CI jobs image, deps and iac, deploy.yml, bootstrap.sh, teardown.sh, protect.sh (dry runs only) and smoke.sh. Probe: `gh api repos/cjsy2001/llm-landing-lab/rulesets --jq length` prints 0 and `az group exists -n rg-stf-llm-landing-lab` prints false.\n- `bash scripts/check_ci.sh` exits 0 for main at 238975b (the old 3-job ci.yml).\n\n## Owner review before T030\n\n- `.trivyignore`: 11 Debian base-image CVEs, each with a reason written by the assistant, expiring 2027-03-01.\n- Additions the plan did not list: `--yes` on teardown.sh, `scripts/fallback_args.sh`, provider registration in bootstrap.sh.\n- azurerm is locked at 5.16.0 while verification.md read the 5.13.0 docs; OIDC for the backend comes from `ARM_USE_OIDC`, not `use_oidc` in the block.\n- Unproven against Azure: the RBAC Administrator condition, the budget body, the Graph PATCH bodies, the content filter names, the authConfigs body, the real plan-JSON shape, the role listing in smoke.sh.\n\n## Rules\n\n- T030 pushes, opens a PR, deploys and spends money in Azure. It needs the owner's explicit go for each of: push, PR, bootstrap, protect, merge. Do not push or open a PR without it.\n- The owner runs `az login`, `scripts/bootstrap.sh --alert-email <address>` and sets the GitHub secrets it prints. Subscription, tenant and app ids are never committed.\n- `terraform destroy` and deleting Production-tagged resources are blocked unless the owner asks.\n- A red deploy is fixed through a `fix/<slug>` PR; T030 stays open until a deploy is green.\n\n## Next step\n\n/stf:implement 1\n\nStart at T030 (sonnet/high). Then T043 (teardown rehearsal), T044 (Azure eval, thresholds, docs/02), T031 (results PR and tag).",
+    "prompt_sha256": "b3544a3a40e1bb4e53e458415376fb68a53dce53e4fb7f4c5b39e952c92b415a",
+    "seq": 1,
+    "skill": "stf:implement",
+    "status": "sent",
+    "updated_at": "2026-12-15T00:32:46Z"
   }
 ]

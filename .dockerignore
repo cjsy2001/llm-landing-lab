@@ -1,0 +1,17 @@
+# Allow-list: nothing enters the build context unless it is named here, so a local .env, the
+# git history, the specs and the stf plane can never end up in an image layer.
+*
+
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+# The index is gitignored but baked into the image (Dockerfile); `make ingest` builds it.
+!data/
+data/*
+!data/index/
+
+**/__pycache__/
+**/*.pyc
+**/.env
+**/.env.*

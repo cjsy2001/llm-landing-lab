@@ -54,8 +54,48 @@ jobs:
           MIN_HIT=$(jq -er '.stub_rag_hit_limit10' eval/baselines.json)
           uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit "$MIN_HIT" eval/reports/stub/latest-rag.json
 
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - name: build the stub index that the image bakes in
+        run: uv run hrbot ingest data/corpus
+      - run: docker build -t hrbot:ci .
+      - name: the image runs as UID 10001
+        run: test "$(docker run --rm hrbot:ci id -u)" = "10001"
+      - name: /healthz answers 200 with a read-only rootfs, no capabilities and no-new-privileges
+        run: |
+          docker run -d --name hrbot --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges -p 127.0.0.1:8000:8000 hrbot:ci
+          for _ in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 http://127.0.0.1:8000/healthz || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          docker logs hrbot
+          docker rm -f hrbot
+          test "$code" = "200"
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: hrbot:ci
+          version: v0.77.0
+          trivyignores: .trivyignore
+          ignore-unfixed: false
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+
   ci-gate:
-    needs: [lint, test, smoke-eval]
+    needs: [lint, test, smoke-eval, image]
     if: always()
     runs-on: ubuntu-latest
     steps:

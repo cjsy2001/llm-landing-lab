@@ -1656,6 +1656,22 @@
     "sha256": "8cc6c81f7ef19366178aafdf03dc124be424a0bd36b2eade8c02a9a7e1a9b1db"
   },
   {
+    "bytes": 5570,
+    "local_id": "T041",
+    "path": "scripts/protect.sh",
+    "recorded_at": "2026-12-15T00:24:14Z",
+    "seq": 1,
+    "sha256": "14f015946c4517aefa92423929634392e6fe86744ed9a40fe710f940f6fef76c"
+  },
+  {
+    "bytes": 31543,
+    "local_id": "T041",
+    "path": "specs/001-llm-landing-lab/verification.md",
+    "recorded_at": "2026-12-15T00:24:14Z",
+    "seq": 1,
+    "sha256": "3adfcc9585f542c38517f4be35c553cc58fa8bc8a227d79d8a1e2976bc2ebef5"
+  },
+  {
     "bytes": 373,
     "local_id": "T042",
     "path": ".env.example",

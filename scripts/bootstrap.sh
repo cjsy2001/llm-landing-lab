@@ -1,0 +1,368 @@
+#!/usr/bin/env bash
+# One-time Azure setup for spec 001 (plan.md § Azure resources "Bootstrap"; research.md R-15, R-18).
+# Run by the owner after `az login`, in the subscription that will hold the lab. Idempotent: a
+# second run creates nothing new and prints the same values.
+#
+#   scripts/bootstrap.sh --alert-email <address> [--owner <alias>] [--no-budget]
+#                        [--eval-principal <object id>] [--dry-run]
+#
+# It creates what Terraform cannot create for itself:
+#   - the resource group, and the state storage account (shared-key access off) with the
+#     `tfstate` container;
+#   - the deploy identity `id-llmlab-deploy` with a GitHub federated credential for the
+#     `azure-prod` environment, and its roles (all inside the resource group);
+#   - a $10/month budget alert on the resource group, sent to --alert-email;
+#   - the Entra app registration `llmlab-api` (the API audience) with the scope `ask`, the Azure
+#     CLI pre-authorized, and its service principal.
+# Then it prints the values of the GitHub secrets. Nothing it prints is ever committed.
+#
+# --dry-run prints every `az` command and runs none; values that a real run reads from Azure
+# appear as placeholders (`<sfx>`, `<app client id>`, ...). It needs no login.
+#
+# Fallbacks (plan.md "Fallback switch"): the committed file infra/fallbacks.txt selects them
+# (`a014`, `a018`). LLMLAB_FALLBACKS_FILE points at another file (tests).
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+
+RG=rg-stf-llm-landing-lab
+LOCATION=eastus2
+REPO=cjsy2001/llm-landing-lab
+GH_ENVIRONMENT=azure-prod
+DEPLOY_IDENTITY=id-llmlab-deploy
+APP_IDENTITY=id-llmlab-app
+STATE_CONTAINER=tfstate
+BUDGET_NAME=budget-llmlab
+BUDGET_AMOUNT=10
+BUDGET_API_VERSION=2026-06-01
+API_APP_NAME=llmlab-api
+API_SCOPE=ask
+OPENAI_USER_ROLE="Cognitive Services OpenAI User"
+# The Azure CLI's public client id (verification.md, Values, "Azure CLI public client id"):
+# https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication
+AZURE_CLI_CLIENT_ID=04b07795-8ddb-461a-bbee-02f9e1bf7b46
+FALLBACKS_FILE=${LLMLAB_FALLBACKS_FILE:-$ROOT/infra/fallbacks.txt}
+
+DRY_RUN=0
+NO_BUDGET=0
+OWNER=cjsy2001
+ALERT_EMAIL=""
+EVAL_PRINCIPAL=""
+
+usage() {
+  sed -n '2,7p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+}
+
+die() {
+  echo "bootstrap: ERROR: $*" >&2
+  exit 1
+}
+
+need_value() {
+  [ "$#" -ge 2 ] && [ -n "$2" ] || die "$1 needs a value"
+}
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    --alert-email) need_value "$@"; ALERT_EMAIL=$2; shift 2 ;;
+    --owner) need_value "$@"; OWNER=$2; shift 2 ;;
+    --eval-principal) need_value "$@"; EVAL_PRINCIPAL=$2; shift 2 ;;
+    --no-budget) NO_BUDGET=1; shift ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h | --help) usage; exit 0 ;;
+    *) die "unknown argument: $1 (see --help)" ;;
+  esac
+done
+
+if [ "$NO_BUDGET" -eq 0 ]; then
+  [ -n "$ALERT_EMAIL" ] || die "--alert-email <address> is required (or pass --no-budget)"
+  [[ $ALERT_EMAIL =~ ^[^@[:space:]]+@[^@[:space:]]+$ ]] || die "--alert-email is not an email address"
+fi
+[[ $OWNER =~ ^[A-Za-z0-9._-]+$ ]] || die "--owner may hold letters, digits, '.', '_' and '-' only"
+if [ -n "$EVAL_PRINCIPAL" ]; then
+  [[ $EVAL_PRINCIPAL =~ ^[0-9a-fA-F-]{36}$ ]] || die "--eval-principal must be an Entra object id (a GUID)"
+fi
+
+command -v jq >/dev/null 2>&1 || die "jq not found"
+if [ "$DRY_RUN" -eq 0 ]; then
+  command -v az >/dev/null 2>&1 || die "az not found"
+fi
+
+# ---- fallbacks -------------------------------------------------------------------------------
+FALLBACK_A014=0
+FALLBACK_A018=0
+[ -f "$FALLBACKS_FILE" ] || die "fallback file not found: $FALLBACKS_FILE"
+while IFS= read -r line || [ -n "$line" ]; do
+  value=${line%%#*}
+  value=${value//[[:space:]]/}
+  case "$value" in
+    "") ;;
+    a014) FALLBACK_A014=1 ;;
+    a018) FALLBACK_A018=1 ;;
+    *) die "$FALLBACKS_FILE: unknown fallback '$value' (known: a014, a018)" ;;
+  esac
+done <"$FALLBACKS_FILE"
+
+# ---- running az ------------------------------------------------------------------------------
+# Commands are echoed on fd 3 (the terminal), so a command substitution captures only the value.
+exec 3>&1
+
+quote() {
+  if [[ $1 =~ ^[A-Za-z0-9_./:=@%+,\<\>-]+$ ]]; then
+    printf '%s' "$1"
+  else
+    printf "'%s'" "${1//\'/\'\\\'\'}"
+  fi
+}
+
+show() {
+  local arg
+  printf 'az' >&3
+  for arg in "$@"; do
+    printf ' ' >&3
+    quote "$arg" >&3
+  done
+  printf '\n' >&3
+}
+
+# az_do ARGS...: a command that changes something.
+az_do() {
+  show "$@"
+  [ "$DRY_RUN" -eq 1 ] || az "$@" --only-show-errors --output none
+}
+
+# az_get PLACEHOLDER ARGS...: a command that reads one value (tsv). A dry run prints the
+# command and returns the placeholder.
+az_get() {
+  local placeholder=$1
+  shift
+  show "$@"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    printf '%s' "$placeholder"
+  else
+    az "$@" --only-show-errors --output tsv
+  fi
+}
+
+say() {
+  printf '\n== %s\n' "$*"
+}
+
+TAGS=(--tags "project=llm-landing-lab" "spec=001" "owner=$OWNER")
+
+# assign PRINCIPAL_ID PRINCIPAL_TYPE ROLE SCOPE [extra `az role assignment create` arguments]
+assign() {
+  local principal=$1 type=$2 role=$3 scope=$4 existing
+  shift 4
+  existing=$(az_get "" role assignment list --assignee "$principal" --role "$role" --scope "$scope" --query "[0].id")
+  if [ -n "$existing" ]; then
+    echo "   already assigned: $role"
+    return
+  fi
+  az_do role assignment create --assignee-object-id "$principal" --assignee-principal-type "$type" \
+    --role "$role" --scope "$scope" "$@"
+}
+
+# identity NAME: create (or update the tags of) a user-assigned identity. Sets IDENTITY_PRINCIPAL
+# and IDENTITY_CLIENT.
+identity() {
+  local name=$1
+  az_do identity create --name "$name" --resource-group "$RG" --location "$LOCATION" "${TAGS[@]}"
+  IDENTITY_PRINCIPAL=$(az_get "<$name principal id>" identity show --name "$name" --resource-group "$RG" --query principalId)
+  IDENTITY_CLIENT=$(az_get "<$name client id>" identity show --name "$name" --resource-group "$RG" --query clientId)
+}
+
+# ---- 0. the subscription ---------------------------------------------------------------------
+say "subscription"
+SUBSCRIPTION_ID=$(az_get "<subscription id>" account show --query id)
+TENANT_ID=$(az_get "<tenant id>" account show --query tenantId)
+[ -n "$SUBSCRIPTION_ID" ] && [ -n "$TENANT_ID" ] || die "not logged in: run 'az login' first"
+if [ "$DRY_RUN" -eq 0 ]; then
+  echo "   using subscription $(az account show --query name --output tsv) ($SUBSCRIPTION_ID)"
+fi
+if [ "$FALLBACK_A014" -eq 1 ] || [ "$FALLBACK_A018" -eq 1 ]; then
+  echo "   fallbacks from $FALLBACKS_FILE:$([ "$FALLBACK_A014" -eq 1 ] && printf ' a014')$([ "$FALLBACK_A018" -eq 1 ] && printf ' a018')"
+fi
+
+# ---- 1. resource group -----------------------------------------------------------------------
+say "resource group $RG"
+az_do group create --name "$RG" --location "$LOCATION" "${TAGS[@]}"
+RG_ID=$(az_get "/subscriptions/<subscription id>/resourceGroups/$RG" group show --name "$RG" --query id)
+# <sfx> = substr(sha1(<resource group id>), 0, 6), the same expression as in infra/ (R-10).
+if [ "$DRY_RUN" -eq 1 ]; then
+  SFX="<sfx>"
+else
+  SFX=$(printf '%s' "$RG_ID" | sha1sum | cut -c1-6)
+fi
+
+# ---- 2. Terraform state storage --------------------------------------------------------------
+STORAGE=stllmlabtf$SFX
+STORAGE_ID=$RG_ID/providers/Microsoft.Storage/storageAccounts/$STORAGE
+say "state storage $STORAGE"
+storage_create() {
+  az_do storage account create --name "$STORAGE" --resource-group "$RG" --location "$LOCATION" \
+    --sku Standard_LRS --kind StorageV2 --allow-shared-key-access false \
+    --allow-blob-public-access false --min-tls-version TLS1_2 --https-only true "${TAGS[@]}"
+}
+# After a teardown the name may not be free at once (A-027): retry for up to 10 minutes.
+attempt=1
+until storage_create; do
+  [ "$attempt" -lt 20 ] || die "could not create the storage account $STORAGE after 10 minutes"
+  echo "   create failed (attempt $attempt of 20); retrying in 30 seconds"
+  attempt=$((attempt + 1))
+  sleep 30
+done
+# The management-plane command: it needs no data-plane role and no account key.
+az_do storage container-rm create --name "$STATE_CONTAINER" --storage-account "$STORAGE" --resource-group "$RG"
+
+# ---- 3. deploy identity, federated credential, roles -----------------------------------------
+say "deploy identity $DEPLOY_IDENTITY"
+identity "$DEPLOY_IDENTITY"
+DEPLOY_PRINCIPAL=$IDENTITY_PRINCIPAL
+DEPLOY_CLIENT=$IDENTITY_CLIENT
+az_do identity federated-credential create --name "github-$GH_ENVIRONMENT" \
+  --identity-name "$DEPLOY_IDENTITY" --resource-group "$RG" \
+  --issuer https://token.actions.githubusercontent.com \
+  --subject "repo:$REPO:environment:$GH_ENVIRONMENT" --audiences api://AzureADTokenExchange
+
+assign "$DEPLOY_PRINCIPAL" ServicePrincipal Contributor "$RG_ID"
+assign "$DEPLOY_PRINCIPAL" ServicePrincipal "Storage Blob Data Contributor" \
+  "$STORAGE_ID/blobServices/default/containers/$STATE_CONTAINER"
+
+if [ "$FALLBACK_A018" -eq 0 ]; then
+  # Role Based Access Control Administrator, constrained so that the deploy identity can assign
+  # and remove one role only (A-018; the "Constrain roles" example of
+  # https://learn.microsoft.com/en-us/azure/role-based-access-control/delegate-role-assignments-examples).
+  OPENAI_USER_ROLE_ID=$(az_get "<role definition id>" role definition list --name "$OPENAI_USER_ROLE" --query "[0].name")
+  [ -n "$OPENAI_USER_ROLE_ID" ] || die "role definition not found: $OPENAI_USER_ROLE"
+  CONDITION="((!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'})) OR (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {$OPENAI_USER_ROLE_ID})) AND ((!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'})) OR (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {$OPENAI_USER_ROLE_ID}))"
+  assign "$DEPLOY_PRINCIPAL" ServicePrincipal "Role Based Access Control Administrator" "$RG_ID" \
+    --condition "$CONDITION" --condition-version 2.0 \
+    --description "may assign and remove $OPENAI_USER_ROLE only"
+fi
+
+# ---- 4. fallbacks ----------------------------------------------------------------------------
+if [ "$FALLBACK_A014" -eq 1 ] || [ "$FALLBACK_A018" -eq 1 ]; then
+  say "app identity $APP_IDENTITY (fallback: bootstrap creates it, infra/platform reads it)"
+  identity "$APP_IDENTITY"
+  APP_PRINCIPAL=$IDENTITY_PRINCIPAL
+fi
+
+if [ "$FALLBACK_A018" -eq 1 ]; then
+  say "fallback a018: $OPENAI_USER_ROLE at resource-group scope, assigned here"
+  assign "$APP_PRINCIPAL" ServicePrincipal "$OPENAI_USER_ROLE" "$RG_ID"
+  assign "$DEPLOY_PRINCIPAL" ServicePrincipal "$OPENAI_USER_ROLE" "$RG_ID"
+  if [ -n "$EVAL_PRINCIPAL" ]; then
+    assign "$EVAL_PRINCIPAL" User "$OPENAI_USER_ROLE" "$RG_ID"
+  fi
+fi
+
+if [ "$FALLBACK_A014" -eq 1 ]; then
+  REGISTRY=crllmlab$SFX
+  REGISTRY_ID=$RG_ID/providers/Microsoft.ContainerRegistry/registries/$REGISTRY
+  say "fallback a014: container registry $REGISTRY"
+  az_do acr create --name "$REGISTRY" --resource-group "$RG" --location "$LOCATION" --sku Basic \
+    --admin-enabled false "${TAGS[@]}"
+  assign "$APP_PRINCIPAL" ServicePrincipal AcrPull "$REGISTRY_ID"
+  assign "$DEPLOY_PRINCIPAL" ServicePrincipal AcrPush "$REGISTRY_ID"
+fi
+
+# ---- 5. budget alert -------------------------------------------------------------------------
+if [ "$NO_BUDGET" -eq 1 ]; then
+  say "budget: skipped (--no-budget)"
+else
+  say "budget $BUDGET_NAME: \$$BUDGET_AMOUNT a month on $RG"
+  BUDGETS_URL=https://management.azure.com$RG_ID/providers/Microsoft.Consumption/budgets
+  # A budget's start date cannot change once it exists, so a second run keeps the first one.
+  BUDGET_START=$(az_get "" rest --method get --url "$BUDGETS_URL?api-version=$BUDGET_API_VERSION" \
+    --query "value[?name=='$BUDGET_NAME'].properties.timePeriod.startDate | [0]")
+  [ -n "$BUDGET_START" ] || BUDGET_START=$(date -u +%Y-%m-01T00:00:00Z)
+  BUDGET_END=$((${BUDGET_START:0:4} + 10))${BUDGET_START:4}
+  # `az consumption budget create` has no notification option; the REST API takes contact emails (A-033).
+  BUDGET_BODY=$(jq -cn --arg email "$ALERT_EMAIL" --arg from "$BUDGET_START" --arg until "$BUDGET_END" \
+    --argjson amount "$BUDGET_AMOUNT" '{
+      properties: {
+        category: "Cost",
+        amount: $amount,
+        timeGrain: "Monthly",
+        timePeriod: {startDate: $from, endDate: $until},
+        notifications: {
+          actual_over_80_percent: {enabled: true, operator: "GreaterThan", threshold: 80, thresholdType: "Actual", contactEmails: [$email]},
+          actual_over_100_percent: {enabled: true, operator: "GreaterThan", threshold: 100, thresholdType: "Actual", contactEmails: [$email]}
+        }
+      }
+    }')
+  az_do rest --method put --url "$BUDGETS_URL/$BUDGET_NAME?api-version=$BUDGET_API_VERSION" \
+    --headers Content-Type=application/json --body "$BUDGET_BODY"
+fi
+
+# ---- 6. the API app registration -------------------------------------------------------------
+say "Entra app registration $API_APP_NAME"
+API_APP_ID=$(az_get "" ad app list --filter "displayName eq '$API_APP_NAME'" --query "[0].appId")
+if [ -z "$API_APP_ID" ]; then
+  API_APP_ID=$(az_get "<app client id>" ad app create --display-name "$API_APP_NAME" --sign-in-audience AzureADMyOrg --query appId)
+fi
+[ -n "$API_APP_ID" ] || die "could not create or find the app registration $API_APP_NAME"
+# A-024: api://<app client id> is the default identifier URI format.
+az_do ad app update --id "$API_APP_ID" --identifier-uris "api://$API_APP_ID"
+
+SCOPE_ID=$(az_get "" ad app show --id "$API_APP_ID" --query "api.oauth2PermissionScopes[?value=='$API_SCOPE'].id | [0]")
+if [ -z "$SCOPE_ID" ]; then
+  if [ "$DRY_RUN" -eq 1 ]; then
+    SCOPE_ID="<scope id>"
+  else
+    SCOPE_ID=$(cat /proc/sys/kernel/random/uuid 2>/dev/null || uuidgen) || die "cannot generate a GUID"
+  fi
+fi
+GRAPH_APP_URL="https://graph.microsoft.com/v1.0/applications(appId='$API_APP_ID')"
+SCOPE_BODY=$(jq -cn --arg id "$SCOPE_ID" --arg value "$API_SCOPE" '{
+  api: {oauth2PermissionScopes: [{
+    id: $id, value: $value, type: "User", isEnabled: true,
+    adminConsentDisplayName: "Ask the HR assistant",
+    adminConsentDescription: "Allows the app to ask the HR assistant questions as the signed-in user.",
+    userConsentDisplayName: "Ask the HR assistant",
+    userConsentDescription: "Allows the app to ask the HR assistant questions for you."
+  }]}
+}')
+az_do rest --method patch --url "$GRAPH_APP_URL" --headers Content-Type=application/json --body "$SCOPE_BODY"
+# A second request: a scope cannot be pre-authorized in the request that creates it. With the
+# Azure CLI pre-authorized, `az account get-access-token --resource api://<app client id>` works
+# for a signed-in user without a consent prompt (A-020).
+PREAUTH_BODY=$(jq -cn --arg cli "$AZURE_CLI_CLIENT_ID" --arg id "$SCOPE_ID" \
+  '{api: {preAuthorizedApplications: [{appId: $cli, delegatedPermissionIds: [$id]}]}}')
+az_do rest --method patch --url "$GRAPH_APP_URL" --headers Content-Type=application/json --body "$PREAUTH_BODY"
+
+# A-032: an app created through the API has no service principal until one is created.
+API_SP=$(az_get "" ad sp list --filter "appId eq '$API_APP_ID'" --query "[0].id")
+if [ -z "$API_SP" ]; then
+  az_do ad sp create --id "$API_APP_ID"
+else
+  echo "   service principal already exists"
+fi
+
+# ---- 7. what to do next ----------------------------------------------------------------------
+cat <<EOF
+
+== done. Set these GitHub secrets on $REPO (Settings > Secrets and variables > Actions),
+   or with: gh secret set <NAME> --repo $REPO --body <value>
+   None of them is a credential, but none belongs in git (D-002).
+
+AZURE_CLIENT_ID=$DEPLOY_CLIENT
+AZURE_TENANT_ID=$TENANT_ID
+AZURE_SUBSCRIPTION_ID=$SUBSCRIPTION_ID
+API_APP_CLIENT_ID=$API_APP_ID
+EOF
+if [ -n "$EVAL_PRINCIPAL" ]; then
+  echo "EVAL_PRINCIPAL_OBJECT_ID=$EVAL_PRINCIPAL"
+else
+  echo "(optional) EVAL_PRINCIPAL_OBJECT_ID=<your Entra object id>, to run 'make eval PROVIDER=azure' yourself:"
+  echo "           az ad signed-in-user show --query id --output tsv"
+fi
+cat <<EOF
+
+Terraform state: storage account $STORAGE, container $STATE_CONTAINER, in $RG.
+
+One-time reminder (A-022): the first deploy pushes ghcr.io/$REPO as a PRIVATE package.
+After the deploy workflow's image job, make it public (GitHub > Packages > llm-landing-lab >
+Package settings > Danger Zone > Change visibility), then re-run the app job if its pull failed.
+EOF

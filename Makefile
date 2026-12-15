@@ -108,8 +108,10 @@ tf-plan: ## terraform plan
 deploy: ## trigger the deploy workflow
 	@echo "deploy: not yet (deploy.yml does not exist yet)"
 
-teardown: ## destroy the Azure resources of this spec
-	@echo "teardown: not yet (scripts/teardown.sh does not exist yet)"
+# The owner runs this with their own `az login`. ARGS=--dry-run prints the commands and makes
+# no Azure call; without it the script asks for confirmation first.
+teardown: ## destroy the Azure resources of this spec (ARGS=--dry-run to preview)
+	bash scripts/teardown.sh $(ARGS)
 
 doccheck: ## run the documentation tests
 	@echo "doccheck: not yet (scripts/doccheck.py does not exist yet)"

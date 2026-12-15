@@ -14,6 +14,30 @@ make smoke-local      # in one command: ingest, start the app, ask one question,
 
 Follow the chapters: [architecture](docs/00-architecture.md) and [basic RAG](docs/01-basic-rag.md).
 
+## Azure: cost and teardown
+
+Stage 2 deploys the app to Azure (resource group `rg-stf-llm-landing-lab`, region `eastus2`). The owner
+runs `scripts/bootstrap.sh --alert-email <address>` once before the first deploy; it also sets a $10 a
+month budget alert on the resource group.
+
+**Idle cost.** With no traffic the app is scaled to zero and a month costs about **$0.01** (the Terraform
+state blob; at most about $5.08 if the Azure Container Registry fallback is in use). Requests cost tokens
+on top. The table is in [`plan.md` § Cost](specs/001-llm-landing-lab/plan.md).
+
+**Teardown.**
+
+```
+make teardown ARGS=--dry-run   # print the commands; makes no Azure call and needs no login
+make teardown                  # delete everything, after `az login` (asks for confirmation)
+```
+
+Use `make teardown`, not a bare `az group delete`. A deleted Azure OpenAI account keeps its name for 48
+hours unless it is purged, and a deleted Log Analytics workspace keeps its name for 14 days unless it is
+deleted permanently, so after a bare group delete the next deploy fails on both names.
+`scripts/teardown.sh` deletes the workspace permanently, deletes and purges the OpenAI account, deletes
+the resource group (the Terraform state goes with it), deletes the `llmlab-api` app registration, and then
+checks that nothing is left. To deploy again, run the bootstrap script again and set the new secret values.
+
 ## Local setup
 
 ```

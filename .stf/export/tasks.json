@@ -639,26 +639,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-15T00:06:24Z",
     "effort": "medium",
     "execution_plan": "OSV-Scanner on `uv.lock` with `contents: read` only, reading `osv-scanner.toml` at the repo root; add `deps` to `ci-gate`'s `needs`; `make scan` (it uses `.trivyignore` and `osv-scanner.toml` as CI does) = gitleaks, OSV-Scanner, hadolint, Trivy config on `infra/` when it exists, Trivy image on `hrbot:dev`, each from a container image pinned by digest (read with `docker buildx imagetools inspect`). Runs after T025 because both edit `ci.yml`",
     "local_id": "T026",
     "model_tier": "sonnet",
     "objective": "the dependency scan fails closed on every PR (D-010) and the same scanners run locally",
     "ordinal": 28,
-    "output": null,
+    "output": "ci.yml: new `deps` job (checkout, then google/osv-scanner-action/osv-scanner-action at SHA b1d267ae = tag v2.7.0, checked with `gh api`, scan-args `--lockfile=uv.lock` and `--config=osv-scanner.toml`); it inherits the workflow's `contents: read` and nothing else; `deps` added to ci-gate needs. The scanner step is used directly because the reusable workflow needs `security-events: write` and reports through a `continue-on-error` step (read from the action repo at that SHA). Makefile: `make scan` = gitleaks, OSV-Scanner v2.7.0 on uv.lock with osv-scanner.toml, hadolint (the image hadolint-action v3.5.0 runs, v2.15.1-debian), Trivy 0.77.0 config on infra/ when it exists, Trivy 0.77.0 image on hrbot:dev with .trivyignore; OSV, hadolint and Trivy images pinned by digest read with `docker buildx imagetools inspect`; it fails with a hint if hrbot:dev is missing.\n\nBefore: `make scan` printed \"scan: not yet\" and ci-gate needs had no `deps`.\nAfter (this session): `bash scripts/check_workflows.sh` printed \"check_workflows: ok\" (exit 0, Makefile digests included); `grep -n 'id-token' .github/workflows/ci.yml` found nothing (exit 1); `make scan` exit 0 (gitleaks \"no leaks found\", OSV-Scanner \"No issues found\" on 80 packages, hadolint clean, \"no infra/ yet, Trivy config skipped\", Trivy image clean, \"scan: ok\"). Negative check: with the CVE-2026-9538 entry removed from .trivyignore, `make scan` exit 2; the file was restored (git diff empty). The action image ghcr.io/google/osv-scanner-action:v2.7.0 run locally with the CI step's arguments also reported \"No issues found\", exit 0.\n\nNot verified: the `deps` job has not run on GitHub (nothing is pushed).",
     "parallel": 0,
     "phase": "Phase 7: US5 Azure deployment",
     "requirements": [
       "FR-014"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261214-2",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US5",
-    "tests_command": "`bash scripts/check_workflows.sh` exits 0 (it also checks the `Makefile` digests); `grep -n 'id-token' .github/workflows/ci.yml` finds nothing; `make scan` exits 0",
+    "tests_command": "bash scripts/check_workflows.sh; grep -n 'id-token' .github/workflows/ci.yml; make scan",
     "title": "Add the deps job to .github/workflows/ci.yml and wire make scan",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-15T00:06:24Z"
   },
   {
     "blocked_reason": null,

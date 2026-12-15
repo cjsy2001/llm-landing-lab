@@ -1440,6 +1440,22 @@
     "sha256": "c8926e400830a882ff91cebd784d4b6a7f1668ef464a52303d864e872dfeddff"
   },
   {
+    "bytes": 4381,
+    "local_id": "T026",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-15T00:06:24Z",
+    "seq": 1,
+    "sha256": "594b2300ea865a5bad67c211b948fe06370bbbd670f8c7de80f7b26a669e4aaf"
+  },
+  {
+    "bytes": 6359,
+    "local_id": "T026",
+    "path": "Makefile",
+    "recorded_at": "2026-12-15T00:06:24Z",
+    "seq": 1,
+    "sha256": "39e890ee67bd5ce339df707f4cea517eb7c4317e58a26ac99e3bf2da201f9538"
+  },
+  {
     "bytes": 373,
     "local_id": "T042",
     "path": ".env.example",

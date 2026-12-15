@@ -297,12 +297,12 @@
     "invocation": "/stf:implement 1",
     "local_id": "H-017",
     "model_tier": "sonnet",
-    "picked_up_at": null,
+    "picked_up_at": "2026-12-14T23:56:43Z",
     "prompt": "Continue spec 001 (llm-landing-lab) implementation in Phase 7: US5 Azure deployment. The next task is T025 (Dockerfile, .dockerignore and the image job in ci.yml, sonnet/high).\n\n## Position\n\nClaims from the session of 2026-12-14. Each one is a claim until its probe confirms it.\n\n- Branch `feat/001-llm-landing-lab-phase5` holds Phases 5 and 6 and T042, all committed locally, nothing pushed. Probe: `git status --short` is empty; `git log --oneline -4` shows the T042 commit `423cedb` and the Phase 6 commit `2aa8e56`; `git log origin/main..HEAD --oneline` lists the unpushed commits.\n- 26 of 45 tasks are done; Phase 6 is complete and checkpointed; Phase 7 is partial (T042 done, 10 left: T025, T026, T027, T028, T041, T029, T030, T043, T044, T031). Probe: `stf_next_task {seq: 1}` returns T025; `stf_verify {seq: 1}` is clean with no `absent` task.\n- No run is open. Probe: `stf_status {seq: 1}` shows `openRuns: []`.\n- The full test set is green. Probe: `uv run pytest -q` (576 passed on 2026-12-14), `uv run ruff check --no-cache .`, `uv run mypy`, `uv sync --locked`.\n- T042 facts the Dockerfile and Terraform tasks rely on: `azure-monitor-opentelemetry==1.8.12` is a runtime dependency; the export turns on only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set (`src/hrbot/telemetry/otel.py`); FastAPI 0.162.2's built-in telemetry emits the request span, so the distro's FastAPI instrumentation is disabled and FastAPI's telemetry log records are off; live metrics are off. Probe: `uv run pytest tests/unit/test_otel.py -q` (16 passed).\n- Not verified: that telemetry arrives in Application Insights. Nothing was sent to Azure; that check belongs to T030 (A-030).\n- `ruff format --check .` reports `tests/unit/test_store.py` as unformatted. It is not a CI gate (`ruff check` and `mypy` are) and was left alone.\n\n## Rules that apply\n\n- Commit locally at will; push or open a PR only when the owner says so.\n- Commit a task's files before another task changes the same file (`Makefile`, `.github/workflows/ci.yml`, `README.md` are shared across T025 to T029), or `stf_verify` will flag the earlier task.\n- Run `ruff check --no-cache`, never a cached run.\n- T027, T028 and T029 are opus/high: check the session model against the task tier before starting them.\n- T030 pushes, deploys and spends money in Azure: it needs the owner's explicit go.\n\n## Next step\n\nRun `/stf:implement 1` and start with T025.",
     "prompt_sha256": "a4c9e3b576f9ec266e44d908e955bb9d8b5b4ee3d627d98406eeff643361bcf5",
     "seq": 1,
     "skill": "stf:implement",
-    "status": "sent",
-    "updated_at": "2026-12-14T23:31:03Z"
+    "status": "picked_up",
+    "updated_at": "2026-12-14T23:56:43Z"
   }
 ]

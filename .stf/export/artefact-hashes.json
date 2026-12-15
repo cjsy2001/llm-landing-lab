@@ -1408,6 +1408,38 @@
     "sha256": "14f78af003ea7adac290a2661006beffb4744d820094abfcf4aa66a8449b08f1"
   },
   {
+    "bytes": 378,
+    "local_id": "T025",
+    "path": ".dockerignore",
+    "recorded_at": "2026-12-15T00:02:44Z",
+    "seq": 1,
+    "sha256": "f2f7e63bae602344687503bc51dd02378be71372a152ec248ce88335a8fcfb5e"
+  },
+  {
+    "bytes": 3704,
+    "local_id": "T025",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-15T00:02:44Z",
+    "seq": 1,
+    "sha256": "be5c51eb9eff925d77da5ade3de3761d7f5d16d814bfbe25d54ca75f7bf73c68"
+  },
+  {
+    "bytes": 2624,
+    "local_id": "T025",
+    "path": ".trivyignore",
+    "recorded_at": "2026-12-15T00:02:44Z",
+    "seq": 1,
+    "sha256": "ea92731c270f0e30de653266b6589ffae186e7e7b8acc7972b12eacaae60f2dd"
+  },
+  {
+    "bytes": 2540,
+    "local_id": "T025",
+    "path": "Dockerfile",
+    "recorded_at": "2026-12-15T00:02:44Z",
+    "seq": 1,
+    "sha256": "c8926e400830a882ff91cebd784d4b6a7f1668ef464a52303d864e872dfeddff"
+  },
+  {
     "bytes": 373,
     "local_id": "T042",
     "path": ".env.example",

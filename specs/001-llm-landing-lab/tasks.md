@@ -136,7 +136,7 @@
   - objective: traces reach Application Insights, not only the JSON log line (NFR-006, analysis M2)
   - plan: add `azure-monitor-opentelemetry` at the version recorded in verification.md by T005 and re-lock; tests first in `tests/unit/test_otel.py` with an in-memory span exporter: one span tree per request carrying the trace steps, PII redacted, export off when `APPLICATIONINSIGHTS_CONNECTION_STRING` is unset; then `otel.py` and its wiring in the API
   - tests: `uv run pytest tests/unit/test_otel.py -q` and `uv sync --locked`
-- [ ] T025 [US5] Write the Dockerfile and .dockerignore and add the image job to .github/workflows/ci.yml (FR-014) {sonnet/high}
+- [X] T025 [US5] Write the Dockerfile and .dockerignore and add the image job to .github/workflows/ci.yml (FR-014) {sonnet/high}
   - objective: a non-root, scanned image (R-06)
   - plan: multi-stage per R-06 with `ARG PYTHON_IMAGE` and `ARG UV_IMAGE` (defaults: the pinned tags), UID 10001, `data/index/` copied in at build (a stub index in CI); CI job runs hadolint, builds, Trivy image scan with `version:` set to the version recorded in verification.md by T005, `trivyignores: .trivyignore`, `ignore-unfixed: false`, `exit-code: 1`, HIGH/CRITICAL; a finding that cannot be fixed gets an entry per plan.md § Security controls "Scanner exceptions" (hadolint: inline with the reason), never a blanket setting; add `image` to `ci-gate`'s `needs`
   - tests: `docker build -t hrbot:dev . && docker run --rm hrbot:dev id -u` prints `10001`; `docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 8000:8000 hrbot:dev` serves `/healthz` 200; `docker build --build-arg UV_IMAGE=ghcr.io/astral-sh/uv:0.13.7 -t hrbot:dev .` succeeds; `bash scripts/check_workflows.sh` exits 0

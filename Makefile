@@ -99,11 +99,30 @@ scan: gitleaks ## gitleaks, OSV-Scanner, hadolint, Trivy config (infra/) and Tri
 smoke-local: ## local smoke check: stub ingest, start the app, ask one question, stop the app
 	bash scripts/smoke_local.sh
 
-tf-init: ## terraform init
-	@echo "tf-init: not yet (infra/ does not exist yet)"
+# Terraform, for the owner after `az login`. TF_ROOT=platform|app picks the root.
+# The state account name carries the suffix that scripts/bootstrap.sh computes from the
+# resource group id; the subscription id reaches the provider through ARM_SUBSCRIPTION_ID.
+# Neither is written to a file (D-002).
+TF_ROOT ?= platform
+TF_RG := rg-stf-llm-landing-lab
+TF_FALLBACKS = $(shell sed 's/\#.*//' infra/fallbacks.txt | jq -Rcn '[inputs | gsub("\\s"; "") | select(length > 0)]')
 
-tf-plan: ## terraform plan
-	@echo "tf-plan: not yet (infra/ does not exist yet)"
+# TF_BACKEND=false: no state and no login; enough for `terraform validate`.
+tf-init: ## terraform init with the committed lockfile (TF_ROOT=platform|app, TF_BACKEND=false for no state)
+	@if [ "$(TF_BACKEND)" = "false" ]; then \
+	  terraform -chdir=infra/$(TF_ROOT) init -backend=false -lockfile=readonly -input=false; \
+	else \
+	  rg_id=$$(az group show --name $(TF_RG) --query id --output tsv) || exit 1; \
+	  sfx=$$(printf '%s' "$$rg_id" | sha1sum | cut -c1-6); \
+	  terraform -chdir=infra/$(TF_ROOT) init -lockfile=readonly -input=false -reconfigure \
+	    -backend-config="storage_account_name=stllmlabtf$$sfx"; \
+	fi
+
+# TF_ARGS passes the variables of the app root, for example:
+#   make tf-plan TF_ROOT=app TF_ARGS='-var image_digest=sha256:... -var api_app_client_id=...'
+tf-plan: ## terraform plan, nothing is applied (TF_ROOT=platform|app, TF_ARGS=...)
+	@ARM_SUBSCRIPTION_ID=$$(az account show --query id --output tsv) || exit 1; export ARM_SUBSCRIPTION_ID; \
+	terraform -chdir=infra/$(TF_ROOT) plan -input=false -var 'fallbacks=$(TF_FALLBACKS)' $(TF_ARGS)
 
 deploy: ## trigger the deploy workflow
 	@echo "deploy: not yet (deploy.yml does not exist yet)"

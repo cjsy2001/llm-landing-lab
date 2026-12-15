@@ -109,8 +109,42 @@ jobs:
           exit-code: "1"
           severity: HIGH,CRITICAL
 
+  iac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.1"
+          terraform_wrapper: false
+      # No backend and no Azure login: this job checks the code, the deploy workflow checks the plan.
+      - name: terraform fmt, init with the committed lockfile, validate
+        run: |
+          for root in infra/platform infra/app; do
+            terraform -chdir="$root" fmt -check -diff
+            terraform -chdir="$root" init -backend=false -lockfile=readonly -input=false
+            terraform -chdir="$root" validate
+          done
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: infra
+          version: v0.77.0
+          trivyignores: .trivyignore
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - name: plan assertions on the fixtures
+        run: uv run pytest tests/iac -q
+
   ci-gate:
-    needs: [lint, test, smoke-eval, deps, image]
+    needs: [lint, test, smoke-eval, deps, image, iac]
     if: always()
     runs-on: ubuntu-latest
     steps:

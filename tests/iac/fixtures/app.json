@@ -1,0 +1,183 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.1",
+  "planned_values": {
+    "outputs": {
+      "image": {
+        "sensitive": false,
+        "type": "string",
+        "value": "ghcr.io/cjsy2001/llm-landing-lab@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "azurerm_container_app.api",
+      "mode": "managed",
+      "type": "azurerm_container_app",
+      "name": "api",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "ca-llmlab-api",
+          "resource_group_name": "rg-stf-llm-landing-lab",
+          "revision_mode": "Single",
+          "container_app_environment_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-stf-llm-landing-lab/providers/Microsoft.App/managedEnvironments/cae-llmlab",
+          "identity": [
+            {
+              "type": "UserAssigned",
+              "identity_ids": [
+                "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-stf-llm-landing-lab/providers/Microsoft.ManagedIdentity/userAssignedIdentities/id-llmlab-app"
+              ]
+            }
+          ],
+          "registry": [],
+          "ingress": [
+            {
+              "external_enabled": true,
+              "target_port": 8000,
+              "transport": "auto",
+              "allow_insecure_connections": false,
+              "traffic_weight": [
+                {
+                  "latest_revision": true,
+                  "percentage": 100
+                }
+              ]
+            }
+          ],
+          "template": [
+            {
+              "min_replicas": 0,
+              "max_replicas": 1,
+              "container": [
+                {
+                  "name": "api",
+                  "image": "ghcr.io/cjsy2001/llm-landing-lab@sha256:0000000000000000000000000000000000000000000000000000000000000000",
+                  "cpu": 0.5,
+                  "memory": "1Gi",
+                  "env": [
+                    {
+                      "name": "ENV",
+                      "value": "azure",
+                      "secret_name": null
+                    },
+                    {
+                      "name": "PROVIDER",
+                      "value": "azure",
+                      "secret_name": null
+                    },
+                    {
+                      "name": "AZURE_OPENAI_ENDPOINT",
+                      "value": "https://oai-llmlab-0a1b2c.openai.azure.com/openai/v1/",
+                      "secret_name": null
+                    },
+                    {
+                      "name": "AZURE_OPENAI_CHAT_DEPLOYMENT",
+                      "value": "chat",
+                      "secret_name": null
+                    },
+                    {
+                      "name": "AZURE_OPENAI_EMBED_DEPLOYMENT",
+                      "value": "embed",
+                      "secret_name": null
+                    },
+                    {
+                      "name": "AZURE_CLIENT_ID",
+                      "value": "00000000-0000-0000-0000-000000000000",
+                      "secret_name": null
+                    },
+                    {
+                      "name": "APPLICATIONINSIGHTS_CONNECTION_STRING",
+                      "value": "InstrumentationKey=00000000-0000-0000-0000-000000000000",
+                      "secret_name": null
+                    }
+                  ],
+                  "readiness_probe": [
+                    {
+                      "transport": "HTTP",
+                      "port": 8000,
+                      "path": "/healthz"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "tags": {
+            "project": "llm-landing-lab",
+            "spec": "001",
+            "owner": "cjsy2001"
+          }
+        },
+        "after_unknown": {
+          "id": true
+        }
+      }
+    },
+    {
+      "address": "azapi_resource.auth",
+      "mode": "managed",
+      "type": "azapi_resource",
+      "name": "auth",
+      "provider_name": "registry.terraform.io/azure/azapi",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "type": "Microsoft.App/containerApps/authConfigs@2026-07-01",
+          "name": "current",
+          "tags": null,
+          "body": {
+            "properties": {
+              "platform": {
+                "enabled": true
+              },
+              "globalValidation": {
+                "unauthenticatedClientAction": "Return401",
+                "excludedPaths": [
+                  "/healthz"
+                ]
+              },
+              "identityProviders": {
+                "azureActiveDirectory": {
+                  "enabled": true,
+                  "registration": {
+                    "clientId": "00000000-0000-0000-0000-000000000000",
+                    "openIdIssuer": "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0"
+                  },
+                  "validation": {
+                    "allowedAudiences": [
+                      "api://00000000-0000-0000-0000-000000000000"
+                    ],
+                    "defaultAuthorizationPolicy": {
+                      "allowedApplications": [
+                        "00000000-0000-0000-0000-000000000000",
+                        "04b07795-8ddb-461a-bbee-02f9e1bf7b46"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "after_unknown": {
+          "id": true,
+          "parent_id": true
+        }
+      }
+    }
+  ],
+  "configuration": {
+    "root_module": {
+      "resources": []
+    }
+  }
+}

@@ -184,6 +184,18 @@ if [ "$FALLBACK_A014" -eq 1 ] || [ "$FALLBACK_A018" -eq 1 ]; then
   echo "   fallbacks from $FALLBACKS_FILE:$([ "$FALLBACK_A014" -eq 1 ] && printf ' a014')$([ "$FALLBACK_A018" -eq 1 ] && printf ' a018')"
 fi
 
+# ---- 0b. resource providers ------------------------------------------------------------------
+# The deploy identity is Contributor on the resource group only, so it cannot register a
+# resource provider (a subscription-level action); infra/ sets
+# `resource_provider_registrations = "none"`. The owner registers them here, once.
+say "resource providers"
+PROVIDERS=(Microsoft.Storage Microsoft.ManagedIdentity Microsoft.CognitiveServices
+  Microsoft.OperationalInsights Microsoft.Insights Microsoft.App)
+[ "$FALLBACK_A014" -eq 0 ] || PROVIDERS+=(Microsoft.ContainerRegistry)
+for namespace in "${PROVIDERS[@]}"; do
+  az_do provider register --namespace "$namespace" --wait
+done
+
 # ---- 1. resource group -----------------------------------------------------------------------
 say "resource group $RG"
 az_do group create --name "$RG" --location "$LOCATION" "${TAGS[@]}"

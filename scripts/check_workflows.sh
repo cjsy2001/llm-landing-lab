@@ -6,6 +6,7 @@
 # Optional environment overrides (defaults are the repo's own files):
 #   CW_WORKFLOWS_DIR   directory of workflows       (.github/workflows)
 #   CW_CI_YML          the ci.yml to check          ($CW_WORKFLOWS_DIR/ci.yml)
+#   CW_DEPLOY_YML      the deploy.yml to check      ($CW_WORKFLOWS_DIR/deploy.yml)
 #   CW_MAKEFILE        Makefile                     (Makefile)
 #   CW_TRIVYIGNORE     .trivyignore                 (.trivyignore)
 #   CW_OSV_TOML        osv-scanner.toml             (osv-scanner.toml)
@@ -15,6 +16,7 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 WF_DIR=${CW_WORKFLOWS_DIR:-$ROOT/.github/workflows}
 CI_YML=${CW_CI_YML:-$WF_DIR/ci.yml}
+DEPLOY_YML=${CW_DEPLOY_YML:-$WF_DIR/deploy.yml}
 MAKEFILE=${CW_MAKEFILE:-$ROOT/Makefile}
 TRIVYIGNORE=${CW_TRIVYIGNORE:-$ROOT/.trivyignore}
 OSV_TOML=${CW_OSV_TOML:-$ROOT/osv-scanner.toml}
@@ -124,6 +126,62 @@ if [ -f "$CI_YML" ]; then
   fi
 elif [ -z "${CW_WORKFLOWS_DIR:-}" ] && [ -z "${CW_CI_YML:-}" ]; then
   fail "$CI_YML does not exist"
+fi
+
+# ---- deploy.yml: the deploy gate (D-012, D-013, D-018) ----
+# scan holds no Azure credentials; app waits for scan; each plan is asserted before its apply;
+# a manual run is possible; a running deploy is never cancelled.
+# Every output line takes a value from the node it reports on: this yq prints a bare string
+# constant even when the selection before it is empty.
+if [ -f "$DEPLOY_YML" ]; then
+  # $job below is a yq variable, not a shell one.
+  # shellcheck disable=SC2016
+  DEPLOY_QUERY='
+(.jobs | keys | .[] | "JOB|" + .),
+(.jobs.scan.steps[]? | select((.uses // "") | test("(?i)^azure/login@")) | "SCANLOGIN|" + (.uses | line | tostring)),
+(.jobs.scan.permissions | select(tag == "!!map") | select(has("id-token")) | "SCANIDT|job|" + tag),
+(.permissions | select(tag == "!!map") | select(has("id-token")) | "SCANIDT|workflow|" + tag),
+(.permissions | select(tag == "!!str") | select(. == "write-all") | "SCANIDT|workflow|" + .),
+(.jobs.scan.permissions | select(tag == "!!str") | select(. == "write-all") | "SCANIDT|job|" + .),
+(.jobs.app.needs | select(tag == "!!seq") | .[] | "APPNEED|" + .),
+(.jobs.app.needs | select(tag == "!!str") | "APPNEED|" + .),
+(.jobs | to_entries | .[] | select(.key == "platform" or .key == "app") | .key as $job | .value.steps | to_entries | .[] | select((.value.run // "") | test("pytest tests/iac")) | "ASSERT|" + $job + "|" + (.key | tostring)),
+(.jobs | to_entries | .[] | select(.key == "platform" or .key == "app") | .key as $job | .value.steps | to_entries | .[] | select((.value.run // "") | test("terraform[^\n]* apply")) | "APPLY|" + $job + "|" + (.key | tostring)),
+(.on | select(tag == "!!map") | select(has("workflow_dispatch")) | "DISPATCH|" + tag),
+("CANCEL|" + ((.concurrency | select(tag == "!!map") | .["cancel-in-progress"] | tostring) // "unset"))'
+  yq_out "$DEPLOY_QUERY" "$DEPLOY_YML"
+  d_jobs=" " app_needs=" " dispatch=0 cancel=unset
+  declare -A first_assert=() first_apply=()
+  while IFS='|' read -r kind a b; do
+    case "$kind" in
+      JOB) d_jobs+="$a " ;;
+      SCANLOGIN) fail "$DEPLOY_YML:$a: the scan job has an azure/login step; it must hold no Azure credentials" ;;
+      SCANIDT) fail "$DEPLOY_YML: the scan job can get an id-token ($a permissions); it must not" ;;
+      APPNEED) app_needs+="$a " ;;
+      ASSERT) [ -n "${first_assert[$a]:-}" ] || first_assert[$a]=$b ;;
+      APPLY) [ -n "${first_apply[$a]:-}" ] || first_apply[$a]=$b ;;
+      DISPATCH) dispatch=1 ;;
+      CANCEL) cancel=$a ;;
+    esac
+  done <<<"$YQ_OUT"
+  for j in platform image scan app; do
+    [[ $d_jobs == *" $j "* ]] || fail "$DEPLOY_YML: no '$j' job"
+  done
+  [[ $app_needs == *" scan "* ]] || fail "$DEPLOY_YML: the app job must list 'scan' in needs"
+  for j in platform app; do
+    [[ $d_jobs == *" $j "* ]] || continue
+    if [ -z "${first_assert[$j]:-}" ]; then
+      fail "$DEPLOY_YML: job '$j' has no 'pytest tests/iac' step"
+    elif [ -z "${first_apply[$j]:-}" ]; then
+      fail "$DEPLOY_YML: job '$j' has no 'terraform apply' step"
+    elif [ "${first_assert[$j]}" -ge "${first_apply[$j]}" ]; then
+      fail "$DEPLOY_YML: job '$j' runs 'terraform apply' before 'pytest tests/iac'"
+    fi
+  done
+  [ "$dispatch" -eq 1 ] || fail "$DEPLOY_YML: workflow_dispatch is not a trigger"
+  [ "$cancel" = "false" ] || fail "$DEPLOY_YML: concurrency.cancel-in-progress must be false (got '$cancel')"
+elif [ -z "${CW_WORKFLOWS_DIR:-}" ] && [ -z "${CW_DEPLOY_YML:-}" ]; then
+  fail "$DEPLOY_YML does not exist"
 fi
 
 # ---- Makefile: docker run images by digest (d), no --ignore-unfixed (g) ----

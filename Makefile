@@ -124,8 +124,8 @@ tf-plan: ## terraform plan, nothing is applied (TF_ROOT=platform|app, TF_ARGS=..
 	@ARM_SUBSCRIPTION_ID=$$(az account show --query id --output tsv) || exit 1; export ARM_SUBSCRIPTION_ID; \
 	terraform -chdir=infra/$(TF_ROOT) plan -input=false -var 'fallbacks=$(TF_FALLBACKS)' $(TF_ARGS)
 
-deploy: ## trigger the deploy workflow
-	@echo "deploy: not yet (deploy.yml does not exist yet)"
+deploy: ## start the deploy workflow on main (the owner, with gh logged in)
+	gh workflow run deploy.yml --ref main
 
 # The owner runs this with their own `az login`. ARGS=--dry-run prints the commands and makes
 # no Azure call; without it the script asks for confirmation first.

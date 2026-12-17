@@ -5,6 +5,7 @@
 #
 #   scripts/bootstrap.sh --alert-email <address> [--owner <alias>] [--no-budget]
 #                        [--eval-principal <object id>] [--dry-run]
+#                        [--product-line <value>] [--environment <value>]
 #
 # It creates what Terraform cannot create for itself:
 #   - the resource group, and the state storage account (shared-key access off) with the
@@ -46,11 +47,14 @@ FALLBACKS_FILE=${LLMLAB_FALLBACKS_FILE:-$ROOT/infra/fallbacks.txt}
 DRY_RUN=0
 NO_BUDGET=0
 OWNER=cjsy2001
+# Required by the subscription's tag policies (resource group creation is denied without them).
+PRODUCT_LINE=central
+ENVIRONMENT=development
 ALERT_EMAIL=""
 EVAL_PRINCIPAL=""
 
 usage() {
-  sed -n '2,7p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 die() {
@@ -66,6 +70,8 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --alert-email) need_value "$@"; ALERT_EMAIL=$2; shift 2 ;;
     --owner) need_value "$@"; OWNER=$2; shift 2 ;;
+    --product-line) need_value "$@"; PRODUCT_LINE=$2; shift 2 ;;
+    --environment) need_value "$@"; ENVIRONMENT=$2; shift 2 ;;
     --eval-principal) need_value "$@"; EVAL_PRINCIPAL=$2; shift 2 ;;
     --no-budget) NO_BUDGET=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
@@ -79,6 +85,8 @@ if [ "$NO_BUDGET" -eq 0 ]; then
   [[ $ALERT_EMAIL =~ ^[^@[:space:]]+@[^@[:space:]]+$ ]] || die "--alert-email is not an email address"
 fi
 [[ $OWNER =~ ^[A-Za-z0-9._-]+$ ]] || die "--owner may hold letters, digits, '.', '_' and '-' only"
+[[ $PRODUCT_LINE =~ ^[A-Za-z0-9._-]+$ ]] || die "--product-line may hold letters, digits, '.', '_' and '-' only"
+[[ $ENVIRONMENT =~ ^[A-Za-z0-9._-]+$ ]] || die "--environment may hold letters, digits, '.', '_' and '-' only"
 if [ -n "$EVAL_PRINCIPAL" ]; then
   [[ $EVAL_PRINCIPAL =~ ^[0-9a-fA-F-]{36}$ ]] || die "--eval-principal must be an Entra object id (a GUID)"
 fi
@@ -148,7 +156,7 @@ say() {
   printf '\n== %s\n' "$*"
 }
 
-TAGS=(--tags "project=llm-landing-lab" "spec=001" "owner=$OWNER")
+TAGS=(--tags "project=llm-landing-lab" "spec=001" "owner=$OWNER" "product_line=$PRODUCT_LINE" "environment=$ENVIRONMENT")
 
 # assign PRINCIPAL_ID PRINCIPAL_TYPE ROLE SCOPE [extra `az role assignment create` arguments]
 assign() {

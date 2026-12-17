@@ -10,6 +10,18 @@ variable "owner" {
   default     = "cjsy2001"
 }
 
+variable "product_line" {
+  description = "Value of the `product_line` tag, required by the subscription's tag policy."
+  type        = string
+  default     = "central"
+}
+
+variable "environment" {
+  description = "Value of the `environment` tag, required by the subscription's tag policy."
+  type        = string
+  default     = "development"
+}
+
 variable "chat_capacity" {
   description = "Capacity of the `chat` deployment, in thousands of tokens per minute."
   type        = number

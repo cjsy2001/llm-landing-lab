@@ -210,7 +210,7 @@ def test_platform_setting_assertions_fail_on_a_wrong_value() -> None:
     assert any("daily_quota_gb" in v for v in check_plan("platform", plan))
 
 
-@pytest.mark.parametrize("tag", ["project", "spec", "owner"])
+@pytest.mark.parametrize("tag", ["project", "spec", "owner", "product_line", "environment"])
 @pytest.mark.parametrize(
     ("root", "rtype"),
     [

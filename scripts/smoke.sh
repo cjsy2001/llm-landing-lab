@@ -10,7 +10,7 @@
 #   2. POST /v1/ask without a token is 401 (SC-006);
 #   3. POST /v1/ask with a token answers the canonical question with at least one citation;
 #   4. GET /openapi.json with a token is 404 (the docs are off when ENV=azure);
-#   5. every resource in the resource group carries the tags project, spec and owner (SC-008);
+#   5. every resource in the resource group carries the tags project, spec, owner, product_line and environment (SC-008);
 #   6. every role assignment of id-llmlab-app and id-llmlab-deploy has a scope inside the group.
 set -euo pipefail
 
@@ -81,10 +81,10 @@ echo "smoke: ok 4/6 authenticated /openapi.json is 404"
 
 # ---- 5. tags (SC-008) ----
 untagged=$(az resource list --resource-group "$RG" \
-  --query "[?tags.project==null || tags.spec==null || tags.owner==null].[type, name]" --output tsv) ||
+  --query "[?tags.project==null || tags.spec==null || tags.owner==null || tags.product_line==null || tags.environment==null].[type, name]" --output tsv) ||
   fail "cannot list the resources of $RG"
-[ -z "$untagged" ] || fail "resources without the three tags: $(tr '\n\t' '; ' <<<"$untagged")"
-echo "smoke: ok 5/6 all $(az resource list --resource-group "$RG" --query 'length(@)' --output tsv) resources carry project, spec and owner"
+[ -z "$untagged" ] || fail "resources without the five tags: $(tr '\n\t' '; ' <<<"$untagged")"
+echo "smoke: ok 5/6 all $(az resource list --resource-group "$RG" --query 'length(@)' --output tsv) resources carry project, spec, owner, product_line and environment"
 
 # ---- 6. role scopes ----
 RG_ID=$(az group show --name "$RG" --query id --output tsv)

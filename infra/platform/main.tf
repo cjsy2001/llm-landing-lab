@@ -21,6 +21,10 @@ locals {
     project = "llm-landing-lab"
     spec    = "001"
     owner   = var.owner
+    # Required by the subscription's tag policies. Without them here the policy copies them
+    # from the resource group and every later plan shows a tag difference.
+    product_line = var.product_line
+    environment  = var.environment
   }
 
   # Fallback switch: with a014 or a018 the bootstrap script creates the app identity; with

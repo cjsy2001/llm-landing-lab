@@ -19,7 +19,10 @@ ROOTS = ("platform", "app")
 FALLBACKS = ("a014", "a018")
 
 RESOURCE_GROUP = "rg-stf-llm-landing-lab"
-TAGS = {"project": "llm-landing-lab", "spec": "001"}  # `owner` must be present and not empty
+TAGS = {"project": "llm-landing-lab", "spec": "001"}
+# These must be present and not empty. `product_line` and `environment` are required by the
+# subscription's tag policies, which also copy them from the resource group onto resources.
+PRESENT_TAGS = ("owner", "product_line", "environment")
 OPENAI_ROLE = "Cognitive Services OpenAI User"
 ACCOUNT_ADDRESS = "azurerm_cognitive_account.openai"
 
@@ -64,7 +67,7 @@ def _first(blocks: Any) -> dict[str, Any]:
 
 
 def _check_tags(resources: Iterable[Resource]) -> list[str]:
-    """Every resource whose schema has `tags` must carry the three tags.
+    """Every resource whose schema has `tags` must carry the five tags.
 
     `after` lists every argument of the schema (null when unset), so a `tags` key marks a
     taggable resource. azapi resources are skipped: the only one is the auth config, a child
@@ -79,8 +82,9 @@ def _check_tags(resources: Iterable[Resource]) -> list[str]:
         for key, value in TAGS.items():
             if tags.get(key) != value:
                 violations.append(f"{resource['address']}: tag {key} must be {value!r}")
-        if not tags.get("owner"):
-            violations.append(f"{resource['address']}: tag owner is missing")
+        for key in PRESENT_TAGS:
+            if not tags.get(key):
+                violations.append(f"{resource['address']}: tag {key} is missing")
     return violations
 
 

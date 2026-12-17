@@ -16,6 +16,10 @@ locals {
     project = "llm-landing-lab"
     spec    = "001"
     owner   = var.owner
+    # Required by the subscription's tag policies. Without them here the policy copies them
+    # from the resource group and every later plan shows a tag difference.
+    product_line = var.product_line
+    environment  = var.environment
   }
 
   # Fallback a014: the image is pulled from the Azure Container Registry that the bootstrap

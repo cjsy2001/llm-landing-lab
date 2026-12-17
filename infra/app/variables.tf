@@ -10,6 +10,18 @@ variable "owner" {
   default     = "cjsy2001"
 }
 
+variable "product_line" {
+  description = "Value of the `product_line` tag, required by the subscription's tag policy."
+  type        = string
+  default     = "central"
+}
+
+variable "environment" {
+  description = "Value of the `environment` tag, required by the subscription's tag policy."
+  type        = string
+  default     = "development"
+}
+
 variable "image_repository" {
   description = "Image repository on GHCR, without a tag or digest."
   type        = string

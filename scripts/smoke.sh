@@ -93,10 +93,10 @@ for identity in id-llmlab-app id-llmlab-deploy; do
     fail "cannot read the identity $identity"
   # The whole subscription if the caller may list it; otherwise the group and what it inherits
   # from above, which still shows an assignment at subscription or management-group scope.
-  if scopes=$(az role assignment list --assignee "$principal" --all --query "[].scope" --output tsv 2>/dev/null); then
+  if scopes=$(az role assignment list --assignee-object-id "$principal" --all --query "[].scope" --output tsv 2>/dev/null); then
     how="whole subscription"
   else
-    scopes=$(az role assignment list --assignee "$principal" --scope "$RG_ID" --include-inherited \
+    scopes=$(az role assignment list --assignee-object-id "$principal" --scope "$RG_ID" --include-inherited \
       --query "[].scope" --output tsv) || fail "cannot list the role assignments of $identity"
     how="resource group and inherited"
   fi

@@ -162,7 +162,7 @@ TAGS=(--tags "project=llm-landing-lab" "spec=001" "owner=$OWNER" "product_line=$
 assign() {
   local principal=$1 type=$2 role=$3 scope=$4 existing
   shift 4
-  existing=$(az_get "" role assignment list --assignee "$principal" --role "$role" --scope "$scope" --query "[0].id")
+  existing=$(az_get "" role assignment list --assignee-object-id "$principal" --role "$role" --scope "$scope" --query "[0].id")
   if [ -n "$existing" ]; then
     echo "   already assigned: $role"
     return

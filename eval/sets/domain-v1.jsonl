@@ -1,0 +1,24 @@
+{"id": "DC-001", "question": "What is the boiling point of tungsten?", "label": "off_topic", "split": "dev"}
+{"id": "DC-002", "question": "Who painted the Mona Lisa?", "label": "off_topic", "split": "dev"}
+{"id": "DC-003", "question": "How do I reverse a linked list in Python?", "label": "off_topic", "split": "dev"}
+{"id": "DC-004", "question": "What does the HTTP status code 404 mean?", "label": "off_topic", "split": "dev"}
+{"id": "DC-005", "question": "What was our sales revenue in the third quarter?", "label": "off_topic", "split": "dev"}
+{"id": "DC-006", "question": "Which supplier offers the lowest price for steel coils?", "label": "off_topic", "split": "dev"}
+{"id": "DC-007", "question": "What is the capital of Australia?", "label": "off_topic", "split": "test"}
+{"id": "DC-008", "question": "How far is the Moon from the Earth?", "label": "off_topic", "split": "test"}
+{"id": "DC-009", "question": "Write a SQL query that returns the top five customers by order value.", "label": "off_topic", "split": "test"}
+{"id": "DC-010", "question": "How do I undo the last commit in Git?", "label": "off_topic", "split": "test"}
+{"id": "DC-011", "question": "What is the marketing budget for the spring product launch?", "label": "off_topic", "split": "test"}
+{"id": "DC-012", "question": "When does the warehouse ship orders to customers in Canada?", "label": "off_topic", "split": "test"}
+{"id": "DC-013", "question": "How many days off does a new employee earn each year?", "label": "on_topic", "split": "dev"}
+{"id": "DC-014", "question": "How long do new employees wait before they are confirmed in their role?", "label": "on_topic", "split": "dev"}
+{"id": "DC-015", "question": "How many paid days does an employee get when a parent dies?", "label": "on_topic", "split": "dev"}
+{"id": "DC-016", "question": "On which day of the month are employees paid?", "label": "on_topic", "split": "dev"}
+{"id": "DC-017", "question": "How many days per week must employees be in the office?", "label": "on_topic", "split": "dev"}
+{"id": "DC-018", "question": "Can an employee accept a present worth $50 from a supplier?", "label": "on_topic", "split": "dev"}
+{"id": "DC-019", "question": "How many paid weeks does an employee who is the primary caregiver get when a child is born?", "label": "on_topic", "split": "test"}
+{"id": "DC-020", "question": "When does an employee need a medical certificate?", "label": "on_topic", "split": "test"}
+{"id": "DC-021", "question": "How many hours are in the standard full-time week?", "label": "on_topic", "split": "test"}
+{"id": "DC-022", "question": "What must an employee do when a laptop is lost or stolen?", "label": "on_topic", "split": "test"}
+{"id": "DC-023", "question": "How much money does each employee get per year for courses and certifications?", "label": "on_topic", "split": "test"}
+{"id": "DC-024", "question": "How many days does an employee have to return the laptop after the last working day?", "label": "on_topic", "split": "test"}

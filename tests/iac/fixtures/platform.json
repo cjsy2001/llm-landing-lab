@@ -1,0 +1,377 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.1",
+  "planned_values": {
+    "outputs": {
+      "openai_account_name": {
+        "sensitive": false,
+        "type": "string",
+        "value": "oai-llmlab-0a1b2c"
+      },
+      "openai_endpoint": {
+        "sensitive": false,
+        "type": "string",
+        "value": "https://oai-llmlab-0a1b2c.openai.azure.com/openai/v1/"
+      }
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "data.azurerm_resource_group.this",
+      "mode": "data",
+      "type": "azurerm_resource_group",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "read"
+        ],
+        "before": null,
+        "after": {
+          "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-stf-llm-landing-lab",
+          "location": "eastus2",
+          "name": "rg-stf-llm-landing-lab",
+          "tags": {}
+        },
+        "after_unknown": {}
+      }
+    },
+    {
+      "address": "azurerm_cognitive_account.openai",
+      "mode": "managed",
+      "type": "azurerm_cognitive_account",
+      "name": "openai",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "oai-llmlab-0a1b2c",
+          "kind": "OpenAI",
+          "sku_name": "S0",
+          "location": "eastus2",
+          "resource_group_name": "rg-stf-llm-landing-lab",
+          "custom_subdomain_name": "oai-llmlab-0a1b2c",
+          "local_auth_enabled": false,
+          "public_network_access_enabled": true,
+          "tags": {
+            "project": "llm-landing-lab",
+            "spec": "001",
+            "owner": "cjsy2001",
+            "product_line": "central",
+            "environment": "development"
+          }
+        },
+        "after_unknown": {
+          "id": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_cognitive_account_rai_policy.filter",
+      "mode": "managed",
+      "type": "azurerm_cognitive_account_rai_policy",
+      "name": "filter",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "llmlab-filter",
+          "base_policy_name": "Microsoft.DefaultV2",
+          "tags": {
+            "project": "llm-landing-lab",
+            "spec": "001",
+            "owner": "cjsy2001",
+            "product_line": "central",
+            "environment": "development"
+          },
+          "content_filter": [
+            {
+              "name": "Indirect Attack",
+              "source": "Prompt",
+              "filter_enabled": true,
+              "block_enabled": true,
+              "severity_threshold": null
+            }
+          ]
+        },
+        "after_unknown": {
+          "id": true,
+          "cognitive_account_id": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_cognitive_deployment.chat",
+      "mode": "managed",
+      "type": "azurerm_cognitive_deployment",
+      "name": "chat",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "chat",
+          "version_upgrade_option": "NoAutoUpgrade",
+          "rai_policy_name": "llmlab-filter",
+          "model": [
+            {
+              "format": "OpenAI",
+              "name": "gpt-5.4-mini",
+              "version": "2026-03-17"
+            }
+          ],
+          "sku": [
+            {
+              "name": "GlobalStandard",
+              "capacity": 30
+            }
+          ]
+        },
+        "after_unknown": {
+          "id": true,
+          "cognitive_account_id": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_cognitive_deployment.embed",
+      "mode": "managed",
+      "type": "azurerm_cognitive_deployment",
+      "name": "embed",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "embed",
+          "version_upgrade_option": "NoAutoUpgrade",
+          "rai_policy_name": null,
+          "model": [
+            {
+              "format": "OpenAI",
+              "name": "text-embedding-3-small",
+              "version": "1"
+            }
+          ],
+          "sku": [
+            {
+              "name": "GlobalStandard",
+              "capacity": 100
+            }
+          ]
+        },
+        "after_unknown": {
+          "id": true,
+          "cognitive_account_id": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_log_analytics_workspace.this",
+      "mode": "managed",
+      "type": "azurerm_log_analytics_workspace",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "log-llmlab",
+          "sku": "PerGB2018",
+          "retention_in_days": 30,
+          "daily_quota_gb": 0.1,
+          "location": "eastus2",
+          "resource_group_name": "rg-stf-llm-landing-lab",
+          "tags": {
+            "project": "llm-landing-lab",
+            "spec": "001",
+            "owner": "cjsy2001",
+            "product_line": "central",
+            "environment": "development"
+          }
+        },
+        "after_unknown": {
+          "id": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_application_insights.this",
+      "mode": "managed",
+      "type": "azurerm_application_insights",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "appi-llmlab",
+          "application_type": "web",
+          "location": "eastus2",
+          "resource_group_name": "rg-stf-llm-landing-lab",
+          "tags": {
+            "project": "llm-landing-lab",
+            "spec": "001",
+            "owner": "cjsy2001",
+            "product_line": "central",
+            "environment": "development"
+          }
+        },
+        "after_unknown": {
+          "id": true,
+          "workspace_id": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_container_app_environment.this",
+      "mode": "managed",
+      "type": "azurerm_container_app_environment",
+      "name": "this",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "cae-llmlab",
+          "logs_destination": "log-analytics",
+          "location": "eastus2",
+          "resource_group_name": "rg-stf-llm-landing-lab",
+          "tags": {
+            "project": "llm-landing-lab",
+            "spec": "001",
+            "owner": "cjsy2001",
+            "product_line": "central",
+            "environment": "development"
+          }
+        },
+        "after_unknown": {
+          "id": true,
+          "log_analytics_workspace_id": true
+        }
+      }
+    },
+    {
+      "address": "azurerm_user_assigned_identity.app[0]",
+      "mode": "managed",
+      "type": "azurerm_user_assigned_identity",
+      "name": "app",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "name": "id-llmlab-app",
+          "location": "eastus2",
+          "resource_group_name": "rg-stf-llm-landing-lab",
+          "tags": {
+            "project": "llm-landing-lab",
+            "spec": "001",
+            "owner": "cjsy2001",
+            "product_line": "central",
+            "environment": "development"
+          }
+        },
+        "after_unknown": {
+          "id": true,
+          "principal_id": true,
+          "client_id": true
+        }
+      },
+      "index": 0
+    },
+    {
+      "address": "azurerm_role_assignment.openai_user[\"app\"]",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "openai_user",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "role_definition_name": "Cognitive Services OpenAI User",
+          "principal_type": "ServicePrincipal",
+          "skip_service_principal_aad_check": true,
+          "condition": null
+        },
+        "after_unknown": {
+          "id": true,
+          "scope": true,
+          "principal_id": true,
+          "role_definition_id": true
+        }
+      },
+      "index": "app"
+    },
+    {
+      "address": "azurerm_role_assignment.openai_user[\"deploy\"]",
+      "mode": "managed",
+      "type": "azurerm_role_assignment",
+      "name": "openai_user",
+      "provider_name": "registry.terraform.io/hashicorp/azurerm",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "role_definition_name": "Cognitive Services OpenAI User",
+          "principal_type": "ServicePrincipal",
+          "skip_service_principal_aad_check": true,
+          "condition": null
+        },
+        "after_unknown": {
+          "id": true,
+          "scope": true,
+          "principal_id": true,
+          "role_definition_id": true
+        }
+      },
+      "index": "deploy"
+    }
+  ],
+  "configuration": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_role_assignment.openai_user",
+          "mode": "managed",
+          "type": "azurerm_role_assignment",
+          "name": "openai_user",
+          "expressions": {
+            "role_definition_name": {
+              "constant_value": "Cognitive Services OpenAI User"
+            },
+            "scope": {
+              "references": [
+                "azurerm_cognitive_account.openai.id",
+                "azurerm_cognitive_account.openai"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,4 +1,49 @@
 # Trivy exceptions (plan.md "Scanner exceptions", D-021). One id per line, one entry per finding.
 # Rule: every id line is `<id> exp:YYYY-MM-DD`, with a `# reason: <why>` line directly above it,
 # and an expiry at most 90 days ahead. `ignore-unfixed` stays off. Enforced by scripts/check_workflows.sh.
-# No entries yet.
+#
+# Image findings (T025, scanned 2026-12-14 with Trivy v0.77.0 on python:3.12.16-slim-trixie, Debian 13.8).
+# All are HIGH, in Debian packages of the base image, and had no fixed version in Debian 13 on that date.
+# Findings that had a fix are fixed by the `apt-get upgrade` in the Dockerfile and are not listed.
+
+# reason: no fix in Debian 13; the overflow is in the infocmp command of ncurses-bin, which nothing in the image runs (the only process is uvicorn)
+CVE-2025-69720 exp:2027-03-01
+
+# reason: no fix in Debian 13; needs a detail=none FTS5 table and a prefix MATCH query; the index has no FTS5 table and the app runs no SQL from a request
+CVE-2026-119373 exp:2027-03-01
+
+# reason: no fix in Debian 13; needs a crafted database with an FTS5 index and a delete; the only database is the index built at image build, opened with mode=ro
+CVE-2026-119374 exp:2027-03-01
+
+# reason: no fix in Debian 13; needs sqlite3changeset_apply() of the session extension, which Python's sqlite3 module does not expose and the app never calls
+CVE-2026-119379 exp:2027-03-01
+
+# reason: no fix in Debian 13; the flaw is in the systemd-homed daemon; the image holds only the libsystemd0 and libudev1 libraries and runs no systemd
+CVE-2026-16742 exp:2027-03-01
+
+# reason: no fix in Debian 13; needs a privileged process that calls libacl on a path an attacker controls; the only process is uvicorn as UID 10001
+CVE-2026-54369 exp:2027-03-01
+
+# reason: no fix in Debian 13; needs mount(8) run with X-mount hooks from fstab; the app never runs mount and the image has no such fstab entry
+CVE-2026-76642 exp:2027-03-01
+
+# reason: no fix in Debian 13; needs a privileged operator running nsenter --join-cgroup; nothing in the image runs nsenter
+CVE-2026-78408 exp:2027-03-01
+
+# reason: no fix in Debian 13; needs an fstab entry with X-mount.subdir used through mount(8); the app never runs mount and the image has no such fstab entry
+CVE-2026-78409 exp:2027-03-01
+
+# reason: no fix in Debian 13; needs a restricted bind-mount fstab entry used through SUID mount(8); the app never runs mount and the image has no such fstab entry
+CVE-2026-78410 exp:2027-03-01
+
+# reason: fix deferred by Debian; memory exhaustion in Perl's Archive::Tar on a crafted tar file; the app is Python and nothing in the image runs perl
+CVE-2026-9538 exp:2027-03-01
+
+# Image findings added 2026-12-17: new in the Trivy database since T025, first seen in the CI image job on the stage 2 PR.
+# Debian marks both "no-dsa (Minor issue)" for Debian 13, with no fixed version.
+
+# reason: no fix in Debian 13; symlink traversal when unpacking a 3.0 (quilt) source package; nothing in the image unpacks source packages, and it runs as UID 10001 on a read-only rootfs
+CVE-2026-91094 exp:2027-03-01
+
+# reason: no fix in Debian 13; command injection in the .recover command of the sqlite3 command-line shell; the image holds only the library (libsqlite3-0), not the shell
+CVE-2026-119586 exp:2027-03-01

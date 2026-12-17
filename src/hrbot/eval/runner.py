@@ -1,0 +1,240 @@
+"""Run an eval set through the RAG pipeline in process and score each answer (plan.md § Evaluation).
+
+No HTTP: the runner wires the settings, the store and the provider like `hrbot.api.app` does and
+calls the guarded pipeline (`hrbot.rag.pipeline.run`) directly, so an eval question meets the same
+guardrails as an API request and a refusal shows in the report. `latency_ms` is the time from the
+question to the final answer, judge call excluded. `TEMPERATURE` (`Settings.chat_temperature`)
+goes to both the answer call and the judge call.
+"""
+
+import json
+import shutil
+import subprocess
+import time
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from hrbot.config import Settings
+from hrbot.eval.judge import JUDGE_PROMPT_VERSION, JudgeParseError, score_answer
+from hrbot.eval.metrics import CaseResult, retrieval_hit
+from hrbot.eval.report import build_report, make_run_id
+from hrbot.index.store import SearchHit, SqliteVectorStore
+from hrbot.providers import get_provider
+from hrbot.rag import pipeline
+from hrbot.rag.answer import PROMPT_VERSION
+
+MODES = ("rag", "agentic")
+SUBSETS = ("single", "multi")
+SPLITS = ("test", "dev")
+
+
+class EvalError(RuntimeError):
+    """The run cannot produce an honest report: bad input, a missing mode or a failed judge."""
+
+
+@dataclass(frozen=True)
+class EvalCase:
+    """One line of an eval set (data-model.md § EvalCase)."""
+
+    id: str
+    question: str
+    expected_answer: str
+    expected_sources: tuple[str, ...]
+    hops: int
+    split: str
+
+
+@dataclass(frozen=True)
+class Asked:
+    """What the pipeline returned for one question.
+
+    A guardrail refusal fills `refused` and `refusal_code`; the fixed "I don't know" answer is
+    not a refusal. `hits` are the passages the model was given (after the passage guardrail).
+    """
+
+    hits: Sequence[SearchHit]
+    text: str
+    refused: bool = False
+    refusal_code: str | None = None
+
+
+def _text(row: dict[str, Any], key: str, where: str) -> str:
+    value = row.get(key)
+    if not isinstance(value, str) or not value.strip():
+        raise EvalError(f"{where}: {key!r} must be a non-empty string")
+    return value
+
+
+def parse_case(line: str, where: str) -> EvalCase:
+    """Read and validate one JSON line of an eval set."""
+    try:
+        row = json.loads(line)
+    except ValueError as error:
+        raise EvalError(f"{where}: not valid JSON: {error}") from error
+    if not isinstance(row, dict):
+        raise EvalError(f"{where}: not a JSON object")
+    sources = row.get("expected_sources")
+    if (
+        not isinstance(sources, list)
+        or not sources
+        or not all(isinstance(s, str) and s for s in sources)
+    ):
+        raise EvalError(f"{where}: 'expected_sources' must be a non-empty list of strings")
+    hops = row.get("hops")
+    if isinstance(hops, bool) or not isinstance(hops, int) or hops < 1:
+        raise EvalError(f"{where}: 'hops' must be an integer of at least 1")
+    split = row.get("split")
+    if split not in SPLITS:
+        raise EvalError(f"{where}: 'split' must be one of {', '.join(SPLITS)}")
+    return EvalCase(
+        id=_text(row, "id", where),
+        question=_text(row, "question", where),
+        expected_answer=_text(row, "expected_answer", where),
+        expected_sources=tuple(sources),
+        hops=hops,
+        split=split,
+    )
+
+
+def load_cases(path: Path) -> list[EvalCase]:
+    """All cases of an eval set, in file order; blank lines are skipped."""
+    try:
+        text = path.read_text("utf-8")
+    except OSError as error:
+        raise EvalError(f"cannot read the eval set {path}: {error}") from error
+    cases = [
+        parse_case(line, f"{path}:{number}")
+        for number, line in enumerate(text.splitlines(), start=1)
+        if line.strip()
+    ]
+    ids = [c.id for c in cases]
+    if len(set(ids)) != len(ids):
+        raise EvalError(f"{path}: case ids are not unique")
+    return cases
+
+
+def select_cases(
+    cases: Sequence[EvalCase], *, subset: str | None = None, limit: int | None = None
+) -> list[EvalCase]:
+    """The `test` cases to run, in file order.
+
+    `dev` cases are never run (they only tune thresholds). `subset` filters by hops, and `limit`
+    then keeps the first N of what is left, so `--limit 10` always means 10 scored cases.
+    """
+    chosen = [c for c in cases if c.split == "test"]
+    if subset == "single":
+        chosen = [c for c in chosen if c.hops == 1]
+    elif subset == "multi":
+        chosen = [c for c in chosen if c.hops > 1]
+    if limit is not None:
+        chosen = chosen[:limit]
+    return chosen
+
+
+def git_sha() -> str:
+    """`git rev-parse HEAD`, or "unknown" when git or the repository is not there."""
+    git = shutil.which("git")
+    if git is None:
+        return "unknown"
+    try:
+        done = subprocess.run(  # noqa: S603 - the resolved git binary and fixed arguments
+            [git, "rev-parse", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+    sha = done.stdout.strip()
+    return sha if done.returncode == 0 and sha else "unknown"
+
+
+def run_eval(
+    cases: Sequence[EvalCase],
+    *,
+    mode: str,
+    settings: Settings,
+    eval_set: str,
+    now: Callable[[], datetime] = lambda: datetime.now(UTC),
+    on_case: Callable[[int, int, CaseResult], None] | None = None,
+) -> dict[str, Any]:
+    """Run `cases` and return the report. Raises `EvalError` (a failed judge names the case)."""
+    if mode != "rag":
+        raise EvalError(f"--mode {mode} is not implemented yet (the agent loop comes in T033)")
+    if not cases:
+        raise EvalError("no cases to run")
+    provider = get_provider(settings)  # a ProviderError surfaces to the caller
+    if not settings.index_path.is_file():
+        raise EvalError(
+            f"no index at {settings.index_path}; "
+            "run `make ingest` (or `hrbot ingest data/corpus`) first"
+        )
+    temperature = settings.chat_temperature
+    results: list[CaseResult] = []
+    with SqliteVectorStore(
+        settings.index_path,
+        provider_id=provider.provider_id,
+        model_id=provider.embedding_model,
+        dimension=provider.dimension,
+        read_only=True,
+    ) as store:
+        corpus_hash = store.corpus_hash()
+        gate = pipeline.make_gate(store, settings)
+        for number, case in enumerate(cases, start=1):
+            started = time.perf_counter()
+            result = pipeline.run(
+                case.question, store=store, provider=provider, settings=settings, gate=gate
+            )
+            latency_ms = max(0, int((time.perf_counter() - started) * 1000))
+            asked = Asked(
+                hits=result.hits,
+                text=result.text,
+                refused=result.refused,
+                refusal_code=result.refusal_code,
+            )
+            try:
+                scores = score_answer(
+                    provider,
+                    question=case.question,
+                    answer=asked.text,
+                    expected_answer=case.expected_answer,
+                    passages=[hit.text for hit in asked.hits],
+                    temperature=temperature,
+                )
+            except JudgeParseError as error:
+                raise EvalError(f"the judge failed on case {case.id}: {error}") from error
+            scored = CaseResult(
+                id=case.id,
+                hops=case.hops,
+                split=case.split,
+                retrieval_hit=retrieval_hit(case.expected_sources, asked.hits),
+                groundedness=scores.groundedness,
+                correctness=scores.correctness,
+                latency_ms=latency_ms,
+                refused=asked.refused,
+                refusal_code=asked.refusal_code,
+            )
+            results.append(scored)
+            if on_case is not None:
+                on_case(number, len(cases), scored)
+    return build_report(
+        run_id=make_run_id(mode, now()),
+        mode=mode,
+        git_sha=git_sha(),
+        models={
+            "chat": provider.chat_model,
+            "embed": provider.embedding_model,
+            "judge": provider.chat_model,
+        },
+        # The planner belongs to the agent loop; a rag run has none, so none is claimed.
+        prompt_versions={"answer": PROMPT_VERSION, "judge": JUDGE_PROMPT_VERSION, "planner": None},
+        provider=provider.provider_id,
+        corpus_hash=corpus_hash,
+        eval_set=eval_set,
+        temperature=settings.temperature_label,
+        results=results,
+    )

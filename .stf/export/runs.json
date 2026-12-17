@@ -138,5 +138,55 @@
     "started_at": "2026-12-07T23:06:09Z",
     "status": "completed",
     "summary": "T018 first half: branch pushed and stage 1 PR #2 opened after the owner approved; CI lint failed on import order (stale local ruff cache), fixed in fc0d049, all four checks pass. T018 stays in progress until the owner merges and stage-1 is tagged."
+  },
+  {
+    "completed_at": "2026-12-07T23:21:12Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261207-6",
+    "seq": 1,
+    "session_id": "583e1a4e-1268-43ca-96bb-c36bf506ad81",
+    "started_at": "2026-12-07T23:20:49Z",
+    "status": "completed",
+    "summary": "T018 done: PR #2 merged (302c908), stage-1 tagged and pushed, make test and make smoke-local pass from the tag. Phase 4 complete, 18 of 45 tasks done."
+  },
+  {
+    "completed_at": "2026-12-07T23:37:35Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261207-7",
+    "seq": 1,
+    "session_id": "eed46e45-bc4f-4238-b4ac-76d45af9b1ab",
+    "started_at": "2026-12-07T23:27:15Z",
+    "status": "completed",
+    "summary": "Phase 5: US4 Evaluation complete: T019-T021 done (commits b3ef179, eae2f2d, 20d8628); 331 tests pass; stub baseline hit rate 1.0 on --limit 10; nothing pushed."
+  },
+  {
+    "completed_at": "2026-12-14T23:26:55Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261208-1",
+    "seq": 1,
+    "session_id": "e70fdc2b-24d2-461f-8362-0ecd6e916d09",
+    "started_at": "2026-12-08T19:54:57Z",
+    "status": "completed",
+    "summary": "Phase 6: US6 Guardrails complete: T045, T022, T023, T024 done (commit 2aa8e56); closed on 2026-12-14 by the next session after re-running 560 tests, ruff and mypy green; nothing pushed."
+  },
+  {
+    "completed_at": "2026-12-14T23:30:53Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261214-1",
+    "seq": 1,
+    "session_id": "0f1fc9d9-3897-4b14-a722-54f85256b170",
+    "started_at": "2026-12-14T23:26:56Z",
+    "status": "completed",
+    "summary": "T042 done (commit 423cedb): OpenTelemetry export with azure-monitor-opentelemetry 1.8.12; 576 tests pass, ruff and mypy clean, lockfile in sync. Also committed and checkpointed the previous session's Phase 6 (2aa8e56). Phase 7 is 1 of 11; nothing pushed."
+  },
+  {
+    "completed_at": "2026-12-15T00:32:36Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261214-2",
+    "seq": 1,
+    "session_id": "6bc86e21-0e16-4abf-b9ca-98cef2509c34",
+    "started_at": "2026-12-14T23:57:18Z",
+    "status": "completed",
+    "summary": "Phase 7 partial: T025, T026, T027, T028, T041, T029 done and committed locally on feat/001-llm-landing-lab-phase5 (code head 4c1f0c0). Nothing pushed, nothing run on GitHub or Azure. T030 needs the owner."
   }
 ]

@@ -38,3 +38,12 @@ CVE-2026-78410 exp:2027-03-01
 
 # reason: fix deferred by Debian; memory exhaustion in Perl's Archive::Tar on a crafted tar file; the app is Python and nothing in the image runs perl
 CVE-2026-9538 exp:2027-03-01
+
+# Image findings added 2026-12-17: new in the Trivy database since T025, first seen in the CI image job on the stage 2 PR.
+# Debian marks both "no-dsa (Minor issue)" for Debian 13, with no fixed version.
+
+# reason: no fix in Debian 13; symlink traversal when unpacking a 3.0 (quilt) source package; nothing in the image unpacks source packages, and it runs as UID 10001 on a read-only rootfs
+CVE-2026-91094 exp:2027-03-01
+
+# reason: no fix in Debian 13; command injection in the .recover command of the sqlite3 command-line shell; the image holds only the library (libsqlite3-0), not the shell
+CVE-2026-119586 exp:2027-03-01

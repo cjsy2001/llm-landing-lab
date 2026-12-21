@@ -27,11 +27,10 @@ provider "azurerm" {
   # providers; scripts/bootstrap.sh registers them once.
   resource_provider_registrations = "none"
 
-  features {
-    application_insights {
-      # A-023: Azure would add a "Failure Anomalies" alert rule that Terraform does not manage
-      # and that carries no tags.
-      disable_generated_rule = true
-    }
-  }
+  # A-023: Azure adds a "Failure Anomalies" alert rule to every Application Insights component,
+  # without tags. `application_insights { disable_generated_rule = true }` is not used: the rule
+  # is linked to an action group outside this resource group, and the deploy identity gets 403
+  # LinkedAuthorizationFailed when the provider writes to it. scripts/tag_generated.sh tags the
+  # rule after each apply instead.
+  features {}
 }

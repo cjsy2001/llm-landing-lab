@@ -395,7 +395,10 @@ cat <<EOF
 
 Terraform state: storage account $STORAGE, container $STATE_CONTAINER, in $RG.
 
-One-time reminder (A-022): the first deploy pushes ghcr.io/$REPO as a PRIVATE package.
-After the deploy workflow's image job, make it public (GitHub > Packages > llm-landing-lab >
-Package settings > Danger Zone > Change visibility), then re-run the app job if its pull failed.
+Package visibility (A-022): the app pulls ghcr.io/$REPO without a credential, so the package must be
+public. GitHub documents that a first publish is private, but in this lab's deploys the package was
+public without any action. Only if the app job fails to pull the image, open
+  https://github.com/users/${REPO%%/*}/packages/container/${REPO##*/}/settings
+(for an organization: /orgs/ in place of /users/), Danger Zone > Change visibility, then re-run the
+app job. The setting is on the package's own page, not in the repository settings.
 EOF

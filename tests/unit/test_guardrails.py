@@ -36,7 +36,7 @@ Wiring (checked through the API and the eval runner):
   domain gate refuses gets `refused: true`, `refusal_code: "off_topic"`, no citations, no chat
   call, one embedding call, and `trace.refusal == {"code": "off_topic", "stage": "input"}`.
 - `run_eval` fills `refused` and `refusal_code` of a case from the pipeline.
-- `config.DOMAIN_THRESHOLD_DEFAULTS`: `azure` stays `-1.0`; `stub` is the tuned value, the
+- `config.DOMAIN_THRESHOLD_DEFAULTS`: both values are tuned (`azure` in T044); each is the
   largest (to two decimals) at which no on-topic `dev` case of the domain set is refused.
 
 `hrbot.eval.domain`
@@ -326,10 +326,12 @@ def test_store_centroid_is_the_normalized_mean_of_the_chunk_vectors(corpus_index
         assert ratios[0] == pytest.approx(ratios[1], rel=1e-3)
 
 
-def test_domain_threshold_defaults_are_the_tuned_stub_value_and_off_for_azure(
+def test_domain_threshold_defaults_are_the_tuned_values(
     corpus_index: Path,
 ) -> None:
-    assert config.DOMAIN_THRESHOLD_DEFAULTS["azure"] == -1.0
+    # T044: measured against the Azure index; the dev similarities are in config.py.
+    assert config.DOMAIN_THRESHOLD_DEFAULTS["azure"] == 0.40
+    assert config.RELEVANCE_THRESHOLD_DEFAULTS["azure"] == 0.35
     threshold = config.DOMAIN_THRESHOLD_DEFAULTS["stub"]
     provider = StubProvider()
     dev = [

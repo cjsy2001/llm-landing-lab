@@ -18,12 +18,19 @@ ProviderName = Literal["stub", "azure"]
 # Stub relevance (T020): on the 10 `dev` cases the retrieval hit rate is 10/10 for every
 # threshold from 0.0 to 0.30 and falls from 0.35, so 0.10 is kept (nothing measured gains from
 # a higher value).
-RELEVANCE_THRESHOLD_DEFAULTS: dict[str, float] = {"stub": 0.10, "azure": 0.0}
-# HR-domain gate: -1.0 means the similarity signal never refuses (Azure, until T044 tunes it).
+# Azure relevance (T044, text-embedding-3-small, measured 2026-12-21): on the 10 `dev` cases
+# every expected source that reaches the top 5 scores 0.483 to 0.749, and the best chunk of the
+# six off-topic `dev` questions of the domain set scores 0.057 to 0.283. 0.35 lies between the
+# two: it keeps every one of those sources and all five chunks, and gives an off-topic question
+# no passage.
+RELEVANCE_THRESHOLD_DEFAULTS: dict[str, float] = {"stub": 0.10, "azure": 0.35}
+# HR-domain gate: a threshold of -1.0 would mean the similarity signal never refuses.
 # Stub (T023): on the `dev` half of eval/sets/domain-v1.jsonl the six on-topic questions have a
 # centroid similarity of 0.166 to 0.519 and the six off-topic ones -0.172 to 0.154, so 0.16 is
 # the largest value, to two decimals, at which no on-topic `dev` question is refused.
-DOMAIN_THRESHOLD_DEFAULTS: dict[str, float] = {"stub": 0.16, "azure": -1.0}
+# Azure (T044, measured 2026-12-21): the six on-topic questions have a centroid similarity of
+# 0.404 to 0.546 and the six off-topic ones -0.028 to 0.234, so 0.40 by the same rule.
+DOMAIN_THRESHOLD_DEFAULTS: dict[str, float] = {"stub": 0.16, "azure": 0.40}
 
 _OPTIONAL_TEXT = (
     "azure_openai_endpoint",

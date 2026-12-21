@@ -1928,6 +1928,102 @@
     "sha256": "4a199cadeca9070d892493661e9f7c44e24510b08c4f31f762781ab47e3bce0e"
   },
   {
+    "bytes": 3847,
+    "local_id": "T044",
+    "path": ".trivyignore",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "b3559547f6c1fccb83296c2c34fa4db8aa2cb239606c1e41c9d0ef2426c9c0c2"
+  },
+  {
+    "bytes": 2970,
+    "local_id": "T044",
+    "path": "README.md",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "2b7a2a5644a45aeb338b2bf0dcd264bf8367e6395060f4f2e3c1cdebbe1905d7"
+  },
+  {
+    "bytes": 7087,
+    "local_id": "T044",
+    "path": "docs/00-architecture.md",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "e691120ea748840a57072b1e33b9ac5001d1e91520f842bdc7010a23cee556d0"
+  },
+  {
+    "bytes": 12123,
+    "local_id": "T044",
+    "path": "docs/01-basic-rag.md",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "c7029dd1fb45c17cf369b6d2e8d729c5446f44a99050e864aa4d45a115226f41"
+  },
+  {
+    "bytes": 18094,
+    "local_id": "T044",
+    "path": "docs/02-hardening.md",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "ab62b01c3ec5ed7316288b54f5fbeba52302a47d5ebde378214249f53dec3741"
+  },
+  {
+    "bytes": 1747,
+    "local_id": "T044",
+    "path": "docs/doctest.yaml",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "90b959a8d66f19e98ff2e824307b279b032a5790b021845d6a150c159bc4dba2"
+  },
+  {
+    "bytes": 2263,
+    "local_id": "T044",
+    "path": "eval/reports/latest-domain.json",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "c14984d931dbb2c9f7f6fa846e2445b39e4893a78be22aca67b025d304faca26"
+  },
+  {
+    "bytes": 8789,
+    "local_id": "T044",
+    "path": "eval/reports/latest-rag.json",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "0c7fab528a9e3e1476bcef9590e9303111e9c50bc0a46eaf35aaf2088fb070e5"
+  },
+  {
+    "bytes": 2604,
+    "local_id": "T044",
+    "path": "eval/reports/latest-rag.md",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "ed40ef8d634ed47018599ede9a1559799b2a5ac605d23122ce6d128d2fceade7"
+  },
+  {
+    "bytes": 18834,
+    "local_id": "T044",
+    "path": "scripts/bootstrap.sh",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "8dd7563eb1b9cc454a23c208078307764c313533b7db678e30073122c52c4d31"
+  },
+  {
+    "bytes": 5108,
+    "local_id": "T044",
+    "path": "src/hrbot/config.py",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "6d93a3c4bc34ad5fd232b5e59396a7ec79fe279c3906a9224f139b61be8f0f0f"
+  },
+  {
+    "bytes": 34920,
+    "local_id": "T044",
+    "path": "tests/unit/test_guardrails.py",
+    "recorded_at": "2026-12-21T22:44:30Z",
+    "seq": 1,
+    "sha256": "d054e8d422b1a08f7577d03768772f6d47c3903f0de9f8f1c12f583b6326cf44"
+  },
+  {
     "bytes": 2995,
     "local_id": "T045",
     "path": "eval/sets/domain-v1.jsonl",

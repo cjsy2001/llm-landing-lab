@@ -12,7 +12,9 @@ make run              # ingest the corpus, then serve the API on 127.0.0.1:8000
 make smoke-local      # in one command: ingest, start the app, ask one question, stop the app
 ```
 
-Follow the chapters: [architecture](docs/00-architecture.md) and [basic RAG](docs/01-basic-rag.md).
+Follow the chapters: [architecture](docs/00-architecture.md), [basic RAG](docs/01-basic-rag.md) and
+[hardening](docs/02-hardening.md): auth, guardrails, eval numbers, CI, the Azure deployment and how to call
+the deployed app.
 
 ## Azure: cost and teardown
 

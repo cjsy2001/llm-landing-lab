@@ -75,6 +75,8 @@ jobs:
           uv run pytest tests/iac -q --root platform --plan-json infra/platform/plan.json $FALLBACK_ARGS
       - name: terraform apply (the asserted plan)
         run: terraform -chdir=infra/platform apply -input=false deploy.tfplan
+      - name: tag the alert rule that Application Insights generates
+        run: bash scripts/tag_generated.sh
       - name: endpoint for the image job
         id: endpoint
         run: echo "openai_endpoint=$(terraform -chdir=infra/platform output -raw openai_endpoint)" >> "$GITHUB_OUTPUT"
@@ -252,6 +254,10 @@ jobs:
           uv run pytest tests/iac -q --root app --plan-json infra/app/plan.json $FALLBACK_ARGS
       - name: terraform apply (the asserted plan)
         run: terraform -chdir=infra/app apply -input=false deploy.tfplan
+      # Azure creates the rule some minutes after the component, so it can appear after the
+      # platform job has finished.
+      - name: tag the alert rule that Application Insights generates
+        run: bash scripts/tag_generated.sh
       - name: smoke check
         env:
           API_APP_CLIENT_ID: ${{ secrets.API_APP_CLIENT_ID }}

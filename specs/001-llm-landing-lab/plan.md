@@ -1,14 +1,15 @@
 # Plan: LLM Landing Lab
 
-> seq: 001 · llm-landing-lab · phase: plan · 2026-11-09, revised 2026-12-04, 2026-12-06 and 2026-12-07 · inputs:
-> spec.md, research.md (R-01..R-19), D-001..D-004, analysis/cross-artifact-analysis-2026-12-04.md,
+> seq: 001 · llm-landing-lab · phase: plan · 2026-11-09, revised 2026-12-04, 2026-12-06, 2026-12-07 and 2026-12-21 (D-026, R-20) · inputs:
+> spec.md, research.md (R-01..R-20), D-001..D-004, analysis/cross-artifact-analysis-2026-12-04.md,
 > analysis/cross-artifact-analysis-2026-12-04-2.md and analysis/cross-artifact-analysis-2026-12-06.md
 > plan decisions: D-005 models (R-01/R-02) · D-006 vector index (R-03) · D-007 agent + eval hand-rolled (R-07/R-08) ·
 > D-008 GHCR registry (R-06) · D-009 guardrails fail-closed (R-09) · D-010 CI pins + scanners (R-11/R-12) ·
 > D-012 identities, state, two-step apply (R-10/R-15; supersedes D-011) · D-013 deploy gate (R-11/R-12) ·
 > D-014 memory keyed by principal · D-016 one PR per stage · D-017 teardown with purge, rehearsed (supersedes
 > D-015) · D-018 deploy pipeline corrections (corrects D-012, D-013) · D-019 verification.md · D-020 HR-domain
-> gate · D-021 scanner exceptions · D-022 corrections after analysis 3 (corrects D-008, D-012, D-019)
+> gate · D-021 scanner exceptions · D-022 corrections after analysis 3 (corrects D-008, D-012, D-019) ·
+> D-026 corrections after the first Azure deployment (corrects D-008, D-012; R-20)
 >
 > **This file and research.md are frozen once the plan phase is complete.** Tasks that verify a fact write the
 > result to [verification.md](verification.md), never here (R-18). A result that has no fallback named in
@@ -233,7 +234,10 @@ tuning.
 
 All in **`rg-stf-llm-landing-lab`**, **eastus2**, tags `project=llm-landing-lab`, `spec=001`,
 `owner=cjsy2001` (the repo owner's GitHub handle, already public in the image name; overridable with
-`--owner` in bootstrap and `var.owner` in Terraform). Terraform puts a shared `local.tags` on every resource,
+`--owner` in bootstrap and `var.owner` in Terraform), `product_line=central` and `environment=development`
+(required by tag policies on a subscription the owner may use; overridable with `--product-line` and
+`--environment` in bootstrap and the Terraform variables of the same names; D-026, R-20). "The five tags" below
+means these five. Terraform puts a shared `local.tags` on every resource,
 and bootstrap tags everything it creates, so the SC-008 check passes on bootstrap resources too. `<sfx>` is
 `substr(sha1(<resource group id>), 0, 6)` (R-10). The "By" column says what creates the resource.
 
@@ -241,7 +245,7 @@ and bootstrap tags everything it creates, so the SC-008 check passes on bootstra
 |---|---|---|---|
 | Resource group | `rg-stf-llm-landing-lab` | bootstrap | holds state too |
 | Storage account + container | `stllmlabtf<sfx>` / `tfstate` | bootstrap | Standard LRS, shared-key access off, Entra auth only; blobs `platform.tfstate`, `app.tfstate` |
-| Managed identity | `id-llmlab-deploy` | bootstrap | federated credential `environment:azure-prod`; Contributor and constrained RBAC Administrator on the RG, Storage Blob Data Contributor on the `tfstate` container (R-15) |
+| Managed identity | `id-llmlab-deploy` | bootstrap | federated credential with the immutable subject `repo:OWNER@<owner id>/REPO@<repo id>:environment:azure-prod` (R-20); Contributor and constrained RBAC Administrator on the RG, Storage Blob Data Contributor on the `tfstate` container (R-15) |
 | Budget | `budget-llmlab` | bootstrap | $10/month alert on the RG, sent to the address given with `--alert-email` (never committed; `--no-budget` skips the budget). Created with `az rest` on `Microsoft.Consumption/budgets`, whose notifications take contact emails (A-033) |
 | Entra app | `llmlab-api` | bootstrap | identifier URI `api://<app client id>` (A-024); scope `ask`; Azure CLI pre-authorized (A-020); bootstrap also creates the app's service principal in the tenant (A-032). Not an Azure resource, so it has no tags and is deleted by teardown |
 | Azure OpenAI | `oai-llmlab-<sfx>` | `infra/platform` | `kind=OpenAI`, `local_auth_enabled=false`, `custom_subdomain_name`, public network on |
@@ -250,6 +254,7 @@ and bootstrap tags everything it creates, so the SC-008 check passes on bootstra
 | RAI policy | `llmlab-filter` | `infra/platform` | defaults + document (indirect) attack detection on (A-009) |
 | Log Analytics | `log-llmlab` | `infra/platform` | PerGB2018, 30-day retention, `daily_quota_gb = 0.1` |
 | App Insights | `appi-llmlab` | `infra/platform` | workspace-based |
+| Alert rule | `Failure Anomalies - appi-llmlab` | Azure, by itself | generated some minutes after Application Insights is created; not managed or disabled by Terraform; `scripts/tag_generated.sh` copies the resource group's tags onto it after each apply (A-023 failed; D-026, R-20) |
 | Container Apps env | `cae-llmlab` | `infra/platform` | consumption only, logs → `log-llmlab` |
 | Managed identity | `id-llmlab-app` | `infra/platform` | Cognitive Services OpenAI User on `oai-llmlab-<sfx>` |
 | Role assignments | — | `infra/platform` | Cognitive Services OpenAI User on the account for `id-llmlab-deploy` and, when `var.eval_principal_object_id` is set, for the owner (D-012) |
@@ -292,10 +297,11 @@ at plan time. It is not a bare hostname and not the account's `endpoint` attribu
 
 **Bootstrap** (`scripts/bootstrap.sh --alert-email <address> [--owner <alias>] [--no-budget] [--eval-principal <object id>] [--dry-run]`, run by
 the owner, idempotent): creates the "bootstrap" rows above; the resource group, storage account and identity
-carry the three tags (role assignments, federated credentials and the Entra app cannot be tagged, R-18). It then prints the values for the GitHub secrets `AZURE_CLIENT_ID`,
+carry the five tags (role assignments, federated credentials and the Entra app cannot be tagged, R-18). It then prints the values for the GitHub secrets `AZURE_CLIENT_ID`,
 `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `API_APP_CLIENT_ID` and, optionally, `EVAL_PRINCIPAL_OBJECT_ID`
-(D-002: none of these is ever committed). It also prints the one-time reminder to make the GHCR package public
-(A-022).
+(D-002: none of these is ever committed). It builds the federated credential subject from the owner id and the
+repository id, which it reads from the GitHub API (R-20). It also prints where the GHCR package's visibility is
+set, for the case that the `app` job cannot pull the image (A-022, R-20).
 
 **Fallback switch (L37, L38, D-022).** The two fallbacks that change who creates a resource are selected by one
 list, the committed file `infra/fallbacks.txt`: one value per line (`a014`, `a018`), `#` comments allowed,
@@ -410,10 +416,12 @@ Active use: each request costs vCPU-seconds within the free grant for a lab's tr
      with the digest → `terraform show -json` → `pytest tests/iac --root app --plan-json plan.json` →
      `terraform apply` of that plan → `scripts/smoke.sh` (healthz 200 with `"env":"azure","provider":"azure"`;
      unauthenticated `/v1/ask` → 401, SC-006; authenticated canonical question → 200 with ≥ 1 citation, A-019;
-     authenticated `/openapi.json` → 404; every resource in the RG carries the three tags, SC-008; every role
+     authenticated `/openapi.json` → 404; every resource in the RG carries the five tags, SC-008; every role
      assignment of `id-llmlab-app` and `id-llmlab-deploy` has a scope inside the RG).
-  On the very first run the owner makes the GHCR package public after `image` finishes (A-022) and re-runs
-  `app` if its pull failed. Both plan and both assert steps get the fallback list from `infra/fallbacks.txt`
+  After each `terraform apply`, in `platform` and in `app`, `scripts/tag_generated.sh` tags the generated alert
+  rule (R-20). The GHCR package needed no owner step: it was public after the first `image` job. Only if `app`
+  cannot pull the image does the owner make the package public on the package's own settings page and re-run
+  `app` (A-022, R-20). Both plan and both assert steps get the fallback list from `infra/fallbacks.txt`
   (§ Azure resources "Fallback switch").
 
   **Plan assertions (`tests/iac/test_plan.py --root platform|app --plan-json <file> [--fallback a014|a018]…`,
@@ -421,8 +429,8 @@ Active use: each request costs vCPU-seconds within the free grant for a lab's tr
   assertion never passes on an empty set. `--fallback` changes the lists as the "Fallback switch" table says.
   | Root | Must contain | Asserted |
   |---|---|---|
-  | `platform` | OpenAI account, 2 deployments, RAI policy, Log Analytics, App Insights, Container Apps env, `id-llmlab-app` (not with `--fallback a014` or `a018`), ≥ 2 role assignments (exactly 0 with `--fallback a018`) | output `openai_endpoint` matches `^https://oai-llmlab-[0-9a-f]{6}\.openai\.azure\.com/openai/v1/$`; `local_auth_enabled = false`; both deployments `NoAutoUpgrade`; workspace `daily_quota_gb = 0.1`; every role assignment uses `role_definition_name = "Cognitive Services OpenAI User"` and its scope is the OpenAI account (a known id inside the RG, or, when unknown at plan time, a configuration reference to the account resource); the three tags on every taggable resource |
-  | `app` | container app, auth config | container env has `ENV=azure` and `PROVIDER=azure`; image reference contains `@sha256:`; min 0 / max 1 replicas; auth config `Return401`; the three tags on the container app |
+  | `platform` | OpenAI account, 2 deployments, RAI policy, Log Analytics, App Insights, Container Apps env, `id-llmlab-app` (not with `--fallback a014` or `a018`), ≥ 2 role assignments (exactly 0 with `--fallback a018`) | output `openai_endpoint` matches `^https://oai-llmlab-[0-9a-f]{6}\.openai\.azure\.com/openai/v1/$`; `local_auth_enabled = false`; both deployments `NoAutoUpgrade`; workspace `daily_quota_gb = 0.1`; every role assignment uses `role_definition_name = "Cognitive Services OpenAI User"` and its scope is the OpenAI account (a known id inside the RG, or, when unknown at plan time, a configuration reference to the account resource); the five tags on every taggable resource |
+  | `app` | container app, auth config | container env has `ENV=azure` and `PROVIDER=azure`; image reference contains `@sha256:`; min 0 / max 1 replicas; auth config `Return401`; the five tags on the container app |
 - **`stages.yml`** (manual + on tag push `stage-*`): matrix over `stage-1..3`, checkout tag, `make test` and the
   SC-001 local smoke (SC-012).
 - **`secrets.yml`**: existing job `gitleaks` (runs on every PR and push to `main`), action re-pinned by SHA,
@@ -459,7 +467,7 @@ green. These PRs are not merge points and carry no tag.
 | SC-005 | `tests/injection/` (questions + `_planted/` docs, ingested into a temporary index) 100 % pass in CI; `tests/integration/test_ingest_idempotent.py` asserts that a default ingest holds no `_planted/` document |
 | SC-006 | deploy job: `curl -s -o /dev/null -w '%{http_code}'` without token = 401 |
 | SC-007 | `scripts/check_ci.sh`: the latest `ci.yml` and `secrets.yml` runs on `main` concluded `success` and no job has conclusion `skipped` (run in T030 and T035) |
-| SC-008 | `scripts/smoke.sh`: `az resource list -g rg-stf-llm-landing-lab` and assert the three tags on each |
+| SC-008 | `scripts/smoke.sh`: `az resource list -g rg-stf-llm-landing-lab` and assert the five tags on each |
 | SC-009 | teardown rehearsal (T043, D-017): `make teardown` then `az group exists -n rg-stf-llm-landing-lab` = `false` and no `oai-llmlab-` account in `az cognitiveservices account list-deleted`; the deploy that follows is green |
 | SC-010 | this plan's Cost section exists before the first deploy task |
 | SC-011 | `scripts/doccheck.py` runs `docs/doctest.yaml` commands and checks relative links |
@@ -493,8 +501,8 @@ before guardrails so their effect is measured. Phases 9 and 10 ship in the stage
 that merge, so the tag also carries the lab chapters.
 
 **Owner steps.** A task whose plan line starts with `owner:` in tasks.md needs the owner: `sudo` (T001),
-`az login` to read the subscription's model quota (T006), `az login`, bootstrap, GitHub secrets, `protect.sh`
-and the GHCR visibility change (T030), teardown and the
+`az login` to read the subscription's model quota (T006), `az login`, bootstrap, GitHub secrets and `protect.sh`
+(T030; the GHCR visibility change planned there was not needed, R-20), teardown and the
 second bootstrap (T043), the Azure evals (T044, T034),
 merges and tag pushes (T018, T031, T035). T041 writes `protect.sh` and needs no owner step.
 
@@ -539,10 +547,10 @@ research.md R-17.
 | M3 | § Azure resources (Entra app, Auth config); R-05 |
 | M4 | § Evaluation (`latest-<mode>`, committed reports); `.gitignore` row |
 | M5 | § Conversation memory; § RAG; D-014 |
-| M6 | § Azure resources intro (tags, `owner`); A-023 |
+| M6 | § Azure resources intro (tags, `owner`; five tags since D-026); A-023 |
 | M7 | § Security controls, container row; A-021 |
 | M8 | § Security controls "Ids stay out of git"; `deploy.yml` job 4 |
-| M9 | § CI/CD first-run note; A-022 |
+| M9 | § CI/CD note on the GHCR package (a remedy since D-026); A-022 |
 | M10 | § Test strategy SC-007, SC-009, NFR-007; D-015 (since superseded by D-017) |
 | M11 | § CI/CD "jobs are added by the task that creates what they check" |
 | L1 | § Ingest and data-model.md use one chunk-id formula with the ordinal |

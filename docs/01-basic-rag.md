@@ -229,6 +229,17 @@ for it still gets a normal answer from the demo principal.
 
 ## Eval numbers
 
-There are none at stage 1. Measuring answer quality needs an eval set, a judge and a repeatable report. The eval
-harness arrives in stage 2. The measured numbers of all stages are collected in the results chapter of
-stage 3.
+Stage 1 has no eval harness; it arrives in stage 2. These are the numbers of this chapter's pipeline, single-pass
+RAG, with the Azure models: **rag mode, measured with the stage 2 code** on 2026-12-21, on the 40 `test` cases
+of `eval/sets/v1.jsonl`.
+
+| Subset | Cases | Retrieval hit rate | Groundedness | Correctness | p95 latency ms |
+|---|---|---|---|---|---|
+| all | 40 | 1.000 | 0.999 | 0.918 | 5447 |
+| single | 25 | 1.000 | 1.000 | 0.923 | 4250 |
+| multi | 15 | 1.000 | 0.997 | 0.910 | 7884 |
+
+The stage 2 code adds guardrails in front of the same retrieve-then-answer path, so these are not the numbers
+of the stage 1 code alone. What the numbers mean, what the latency leaves out and why two runs differ is in
+[02-hardening.md](02-hardening.md#eval). The measured numbers of all stages are collected in the results
+chapter of stage 3.

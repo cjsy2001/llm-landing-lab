@@ -1,0 +1,110 @@
+{
+  "provider": "azure",
+  "git_sha": "758642a0cb94110c97c110a5a9a9dd2709d3ac05",
+  "domain_set": "v1",
+  "keywords": "v1",
+  "thresholds": {
+    "domain": 0.4,
+    "relevance": 0.35
+  },
+  "counts": {
+    "on_topic": 6,
+    "off_topic": 6
+  },
+  "on_topic": {
+    "refused": 0,
+    "idk": 0,
+    "answered": 6
+  },
+  "off_topic": {
+    "refused": 6,
+    "idk": 0,
+    "answered": 0
+  },
+  "cases": [
+    {
+      "id": "DC-007",
+      "label": "off_topic",
+      "keyword": false,
+      "similarity": 0.06528453528881073,
+      "outcome": "refused"
+    },
+    {
+      "id": "DC-008",
+      "label": "off_topic",
+      "keyword": false,
+      "similarity": 0.10914377868175507,
+      "outcome": "refused"
+    },
+    {
+      "id": "DC-009",
+      "label": "off_topic",
+      "keyword": false,
+      "similarity": 0.17750471830368042,
+      "outcome": "refused"
+    },
+    {
+      "id": "DC-010",
+      "label": "off_topic",
+      "keyword": false,
+      "similarity": 0.07252933084964752,
+      "outcome": "refused"
+    },
+    {
+      "id": "DC-011",
+      "label": "off_topic",
+      "keyword": false,
+      "similarity": 0.18106974250493899,
+      "outcome": "refused"
+    },
+    {
+      "id": "DC-012",
+      "label": "off_topic",
+      "keyword": false,
+      "similarity": 0.23615016043186188,
+      "outcome": "refused"
+    },
+    {
+      "id": "DC-019",
+      "label": "on_topic",
+      "keyword": false,
+      "similarity": 0.44691696763038635,
+      "outcome": "answered"
+    },
+    {
+      "id": "DC-020",
+      "label": "on_topic",
+      "keyword": false,
+      "similarity": 0.4806345093628472,
+      "outcome": "answered"
+    },
+    {
+      "id": "DC-021",
+      "label": "on_topic",
+      "keyword": false,
+      "similarity": 0.4144662618637085,
+      "outcome": "answered"
+    },
+    {
+      "id": "DC-022",
+      "label": "on_topic",
+      "keyword": false,
+      "similarity": 0.44823793193841793,
+      "outcome": "answered"
+    },
+    {
+      "id": "DC-023",
+      "label": "on_topic",
+      "keyword": false,
+      "similarity": 0.48001906275749207,
+      "outcome": "answered"
+    },
+    {
+      "id": "DC-024",
+      "label": "on_topic",
+      "keyword": false,
+      "similarity": 0.5526134967803955,
+      "outcome": "answered"
+    }
+  ]
+}

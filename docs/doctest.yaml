@@ -36,3 +36,13 @@ commands:
     run: make lint
     timeout_seconds: 300
     expect: 'All checks passed'
+  - id: eval-stub
+    chapter: docs/02-hardening.md
+    run: make eval MODE=rag LIMIT=10
+    timeout_seconds: 300
+    expect: 'eval: mode=rag cases=10 retrieval_hit_rate=\d'
+  - id: domain-check-stub
+    chapter: docs/02-hardening.md
+    run: make domain-check
+    timeout_seconds: 300
+    expect: 'domain-check: off_topic refused=\d+ idk=\d+ answered=0'

@@ -1912,6 +1912,22 @@
     "sha256": "9906f456afa0961c8af2139c1581a96bad076c3f5aaa30eba1ec425fd0b8b180"
   },
   {
+    "bytes": 2844,
+    "local_id": "T043",
+    "path": "README.md",
+    "recorded_at": "2026-12-21T22:21:41Z",
+    "seq": 1,
+    "sha256": "51f470dd9475e980037f916b2800f7a5a63b49d194522993142efd3a6fcf105a"
+  },
+  {
+    "bytes": 33008,
+    "local_id": "T043",
+    "path": "specs/001-llm-landing-lab/verification.md",
+    "recorded_at": "2026-12-21T22:21:41Z",
+    "seq": 1,
+    "sha256": "4a199cadeca9070d892493661e9f7c44e24510b08c4f31f762781ab47e3bce0e"
+  },
+  {
     "bytes": 2995,
     "local_id": "T045",
     "path": "eval/sets/domain-v1.jsonl",

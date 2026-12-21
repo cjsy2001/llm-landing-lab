@@ -44,11 +44,26 @@ run: ## ingest, then serve the API on 127.0.0.1 (PORT=8000; stub provider unless
 ingest: ## build the local index from data/corpus (PROVIDER=stub unless set)
 	uv run hrbot ingest data/corpus
 
-eval: ## run the eval harness
-	@echo "eval: not yet (the eval harness does not exist yet)"
+MODE ?= rag
+EVAL_SET ?= eval/sets/v1.jsonl
 
-domain-check: ## run the HR-domain gate check
-	@echo "domain-check: not yet (the domain check does not exist yet)"
+# MODE=rag|agentic, LIMIT=N, SUBSET=single|multi, OUT=dir are optional. PROVIDER (and INDEX_PATH)
+# reach both commands through the environment. The stub index is (re)built first: it is local,
+# deterministic and unchanged files are skipped. Azure ingest costs embedding calls, so run
+# `make ingest PROVIDER=azure` yourself before `make eval PROVIDER=azure`.
+eval: ## run the eval harness (MODE=rag LIMIT=10; stub unless PROVIDER is set)
+	@if [ "$${PROVIDER:-stub}" = "stub" ]; then uv run hrbot ingest data/corpus; fi
+	uv run hrbot eval --mode $(MODE) --set $(EVAL_SET) $(if $(LIMIT),--limit $(LIMIT)) $(if $(SUBSET),--subset $(SUBSET)) $(if $(OUT),--out $(OUT))
+
+DOMAIN_SET ?= eval/sets/domain-v1.jsonl
+
+# Runs the `test` half of the domain set and writes <out>/latest-domain.json (OUT=dir optional).
+# Like `make eval`, the stub index is (re)built first and an Azure index is not. Gate the report:
+#   uv run python scripts/check_eval.py --domain eval/reports/stub/latest-domain.json \
+#     --max-on-topic-refused 0 --max-off-topic-answered 0 --min-off-topic-refused 0.5
+domain-check: ## run the HR-domain gate check (stub unless PROVIDER is set)
+	@if [ "$${PROVIDER:-stub}" = "stub" ]; then uv run hrbot ingest data/corpus; fi
+	uv run hrbot domain-check --set $(DOMAIN_SET) $(if $(OUT),--out $(OUT))
 
 test: ## run the pytest suites
 	uv run pytest -q
@@ -61,23 +76,61 @@ shellcheck: ## ShellCheck over scripts/*.sh (container, pinned by digest)
 	@if [ -z "$(wildcard scripts/*.sh)" ]; then echo "shellcheck: no scripts yet"; \
 	else docker run --rm -v "$(CURDIR):/mnt" -w /mnt $(SHELLCHECK_IMAGE) $(wildcard scripts/*.sh); fi
 
-scan: ## gitleaks, OSV-Scanner, hadolint, Trivy
-	@echo "scan: not yet (only 'make gitleaks' exists so far)"
+# The scanners of CI, from container images pinned by digest (read with
+# `docker buildx imagetools inspect <image>:<tag>`). OSV-Scanner and Trivy are the versions CI
+# uses; hadolint is the image that hadolint-action v3.5.0 runs.
+OSV_IMAGE := ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
+HADOLINT_IMAGE := ghcr.io/hadolint/hadolint:v2.15.1-debian@sha256:9a3944b7fddcb947d1ffd90829ac1a6e5c30479223358f249d8b96c7d0019e27
+TRIVY_IMAGE := aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+TRIVY_FLAGS := --severity HIGH,CRITICAL --exit-code 1
+
+# Every step fails the target (no `-` prefix). The image scan needs hrbot:dev:
+#   make ingest && docker build -t hrbot:dev .
+scan: gitleaks ## gitleaks, OSV-Scanner, hadolint, Trivy config (infra/) and Trivy image (hrbot:dev)
+	docker run --rm -v "$(CURDIR):/src:ro" -w /src $(OSV_IMAGE) scan source --lockfile=uv.lock --config=osv-scanner.toml
+	docker run --rm -i $(HADOLINT_IMAGE) hadolint - < Dockerfile
+	@if [ -d infra ]; then \
+	  docker run --rm -v "$(CURDIR):/src:ro" -w /src $(TRIVY_IMAGE) config $(TRIVY_FLAGS) --ignorefile .trivyignore infra; \
+	else echo "scan: no infra/ yet, Trivy config skipped"; fi
+	@docker image inspect hrbot:dev >/dev/null 2>&1 || { echo "scan: image hrbot:dev not found; run: make ingest && docker build -t hrbot:dev ."; exit 1; }
+	docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$(CURDIR)/.trivyignore:/.trivyignore:ro" $(TRIVY_IMAGE) image --quiet $(TRIVY_FLAGS) --ignorefile /.trivyignore hrbot:dev
+	@echo "scan: ok"
 
 smoke-local: ## local smoke check: stub ingest, start the app, ask one question, stop the app
 	bash scripts/smoke_local.sh
 
-tf-init: ## terraform init
-	@echo "tf-init: not yet (infra/ does not exist yet)"
+# Terraform, for the owner after `az login`. TF_ROOT=platform|app picks the root.
+# The state account name carries the suffix that scripts/bootstrap.sh computes from the
+# resource group id; the subscription id reaches the provider through ARM_SUBSCRIPTION_ID.
+# Neither is written to a file (D-002).
+TF_ROOT ?= platform
+TF_RG := rg-stf-llm-landing-lab
+TF_FALLBACKS = $(shell sed 's/\#.*//' infra/fallbacks.txt | jq -Rcn '[inputs | gsub("\\s"; "") | select(length > 0)]')
 
-tf-plan: ## terraform plan
-	@echo "tf-plan: not yet (infra/ does not exist yet)"
+# TF_BACKEND=false: no state and no login; enough for `terraform validate`.
+tf-init: ## terraform init with the committed lockfile (TF_ROOT=platform|app, TF_BACKEND=false for no state)
+	@if [ "$(TF_BACKEND)" = "false" ]; then \
+	  terraform -chdir=infra/$(TF_ROOT) init -backend=false -lockfile=readonly -input=false; \
+	else \
+	  rg_id=$$(az group show --name $(TF_RG) --query id --output tsv) || exit 1; \
+	  sfx=$$(printf '%s' "$$rg_id" | sha1sum | cut -c1-6); \
+	  terraform -chdir=infra/$(TF_ROOT) init -lockfile=readonly -input=false -reconfigure \
+	    -backend-config="storage_account_name=stllmlabtf$$sfx"; \
+	fi
 
-deploy: ## trigger the deploy workflow
-	@echo "deploy: not yet (deploy.yml does not exist yet)"
+# TF_ARGS passes the variables of the app root, for example:
+#   make tf-plan TF_ROOT=app TF_ARGS='-var image_digest=sha256:... -var api_app_client_id=...'
+tf-plan: ## terraform plan, nothing is applied (TF_ROOT=platform|app, TF_ARGS=...)
+	@ARM_SUBSCRIPTION_ID=$$(az account show --query id --output tsv) || exit 1; export ARM_SUBSCRIPTION_ID; \
+	terraform -chdir=infra/$(TF_ROOT) plan -input=false -var 'fallbacks=$(TF_FALLBACKS)' $(TF_ARGS)
 
-teardown: ## destroy the Azure resources of this spec
-	@echo "teardown: not yet (scripts/teardown.sh does not exist yet)"
+deploy: ## start the deploy workflow on main (the owner, with gh logged in)
+	gh workflow run deploy.yml --ref main
+
+# The owner runs this with their own `az login`. ARGS=--dry-run prints the commands and makes
+# no Azure call; without it the script asks for confirmation first.
+teardown: ## destroy the Azure resources of this spec (ARGS=--dry-run to preview)
+	bash scripts/teardown.sh $(ARGS)
 
 doccheck: ## run the documentation tests
 	@echo "doccheck: not yet (scripts/doccheck.py does not exist yet)"

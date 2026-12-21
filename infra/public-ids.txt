@@ -1,0 +1,8 @@
+# Public identifiers that infra/ may contain (research.md R-18, "Public ids in infra/").
+# They are published by their owner and identify no tenant, subscription or person. Every other
+# GUID stays out of git (D-002); the GUID check of T028 excludes only the ids listed here.
+#
+# Azure CLI public client id ("Azure command-line interface (Azure CLI)" in the table
+# "Application IDs and URLs"; verification.md, Values):
+# https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication
+04b07795-8ddb-461a-bbee-02f9e1bf7b46

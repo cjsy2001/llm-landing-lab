@@ -436,5 +436,20 @@
     "supersedes": [],
     "title": "Terraform 1.17.1 is selected per repo through tfenv; the machine default stays 0.13.7",
     "updated_at": "2026-12-07T17:36:19Z"
+  },
+  {
+    "consequences": "Read an old SHA in any earlier plane record as its new one (old→new): 01a4df8→c33ca1c 057e39a→9daba4f 20d8628→043bc3f 258c56b→e0152bd 2b55e8f→b1b90f6 2d6528e→a88ff5f 302c908→238975b 4ce1ea8→2ea74cf 55dc876→34a59b6 59ec714→d7a1f30 5d78e4c→094f6d3 939eb20→fe05501 a03c18b→4b9e698 b3ef179→2e438d1 cbdfa0b→51cf0c1 d0aa9be→f805666 d3a00a4→45ca030 d643e9c→72babb7 e13efec→b6e63e2 eae2f2d→793eb04 fc0d049→ce8a81a fc8d14c→6d93e6e fef6223→a11a74d. Merged PRs 1 and 2 no longer exist on GitHub; their merge commits remain on main. stf verify --dry-run after the rewrite: clean, 0 absent.",
+    "corrects": [],
+    "created_at": "2026-12-14T20:58:05Z",
+    "local_id": "D-025",
+    "rationale": "Owner (2026-12-14): this is a public personal portfolio repo and only the personal identity belongs in its history. Plane records are append-only and handoff prompts are sealed, so the old SHAs are mapped here instead of being edited. This follows the factory repo's decision on its own author rewrite.",
+    "rejects": [],
+    "resolves": [],
+    "seq": null,
+    "statement": "On 2026-12-14 the author, committer and tagger email on every commit and on the stage-1 tag in llm-landing-lab were rewritten to the owner's personal email with git filter-repo, and the GitHub repo was recreated from the rewritten history under the same name. File trees are unchanged on every branch and on the tag, but every commit SHA changed. Events, runs, tasks and handoffs recorded before that date cite the old SHAs.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Commit authors rewritten to the personal email; plane records cite pre-rewrite SHAs",
+    "updated_at": "2026-12-14T20:58:05Z"
   }
 ]

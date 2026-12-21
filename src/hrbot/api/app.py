@@ -4,6 +4,15 @@ Start it with `uvicorn hrbot.api.app:create_app --factory`. The index is opened 
 startup; if it cannot be opened the app still starts, `/healthz` answers 503 naming the `index`
 check and `/v1/ask` answers 503. Every response carries a fresh `X-Request-ID` and every request
 writes one JSON log line on `hrbot.api` that never holds the question, the answer or the principal.
+
+Every answered `/v1/ask` request also leaves an OpenTelemetry span tree (`hrbot.telemetry.otel`);
+it reaches Application Insights only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set.
+
+`/v1/ask` runs the guarded pipeline (`hrbot.rag.pipeline`). A guardrail refusal is a 200 with
+`refused: true` and a `refusal_code`; it is logged by code only and is not kept in memory. Log
+lines and the trace pass the PII redactor before they leave the process. A provider that stays
+unavailable after its one retry is a 503, and `/healthz` answers 503 naming the `provider` check
+when the provider cannot get a token.
 """
 
 import json
@@ -17,16 +26,20 @@ from typing import Annotated, Any, Literal
 
 from fastapi import FastAPI, Header, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
+from opentelemetry.trace import TracerProvider
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from hrbot.api.principal import PRINCIPAL_HEADER, Unauthenticated, resolve_principal
 from hrbot.config import Settings
+from hrbot.guardrails.domain import DomainGate
+from hrbot.guardrails.pii import redact
 from hrbot.index.store import ProviderMismatchError, SqliteVectorStore
 from hrbot.memory.conversation import ConversationMemory
-from hrbot.providers import get_provider
-from hrbot.rag.answer import answer
-from hrbot.rag.retrieve import build_query, retrieve
-from hrbot.telemetry.trace import Tokens, Trace, TraceStep
+from hrbot.providers import ProviderUnavailable, get_provider
+from hrbot.rag import pipeline
+from hrbot.rag.pipeline import PipelineResult
+from hrbot.telemetry import otel
+from hrbot.telemetry.trace import Refusal, Tokens, Trace, TraceStep
 
 logger = logging.getLogger("hrbot.api")
 
@@ -64,23 +77,68 @@ class AskResponse(BaseModel):
 
 
 def _configure_logging() -> None:
-    """Make the `hrbot.api` lines reach the console.
+    """Make the `hrbot.api` and `hrbot.guardrails` lines reach the console.
 
     uvicorn configures only its own loggers and leaves the root logger at WARNING without a
-    handler, so an INFO record on `hrbot.api` would be dropped. The logger gets one stderr
-    handler that prints the bare message (the JSON line); it is added once, and a handler that
-    the embedding application has already set is left alone.
+    handler, so an INFO record on these loggers would be dropped. Each gets one stderr handler
+    that prints the bare message (the JSON line); it is added once, and a handler that the
+    embedding application has already set is left alone.
     """
-    if logger.level == logging.NOTSET:
-        logger.setLevel(logging.INFO)
-    if not logger.handlers:
-        handler = logging.StreamHandler()
-        handler.setFormatter(logging.Formatter("%(message)s"))
-        logger.addHandler(handler)
+    for target in (logger, pipeline.logger):
+        if target.level == logging.NOTSET:
+            target.setLevel(logging.INFO)
+        if not target.handlers:
+            handler = logging.StreamHandler()
+            handler.setFormatter(logging.Formatter("%(message)s"))
+            target.addHandler(handler)
 
 
 def _elapsed_ms(started: float) -> int:
     return max(0, int((time.perf_counter() - started) * 1000))
+
+
+def _trace(
+    result: PipelineResult, *, request_id: str, mode: Literal["rag", "agentic"], latency_ms: int
+) -> Trace:
+    """The Trace of one request. Chunks appear by id only and the query is redacted."""
+    steps: list[TraceStep] = []
+    if result.refused and result.refusal_stage == "input":
+        steps.append(TraceStep(kind="guardrail"))
+    if result.query is not None and (not result.refused or result.refusal_stage == "output"):
+        steps.append(
+            TraceStep(
+                kind="retrieve",
+                sub_query=redact(result.query),
+                chunk_ids=[hit.chunk_id for hit in result.retrieved],
+            )
+        )
+    if result.dropped:
+        steps.append(
+            TraceStep(kind="guardrail", chunk_ids=[hit.chunk_id for hit in result.dropped])
+        )
+    if result.refused and result.refusal_stage == "output":
+        steps.append(TraceStep(kind="guardrail"))
+    if result.llm_called:
+        usage = result.usage
+        steps.append(
+            TraceStep(
+                kind="llm",
+                model=result.model,
+                tokens=(
+                    Tokens(prompt=usage.prompt_tokens, completion=usage.completion_tokens)
+                    if usage
+                    else None
+                ),
+            )
+        )
+    refusal = None
+    if result.refused and result.refusal_code and result.refusal_stage:
+        refusal = Refusal.model_validate(
+            {"code": result.refusal_code, "stage": result.refusal_stage}
+        )
+    return Trace(
+        request_id=request_id, mode=mode, latency_ms=latency_ms, steps=steps, refusal=refusal
+    )
 
 
 def create_app(
@@ -88,10 +146,16 @@ def create_app(
     *,
     provider: Any = None,
     memory: ConversationMemory | None = None,
+    tracer_provider: TracerProvider | None = None,
 ) -> FastAPI:
-    """Build the app. `provider` and `memory` default to the configured ones."""
+    """Build the app. `provider` and `memory` default to the configured ones.
+
+    `tracer_provider` (tests) takes the spans instead of the global provider, which is the
+    Azure Monitor one when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set and a no-op otherwise.
+    """
     settings = settings or Settings()
     _configure_logging()
+    otel.configure(settings.applicationinsights_connection_string)
     provider = provider if provider is not None else get_provider(settings)
     memory = (
         memory if memory is not None else ConversationMemory(max_turns=settings.memory_max_turns)
@@ -101,6 +165,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.store = None
+        app.state.gate = None
         try:
             app.state.store = SqliteVectorStore(
                 settings.index_path,
@@ -109,7 +174,10 @@ def create_app(
                 dimension=provider.dimension,
                 read_only=True,
             )
+            # The centroid of the HR-domain gate is computed once, when the index is loaded.
+            app.state.gate = pipeline.make_gate(app.state.store, settings)
         except (OSError, sqlite3.Error, ProviderMismatchError) as error:
+            app.state.store = None
             logger.error("index unavailable: %s", error)
         try:
             yield
@@ -123,6 +191,10 @@ def create_app(
         openapi_url=None if azure else "/openapi.json",
         docs_url=None if azure else "/docs",
         redoc_url=None if azure else "/redoc",
+        # FastAPI's own request span is the parent of the `hrbot.ask` span tree. Its log
+        # records are off: a validation failure would carry the request body, and the question
+        # must not leave the process unredacted. The JSON line below is the request log.
+        telemetry={"tracer_provider": tracer_provider, "logs": False},
     )
 
     @app.middleware("http")
@@ -147,7 +219,7 @@ def create_app(
             "latency_ms": _elapsed_ms(request.state.started),
             **request.state.log_fields,
         }
-        logger.info(json.dumps(line))
+        logger.info(redact(json.dumps(line)))
         return response
 
     @app.get("/healthz")
@@ -158,6 +230,19 @@ def create_app(
                 {
                     "status": "unavailable",
                     "check": "index",
+                    "provider": settings.provider,
+                    "env": settings.env,
+                },
+                status_code=503,
+            )
+        # Azure: a token fetch (cached by azure-identity), never a model call. The stub and
+        # test doubles without `reachable` count as reachable.
+        reachable = getattr(provider, "reachable", None)
+        if reachable is not None and not reachable():
+            return JSONResponse(
+                {
+                    "status": "unavailable",
+                    "check": "provider",
                     "provider": settings.provider,
                     "env": settings.env,
                 },
@@ -186,28 +271,29 @@ def create_app(
         if body.mode == "agentic":
             raise HTTPException(422, "agentic mode is not available in this stage")
         store: SqliteVectorStore | None = request.app.state.store
-        if store is None:
+        gate: DomainGate | None = request.app.state.gate
+        if store is None or gate is None:
             raise HTTPException(503, "index unavailable")
 
         conversation_id = body.conversation_id or uuid.uuid4().hex
-        history = memory.turns(principal.id, conversation_id)
-        previous = memory.last_user_question(principal.id, conversation_id)
-        hits = retrieve(
-            body.question,
-            store=store,
-            provider=provider,
-            threshold=settings.relevance_threshold,
-            previous_question=previous,
-        )
-        result = answer(
-            body.question,
-            hits,
-            provider,
-            history=history,
-            temperature=settings.chat_temperature,
-        )
-        memory.append(principal.id, conversation_id, "user", body.question)
-        memory.append(principal.id, conversation_id, "assistant", result.text)
+        try:
+            result = pipeline.run(
+                body.question,
+                store=store,
+                provider=provider,
+                settings=settings,
+                gate=gate,
+                history=memory.turns(principal.id, conversation_id),
+            )
+        except ProviderUnavailable as error:
+            # The reason goes to the log, never to the caller.
+            request.state.log_fields = {"mode": body.mode, "provider_status": error.status}
+            logger.warning("provider unavailable: %s", error)
+            raise HTTPException(503, "provider unavailable") from None
+        if not result.refused:
+            # A refused request leaves no trace in the conversation.
+            memory.append(principal.id, conversation_id, "user", body.question)
+            memory.append(principal.id, conversation_id, "assistant", result.text)
 
         citations = [
             CitationOut(document_id=c.document_id, chunk_id=c.chunk_id, snippet=c.snippet)
@@ -217,40 +303,24 @@ def create_app(
             "mode": body.mode,
             "citations": len(citations),
             "conversation_id": conversation_id,
+            "refused": result.refused,
+            "refusal_code": result.refusal_code,
         }
-        trace: Trace | None = None
-        if body.debug:
-            steps = [
-                TraceStep(
-                    kind="retrieve",
-                    sub_query=build_query(body.question, previous),
-                    chunk_ids=[hit.chunk_id for hit in hits],
-                )
-            ]
-            if result.llm_called:
-                usage = result.usage
-                steps.append(
-                    TraceStep(
-                        kind="llm",
-                        model=result.model,
-                        tokens=(
-                            Tokens(prompt=usage.prompt_tokens, completion=usage.completion_tokens)
-                            if usage
-                            else None
-                        ),
-                    )
-                )
-            trace = Trace(
-                request_id=request.state.request_id,
-                mode=body.mode,
-                latency_ms=_elapsed_ms(request.state.started),
-                steps=steps,
-            )
+        # The trace is always built and exported as spans; the caller gets it only with `debug`.
+        trace = _trace(
+            result,
+            request_id=request.state.request_id,
+            mode=body.mode,
+            latency_ms=_elapsed_ms(request.state.started),
+        )
+        otel.emit(trace, tracer_provider=tracer_provider)
         return AskResponse(
             answer=result.text,
             citations=citations,
             conversation_id=conversation_id,
-            trace=trace,
+            refused=result.refused,
+            refusal_code=result.refusal_code,
+            trace=trace if body.debug else None,
         )
 
     return app

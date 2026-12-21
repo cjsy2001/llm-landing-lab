@@ -124,8 +124,13 @@ def test_given_conversation_id_is_echoed(client: TestClient) -> None:
     assert body["conversation_id"] == "my-conversation"
 
 
-def test_idk_path_over_http(client: TestClient) -> None:
-    response = ask(client, OFF_TOPIC)
+def test_idk_path_over_http(corpus_index: Path) -> None:
+    # With the tuned threshold the HR-domain gate refuses this question as `off_topic`
+    # (tests/unit/test_guardrails.py). With the similarity signal off it reaches retrieval and
+    # gets the fixed answer: the gate is not the only restriction (plan.md § Guardrails).
+    settings = Settings(index_path=corpus_index, domain_threshold=-1.0)
+    with TestClient(create_app(settings)) as ungated:
+        response = ask(ungated, OFF_TOPIC)
     assert response.status_code == 200
     body = response.json()
     assert body["answer"] == IDK_ANSWER

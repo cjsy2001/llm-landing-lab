@@ -1,0 +1,258 @@
+name: deploy
+# Deploys stage 2 to Azure (plan.md § CI/CD; D-012, D-013, D-018). Four jobs, each needing the
+# one before: platform -> image -> scan -> app. Each Terraform plan is asserted before it is
+# applied, and the image is scanned by the digest that is deployed.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# A running deploy is never cancelled, and two applies never run against one state.
+concurrency:
+  group: deploy-azure-prod
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  RESOURCE_GROUP: rg-stf-llm-landing-lab
+  IMAGE: ghcr.io/cjsy2001/llm-landing-lab
+
+jobs:
+  platform:
+    runs-on: ubuntu-latest
+    environment: azure-prod
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_eval_principal_object_id: ${{ secrets.EVAL_PRINCIPAL_OBJECT_ID }}
+    outputs:
+      openai_endpoint: ${{ steps.endpoint.outputs.openai_endpoint }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.1"
+          terraform_wrapper: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - name: fallbacks from infra/fallbacks.txt
+        id: fallbacks
+        run: bash scripts/fallback_args.sh >> "$GITHUB_OUTPUT"
+      - name: terraform init (state account name from the resource group id)
+        run: |
+          rg_id=$(az group show --name "$RESOURCE_GROUP" --query id --output tsv)
+          sfx=$(printf '%s' "$rg_id" | sha1sum | cut -c1-6)
+          terraform -chdir=infra/platform init -input=false -lockfile=readonly \
+            -backend-config="storage_account_name=stllmlabtf$sfx"
+      - name: terraform plan
+        env:
+          FALLBACKS: ${{ steps.fallbacks.outputs.tf_var }}
+        run: |
+          terraform -chdir=infra/platform plan -input=false -out=deploy.tfplan -var "fallbacks=$FALLBACKS"
+          terraform -chdir=infra/platform show -json deploy.tfplan > infra/platform/plan.json
+      - name: assert the plan
+        env:
+          FALLBACK_ARGS: ${{ steps.fallbacks.outputs.pytest_args }}
+        run: |
+          # shellcheck disable=SC2086  # FALLBACK_ARGS is a list of words: --fallback a018 ...
+          uv run pytest tests/iac -q --root platform --plan-json infra/platform/plan.json $FALLBACK_ARGS
+      - name: terraform apply (the asserted plan)
+        run: terraform -chdir=infra/platform apply -input=false deploy.tfplan
+      - name: endpoint for the image job
+        id: endpoint
+        run: echo "openai_endpoint=$(terraform -chdir=infra/platform output -raw openai_endpoint)" >> "$GITHUB_OUTPUT"
+
+  image:
+    needs: [platform]
+    runs-on: ubuntu-latest
+    environment: azure-prod
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - name: fallbacks from infra/fallbacks.txt
+        id: fallbacks
+        run: bash scripts/fallback_args.sh >> "$GITHUB_OUTPUT"
+      # The deploy identity's data-plane role was assigned by the platform job a moment ago;
+      # it can take minutes to apply (R-02). An unchanged file is skipped, so a retry is cheap.
+      - name: build the Azure index (retried for up to 10 minutes)
+        env:
+          PROVIDER: azure
+          AZURE_OPENAI_ENDPOINT: ${{ needs.platform.outputs.openai_endpoint }}
+        run: |
+          for attempt in $(seq 1 20); do
+            if uv run hrbot ingest data/corpus; then exit 0; fi
+            echo "ingest failed (attempt $attempt of 20); retrying in 30 seconds"
+            sleep 30
+          done
+          echo "::error::the index could not be built in 10 minutes"
+          exit 1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: resolve the base images to digests
+        id: base
+        run: |
+          python_tag=python:3.12.16-slim-trixie
+          uv_tag=ghcr.io/astral-sh/uv:0.13.7
+          python_digest=$(docker buildx imagetools inspect "$python_tag" --format '{{.Manifest.Digest}}')
+          uv_digest=$(docker buildx imagetools inspect "$uv_tag" --format '{{.Manifest.Digest}}')
+          case "$python_digest$uv_digest" in sha256:*sha256:*) ;; *) echo "::error::could not resolve a base image digest"; exit 1 ;; esac
+          {
+            echo "python_image=$python_tag@$python_digest"
+            echo "uv_image=$uv_tag@$uv_digest"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: build
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:${{ github.sha }}
+          build-args: |
+            PYTHON_IMAGE=${{ steps.base.outputs.python_image }}
+            UV_IMAGE=${{ steps.base.outputs.uv_image }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
+      # Fallback a014: the same image, by the same digest, also goes to the Azure registry.
+      - name: copy the image to the Azure Container Registry (fallback a014)
+        if: contains(steps.fallbacks.outputs.tf_var, 'a014')
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          rg_id=$(az group show --name "$RESOURCE_GROUP" --query id --output tsv)
+          registry=crllmlab$(printf '%s' "$rg_id" | sha1sum | cut -c1-6)
+          az acr login --name "$registry"
+          docker buildx imagetools create --tag "$registry.azurecr.io/llm-landing-lab:$GITHUB_SHA" "$IMAGE@$DIGEST"
+
+  # No Azure login and no id-token: a compromised scanner reaches nothing worth stealing.
+  scan:
+    needs: [image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+      - uses: google/osv-scanner-action/osv-scanner-action@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
+        with:
+          scan-args: |-
+            --lockfile=uv.lock
+            --config=osv-scanner.toml
+      # The package is private until the owner makes it public (A-022), so the pull needs a login.
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_USERNAME: ${{ github.actor }}
+          TRIVY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          image-ref: ${{ env.IMAGE }}@${{ needs.image.outputs.digest }}
+          version: v0.77.0
+          trivyignores: .trivyignore
+          ignore-unfixed: false
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+
+  app:
+    needs: [image, scan]
+    runs-on: ubuntu-latest
+    environment: azure-prod
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      TF_VAR_image_digest: ${{ needs.image.outputs.digest }}
+      TF_VAR_api_app_client_id: ${{ secrets.API_APP_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.1"
+          terraform_wrapper: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - name: fallbacks from infra/fallbacks.txt
+        id: fallbacks
+        run: bash scripts/fallback_args.sh >> "$GITHUB_OUTPUT"
+      - name: terraform init (state account name from the resource group id)
+        run: |
+          rg_id=$(az group show --name "$RESOURCE_GROUP" --query id --output tsv)
+          sfx=$(printf '%s' "$rg_id" | sha1sum | cut -c1-6)
+          terraform -chdir=infra/app init -input=false -lockfile=readonly \
+            -backend-config="storage_account_name=stllmlabtf$sfx"
+      - name: terraform plan
+        env:
+          FALLBACKS: ${{ steps.fallbacks.outputs.tf_var }}
+        run: |
+          terraform -chdir=infra/app plan -input=false -out=deploy.tfplan -var "fallbacks=$FALLBACKS"
+          terraform -chdir=infra/app show -json deploy.tfplan > infra/app/plan.json
+      - name: assert the plan
+        env:
+          FALLBACK_ARGS: ${{ steps.fallbacks.outputs.pytest_args }}
+        run: |
+          # shellcheck disable=SC2086  # FALLBACK_ARGS is a list of words: --fallback a014 ...
+          uv run pytest tests/iac -q --root app --plan-json infra/app/plan.json $FALLBACK_ARGS
+      - name: terraform apply (the asserted plan)
+        run: terraform -chdir=infra/app apply -input=false deploy.tfplan
+      - name: smoke check
+        env:
+          API_APP_CLIENT_ID: ${{ secrets.API_APP_CLIENT_ID }}
+        run: bash scripts/smoke.sh

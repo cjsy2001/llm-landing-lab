@@ -1,0 +1,9 @@
+# Fallback switch (plan.md § Azure resources "Fallback switch", D-022).
+# One value per line; `#` starts a comment. Known values:
+#   a014  Container Apps cannot pull the public GHCR image: use an Azure Container Registry
+#   a018  the constrained RBAC Administrator role cannot be used: bootstrap makes the role assignments
+# A value is added by the task that finds its assumption failed in verification.md.
+# scripts/bootstrap.sh reads this file; deploy.yml passes it to both Terraform roots and to the
+# plan assertions. Nothing else selects a fallback.
+#
+# No values: A-014 and A-018 are verified (verification.md, 2026-12-07).

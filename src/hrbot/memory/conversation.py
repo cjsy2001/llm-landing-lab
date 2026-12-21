@@ -2,7 +2,8 @@
 
 See plan.md "Conversation memory" (D-014): a deque of turns per conversation, an LRU cap on the
 number of conversations and a TTL on idle ones. The key includes the caller's principal id, so
-sending someone else's conversation id starts an empty conversation.
+sending someone else's conversation id starts an empty conversation. Every turn is PII-redacted
+when it is stored (plan.md § Guardrails), so nothing that is read back holds the raw value.
 """
 
 import threading
@@ -10,6 +11,8 @@ import time
 from collections import OrderedDict, deque
 from collections.abc import Callable
 from dataclasses import dataclass
+
+from hrbot.guardrails.pii import redact
 
 
 @dataclass(frozen=True)
@@ -45,7 +48,7 @@ class ConversationMemory:
         self._conversations: OrderedDict[tuple[str, str], _Conversation] = OrderedDict()
 
     def append(self, principal_id: str, conversation_id: str, role: str, text: str) -> None:
-        """Add a turn, starting the conversation if it is new or expired."""
+        """Add a turn (redacted), starting the conversation if it is new or expired."""
         key = (principal_id, conversation_id)
         with self._lock:
             now = self._clock()
@@ -54,7 +57,7 @@ class ConversationMemory:
             if conversation is None:
                 conversation = _Conversation(deque(maxlen=self.max_turns), now)
                 self._conversations[key] = conversation
-            conversation.turns.append(Turn(role, text))
+            conversation.turns.append(Turn(role, redact(text)))
             self._touch(key, conversation, now)
             while len(self._conversations) > self.max_conversations:
                 self._conversations.popitem(last=False)

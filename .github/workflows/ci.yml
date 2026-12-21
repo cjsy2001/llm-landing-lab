@@ -36,8 +36,115 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest -q
 
+  smoke-eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - run: uv run hrbot ingest data/corpus
+      - run: uv run hrbot eval --mode rag --limit 10
+      - name: check the report against the stub baseline
+        run: |
+          MIN_HIT=$(jq -er '.stub_rag_hit_limit10' eval/baselines.json)
+          uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit "$MIN_HIT" eval/reports/stub/latest-rag.json
+
+  deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The scanner step is used directly, not through the reusable workflow, which needs
+      # `security-events: write` and reports through a step with `continue-on-error`. Here the
+      # scanner's own exit code fails the job: non-zero on a finding and on a failed scan.
+      - uses: google/osv-scanner-action/osv-scanner-action@b1d267aea5211fa648d9d442fa64b90dbdcbdd36 # v2.7.0
+        with:
+          scan-args: |-
+            --lockfile=uv.lock
+            --config=osv-scanner.toml
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - name: build the stub index that the image bakes in
+        run: uv run hrbot ingest data/corpus
+      - run: docker build -t hrbot:ci .
+      - name: the image runs as UID 10001
+        run: test "$(docker run --rm hrbot:ci id -u)" = "10001"
+      - name: /healthz answers 200 with a read-only rootfs, no capabilities and no-new-privileges
+        run: |
+          docker run -d --name hrbot --read-only --tmpfs /tmp --cap-drop ALL \
+            --security-opt no-new-privileges -p 127.0.0.1:8000:8000 hrbot:ci
+          for _ in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 2 http://127.0.0.1:8000/healthz || true)
+            [ "$code" = "200" ] && break
+            sleep 1
+          done
+          docker logs hrbot
+          docker rm -f hrbot
+          test "$code" = "200"
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: hrbot:ci
+          version: v0.77.0
+          trivyignores: .trivyignore
+          ignore-unfixed: false
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+
+  iac:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: "1.17.1"
+          terraform_wrapper: false
+      # No backend and no Azure login: this job checks the code, the deploy workflow checks the plan.
+      - name: terraform fmt, init with the committed lockfile, validate
+        run: |
+          for root in infra/platform infra/app; do
+            terraform -chdir="$root" fmt -check -diff
+            terraform -chdir="$root" init -backend=false -lockfile=readonly -input=false
+            terraform -chdir="$root" validate
+          done
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: config
+          scan-ref: infra
+          version: v0.77.0
+          trivyignores: .trivyignore
+          exit-code: "1"
+          severity: HIGH,CRITICAL
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - name: plan assertions on the fixtures
+        run: uv run pytest tests/iac -q
+
   ci-gate:
-    needs: [lint, test]
+    needs: [lint, test, smoke-eval, deps, image, iac]
     if: always()
     runs-on: ubuntu-latest
     steps:

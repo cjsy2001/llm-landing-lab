@@ -1,1 +1,1 @@
-"""Telemetry: the request trace (plan.md § Telemetry)."""
+"""Telemetry: the request trace and its OpenTelemetry export (plan.md § Telemetry)."""

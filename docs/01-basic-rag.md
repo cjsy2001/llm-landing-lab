@@ -62,6 +62,108 @@ step per stage (the retrieval with its sub-query and chunk ids, then the model c
 sub-query is the text that was embedded, so the trace does carry the question. The app's log line for the request
 does not: it holds neither the question nor the answer.
 
+## How the two stores work
+
+The assistant keeps two things, in two different places. "Memory" can mean either, so this section covers both.
+
+| | Vector index | Conversation memory |
+|---|---|---|
+| Holds | Chunks of the HR documents and their embeddings | The recent questions and answers of each conversation |
+| Lives in | One SQLite file, `data/index/hr-<provider>.sqlite` | A Python dict inside the running app |
+| Written | By `hrbot ingest`, before the app starts | By each answered `/v1/ask` request |
+| Read | By every `/v1/ask` request, read-only | By the next request of the same conversation |
+| Survives a restart | Yes | No |
+
+The two stores meet only in the prompt. A conversation is never embedded and never goes into the index.
+
+### Ingest: from files to the index
+
+`hrbot ingest data/corpus` runs `ingest()` in `src/hrbot/ingest/pipeline.py`.
+
+```mermaid
+flowchart TD
+  files["data/corpus: Markdown and PDF files<br/>directories that start with _ are skipped"] --> parse
+  parse["1. Parse<br/>Markdown: drop the front matter, take the title<br/>PDF: extract the page text"] --> chunk
+  chunk["2. Chunk<br/>cut in front of each heading<br/>a section over 3,200 characters is cut again, with a 100-character overlap"] --> diff
+  diff["3. Diff<br/>ask the index which chunk ids it already holds for the document"] -->|"new chunk ids only"| embed
+  embed["4. Embed<br/>one vector per new chunk, from the provider"] --> upsert
+  diff -->|"no new chunk"| upsert
+  upsert["5. Upsert<br/>one transaction per document: write the document row,<br/>delete the chunks that are gone, insert the new ones"] --> clean
+  clean["6. Clean up<br/>documents that are no longer on disk are deleted with their chunks"] --> index[("SQLite index")]
+```
+
+The document id is the file's path below the corpus root, for example `leave/parental.md`. The chunk id is
+`sha256(document id, position, text)`. Because the id is a hash of the content, ingest embeds only what changed:
+
+| Situation | What ingest does |
+|---|---|
+| File unchanged | Embeds nothing. Its chunks count as `unchanged`. |
+| File edited | Chunks whose text or position changed get new ids. They are embedded and inserted, and the old ones are removed. |
+| File deleted | Its document row and all its chunks are removed. |
+| New file | Every chunk is embedded and inserted. |
+
+### What the index file contains
+
+The schema is in `src/hrbot/index/store.py`.
+
+| Table | Columns | Purpose |
+|---|---|---|
+| `documents` | `id`, `source_path`, `content_hash`, `title`, `type`, `ingested_at` | One row per source file |
+| `chunks` | `id`, `document_id`, `ordinal`, `text`, `embedding` | One row per chunk: its plain text and its vector as a float32 blob |
+| `meta` | `key`, `value` | The embedding provider, model and dimension that built the file, plus `corpus_hash` and `built_at` |
+
+The `meta` table is a safety check. If the app opens the file with another provider, model or dimension, the
+store raises `ProviderMismatchError`. Vectors of two providers are therefore never compared, and each provider
+has its own file.
+
+### Retrieve: from the index at question time
+
+This is not a vector database server. It is an exact search with numpy over every chunk
+(`SqliteVectorStore.search` and `src/hrbot/rag/retrieve.py`).
+
+```mermaid
+flowchart TD
+  q["The question<br/>plus the previous user question, if there is one"] --> emb["Embed the query: one provider call"]
+  emb --> vec["Query vector, scaled to length 1"]
+  db[("SQLite index")] -->|"on the first search, then kept in RAM until the next write"| matrix["Chunk matrix<br/>every chunk vector, each scaled to length 1"]
+  vec --> score["scores = matrix × query vector<br/>cosine similarity, from -1 to 1"]
+  matrix --> score
+  score --> top["Take the 5 highest scores"]
+  top --> thr["Drop the scores below RELEVANCE_THRESHOLD"]
+  thr --> hits["0 to 5 hits<br/>chunk id, document id, text, score"]
+  hits --> prompt["The documents block of the answer prompt"]
+```
+
+### Conversation memory: store and read back
+
+`ConversationMemory` in `src/hrbot/memory/conversation.py` is an ordered dict in the app's process. The key is
+the pair (principal id, conversation id). The value is the last 6 messages of that conversation.
+
+One request reads the memory at its start and writes it at its end:
+
+```mermaid
+flowchart TD
+  req["POST /v1/ask with a question and a conversation_id"] --> read["Read: the earlier messages of this principal and conversation, oldest first"]
+  read --> use1["Use 1: the previous user question is appended to the retrieval query"]
+  read --> use2["Use 2: the earlier messages go into the chat prompt,<br/>between the system prompt and the documents message"]
+  use1 --> run["Retrieve, then answer"]
+  use2 --> run
+  run --> write["Write: append the question, then the answer"]
+  write --> resp["Response, with the conversation_id to send next time"]
+```
+
+| Rule | Value | Effect |
+|---|---|---|
+| Messages kept per conversation | 6 (`MEMORY_MAX_TURNS`) | Three question-and-answer pairs. Older messages fall off. |
+| Idle time limit | 30 minutes | A conversation that is not used for that long is deleted. |
+| Conversation cap | 1,000 | Beyond it, the least recently used conversation is deleted. |
+| The key includes the principal | | Sending someone else's `conversation_id` gives you an empty conversation. |
+| No `conversation_id` in the request | | The app makes one and returns it. Send it back to continue. |
+| Restart | | Every conversation is lost. |
+
+The stage 2 code adds three rules to this memory: a refused request is not stored, each message is PII-redacted
+before it is stored, and a stored message that matches an injection rule is left out when it is read back.
+
 ## Commands
 
 You need `uv`, `curl` and `jq`. Run everything from the repository root.

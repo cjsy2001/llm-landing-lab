@@ -832,26 +832,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-21T23:21:56Z",
     "effort": "low",
     "execution_plan": "owner: approves the commit, the PR and the tag push, and merges. PR with `eval/reports/latest-rag.*`, `eval/reports/latest-domain.json`, the two tuned thresholds, `docs/02-hardening.md` and the numbers in `docs/01-basic-rag.md`; after the merge and its green deploy, annotated tag `stage-2` on the merged commit",
     "local_id": "T031",
     "model_tier": "haiku",
     "objective": "stage 2 is runnable from its tag and the tag carries the Azure numbers (D-016)",
     "ordinal": 36,
-    "output": null,
+    "output": "Results PR #7 (reports, tuned thresholds, docs/02-hardening.md, numbers in docs/01-basic-rag.md) opened with 8 green checks and merged on the owner's go; main at d4910d2. Deploy run 50920649163: attempt 1 failed closed in the scan job's setup (GitHub timed out downloading the hadolint action, app job skipped); failed jobs re-run, attempt 2 green on all four jobs. check_ci.sh exit 0 on d4910d2. Live app after the deploy: off-topic question refused as off_topic (5 requests), vacation question answered with 1 citation, injection refused; one request right after the deploy still returned \"I don't know.\" (cause not established, likely the previous revision during the traffic shift). Annotated tag stage-2 created on d4910d2 and pushed on the owner's go (git cat-file -t stage-2 = tag; ls-remote shows refs/tags/stage-2). On the tagged commit, in a separate worktree: make test 641 passed, make smoke-local ok (2 citations); git show stage-2:eval/reports/latest-rag.json (git_sha 758642a) and stage-2:eval/reports/latest-domain.json (thresholds 0.4 / 0.35) exist.",
     "parallel": 0,
     "phase": "Phase 7: US5 Azure deployment",
     "requirements": [
       "FR-018"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261221-2",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US5",
-    "tests_command": "`git checkout stage-2 && make test && make smoke-local` passes; `git show stage-2:eval/reports/latest-rag.json` and `git show stage-2:eval/reports/latest-domain.json` exist",
+    "tests_command": "git checkout stage-2 && make test && make smoke-local; git show stage-2:eval/reports/latest-rag.json; git show stage-2:eval/reports/latest-domain.json",
     "title": "Open the stage 2 results pull request and tag stage-2 after its merge",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-21T23:21:56Z"
   },
   {
     "blocked_reason": null,

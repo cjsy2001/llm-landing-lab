@@ -113,8 +113,8 @@ those in `src/hrbot/config.py`.
 | `AZURE_CLIENT_ID` | unset | Managed identity client id (unused in stage 1) |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | unset | Telemetry export target (unused in stage 1) |
 | `INDEX_PATH` | `data/index/hr-<provider>.sqlite` | The index file |
-| `RELEVANCE_THRESHOLD` | `0.10` for the stub, `0.0` for Azure | Passages scoring below this are dropped |
-| `DOMAIN_THRESHOLD` | `-1.0` | Threshold of the HR-domain check (unused in stage 1) |
+| `RELEVANCE_THRESHOLD` | `0.10` for the stub, `0.35` for Azure | Passages scoring below this are dropped |
+| `DOMAIN_THRESHOLD` | `0.16` for the stub, `0.40` for Azure | Threshold of the HR-domain check (unused in stage 1) |
 | `TEMPERATURE` | `0.0` | Chat temperature; not sent to Azure |
 | `MEMORY_MAX_TURNS` | `6` | Messages kept per conversation |
 | `AGENT_MAX_STEPS` | `6` | Step cap of the agent loop (unused in stage 1) |

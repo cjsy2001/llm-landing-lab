@@ -42,6 +42,10 @@ deleted permanently, so after a bare group delete the next deploy fails on both 
 the resource group (the Terraform state goes with it), deletes the `llmlab-api` app registration, and then
 checks that nothing is left. To deploy again, run the bootstrap script again and set the new secret values.
 
+The script prints nothing while Azure works. In the rehearsal of 2026-12-21 the purge of the OpenAI account
+took about 30 minutes. Creating it took 27 minutes in the first deploy and about one minute in the deploy
+after the rehearsal. Let it run.
+
 ## Local setup
 
 ```

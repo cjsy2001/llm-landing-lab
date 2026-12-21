@@ -198,5 +198,15 @@
     "started_at": "2026-12-21T20:28:33Z",
     "status": "completed",
     "summary": "T030 done: stage 2 is live from main (deploy run 50890642279 green on c04eea8) after PRs #1 to #4. Remaining in Phase 7: T043, T044, T031."
+  },
+  {
+    "completed_at": null,
+    "kind": "implement",
+    "run_key": "implement-001-20261221-2",
+    "seq": 1,
+    "session_id": "dd924ad3-9ee1-498c-9c94-2df60e2e76cc",
+    "started_at": "2026-12-21T20:52:31Z",
+    "status": "open",
+    "summary": "T043: teardown rehearsal and redeploy"
   }
 ]

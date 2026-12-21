@@ -807,14 +807,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-21T22:44:30Z",
     "effort": "high",
     "execution_plan": "owner: `az login` as the eval principal (R-15). `make ingest PROVIDER=azure`; tune the Azure `RELEVANCE_THRESHOLD` on the `dev` cases and store it in `config.py` in place of the initial `0.0`; tune the Azure `DOMAIN_THRESHOLD` on the `dev` half of `eval/sets/domain-v1.jsonl` (the largest value at which no on-topic `dev` question is refused) and store it in place of `-1.0`; `make eval MODE=rag PROVIDER=azure` and `make domain-check PROVIDER=azure`; if no threshold passes the domain limits, stop: that is a plan reopen (D-020); chapter covers auth and getting a token, guardrails (the domain rule, the domain-check numbers and that they rest on 6 + 6 test cases), the scanner-exception rule, eval (what the latency measures, temperature), CI and the deploy gate, Azure, what Container Apps enforces for the container (from verification.md), cost and teardown including the purge, with this run's numbers labelled \"as measured at tag `stage-2`\"; add an \"Eval numbers\" section to `docs/01-basic-rag.md` with the rag-mode numbers of this run, labelled \"rag mode, measured with the stage 2 code\" (FR-017, L50); add its local commands to `docs/doctest.yaml`",
     "local_id": "T044",
     "model_tier": "sonnet",
     "objective": "stage 2 is measured and documented, including the HR-domain gate in Azure (SC-003, NFR-007, D-020)",
     "ordinal": 35,
-    "output": null,
+    "output": "Fail first: check_eval.py on eval/reports/latest-rag.json failed before any Azure report existed; the threshold unit test was changed first and failed, then config.py. Azure ingest: documents=33 added=165. Tuned on dev: RELEVANCE_THRESHOLD azure 0.35 (expected sources 0.483-0.749 on 10 dev cases, off-topic best passage 0.057-0.283), DOMAIN_THRESHOLD azure 0.40 (on-topic 0.404-0.546, off-topic -0.028-0.234). Eval at commit 758642a (report 2026-12-21T22-37-20Z-rag, 40 test cases): all hit 1.000 groundedness 0.999 correctness 0.918 p95 5447 ms; single (25) 1.000/1.000/0.923/4250; multi (15) 1.000/0.997/0.910/7884. An earlier run of the same code gave correctness 0.891 and p95 2387 ms (latency and judge scores vary between runs; temperature is not set for gpt-5.4-mini). Domain check on 6+6 test cases: on-topic refused 0 answered 6; off-topic refused 6 answered 0. Both check_eval gates exit 0; grep counts print 1 and 1; pytest 641 passed; ruff --no-cache, mypy, shellcheck, check_workflows clean. Wrote docs/02-hardening.md (auth and a try-it-in-Azure guide that reads ids and host at run time, guardrails and the domain rule, scanner exceptions, eval, CI and deploy gate, Azure, what Container Apps enforces incl. writable root filesystem, cost and teardown with the purge time), replaced the Eval numbers section of docs/01-basic-rag.md, added two stub commands to docs/doctest.yaml, added the README pointer, corrected the package-visibility reminder in bootstrap.sh, and removed a wrong 'read-only rootfs' claim from one .trivyignore reason. Guide commands were run against the live app: healthz ok, answer with 1 citation, injection refused, 401 without a token. The live app still runs main's thresholds (0.0 / -1.0), so it answered an off-topic question with \"I don't know.\"; the branch code run locally with the Azure provider refuses it as off_topic. The off_topic refusal in Azure is unverified until this branch is deployed.",
     "parallel": 0,
     "phase": "Phase 7: US5 Azure deployment",
     "requirements": [
@@ -822,13 +822,13 @@
       "FR-010",
       "FR-017"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261221-2",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US5",
-    "tests_command": "`uv run python scripts/check_eval.py --subset single --min-hit 0.80 --max-refused 0 --max-p95-ms 8000 eval/reports/latest-rag.json` exits 0; `uv run python scripts/check_eval.py --domain eval/reports/latest-domain.json --max-on-topic-refused 0 --max-off-topic-answered 0 --min-off-topic-refused 0.5` exits 0; `grep -c 'stage-2' docs/02-hardening.md` prints 1 or more; `grep -c 'measured with the stage 2 code' docs/01-basic-rag.md` prints 1 or more",
+    "tests_command": "uv run python scripts/check_eval.py --subset single --min-hit 0.80 --max-refused 0 --max-p95-ms 8000 eval/reports/latest-rag.json && uv run python scripts/check_eval.py --domain eval/reports/latest-domain.json --max-on-topic-refused 0 --max-off-topic-answered 0 --min-off-topic-refused 0.5 && grep -c 'stage-2' docs/02-hardening.md && grep -c 'measured with the stage 2 code' docs/01-basic-rag.md",
     "title": "Run the Azure eval and domain check, tune the Azure thresholds and write docs/02-hardening.md",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-21T22:44:30Z"
   },
   {
     "blocked_reason": null,

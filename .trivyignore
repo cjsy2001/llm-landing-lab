@@ -47,3 +47,12 @@ CVE-2026-91094 exp:2027-03-01
 
 # reason: no fix in Debian 13; command injection in the .recover command of the sqlite3 command-line shell; the image holds only the library (libsqlite3-0), not the shell
 CVE-2026-119586 exp:2027-03-01
+
+# Image findings added 2026-12-21: new in the Trivy database since 2026-12-17, first seen in the CI image job on main.
+# Debian marks both "no-dsa (Minor issue)" for Debian 13, with no fixed version.
+
+# reason: no fix in Debian 13; needs an FTS5 table with pgsz=65536 and a NEAR query run by the attacker; the index has no FTS5 table and the app runs no SQL from a request
+CVE-2026-154739 exp:2027-03-01
+
+# reason: no fix in Debian 13; needs a crafted FTS5 index and a prefix MATCH query; the only database is the index built into the image, it has no FTS5 table and is opened read-only
+CVE-2026-154740 exp:2027-03-01

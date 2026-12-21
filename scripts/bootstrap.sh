@@ -94,6 +94,7 @@ fi
 command -v jq >/dev/null 2>&1 || die "jq not found"
 if [ "$DRY_RUN" -eq 0 ]; then
   command -v az >/dev/null 2>&1 || die "az not found"
+  command -v curl >/dev/null 2>&1 || die "curl not found"
 fi
 
 # ---- fallbacks -------------------------------------------------------------------------------
@@ -240,10 +241,22 @@ say "deploy identity $DEPLOY_IDENTITY"
 identity "$DEPLOY_IDENTITY"
 DEPLOY_PRINCIPAL=$IDENTITY_PRINCIPAL
 DEPLOY_CLIENT=$IDENTITY_CLIENT
+# A repository created after 2026-07-15 presents an immutable subject that carries the owner id
+# and the repository id: repo:OWNER@<owner id>/REPO@<repo id>:environment:NAME
+# (https://docs.github.com/en/actions/reference/security/oidc, "Immutable subject claims").
+# The old form without ids gets AADSTS700213 at azure/login. The ids are public and are read
+# from the GitHub API; `create` replaces a credential of the same name, so a re-run fixes an old one.
+if [ "$DRY_RUN" -eq 1 ]; then
+  SUBJECT_REPO="${REPO%%/*}@<owner id>/${REPO##*/}@<repo id>"
+else
+  SUBJECT_REPO=$(curl -fsS "https://api.github.com/repos/$REPO" |
+    jq -er '"\(.owner.login)@\(.owner.id)/\(.name)@\(.id)"') ||
+    die "cannot read the owner id and repository id of $REPO from the GitHub API"
+fi
 az_do identity federated-credential create --name "github-$GH_ENVIRONMENT" \
   --identity-name "$DEPLOY_IDENTITY" --resource-group "$RG" \
   --issuer https://token.actions.githubusercontent.com \
-  --subject "repo:$REPO:environment:$GH_ENVIRONMENT" --audiences api://AzureADTokenExchange
+  --subject "repo:$SUBJECT_REPO:environment:$GH_ENVIRONMENT" --audiences api://AzureADTokenExchange
 
 assign "$DEPLOY_PRINCIPAL" ServicePrincipal Contributor "$RG_ID"
 assign "$DEPLOY_PRINCIPAL" ServicePrincipal "Storage Blob Data Contributor" \

@@ -1704,6 +1704,142 @@
     "sha256": "eb10d05067b2616a9159d8be2a4c9e8a3cb22d189cf48ee41330fe81f97f4fd4"
   },
   {
+    "bytes": 11450,
+    "local_id": "T030",
+    "path": ".github/workflows/deploy.yml",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "86051cfeca58c414a717dd3a501215f71851a386a0fc51304bd9752fc8418e59"
+  },
+  {
+    "bytes": 3869,
+    "local_id": "T030",
+    "path": ".trivyignore",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "b927d7fbed1520ce222d93f279d6de44aa0fd7ef9f89820826e7f1884471d139"
+  },
+  {
+    "bytes": 2596,
+    "local_id": "T030",
+    "path": "README.md",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "359a75fba73da9ae6a8fa5dca89b756198439d7790e0f5c229921865ceb9ec62"
+  },
+  {
+    "bytes": 5657,
+    "local_id": "T030",
+    "path": "infra/app/main.tf",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "0db922cf2dee1acfa4d62bbd43f524544025a829f98b5cb8904dd39cf765c642"
+  },
+  {
+    "bytes": 1851,
+    "local_id": "T030",
+    "path": "infra/app/variables.tf",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "7c27c3f57ce27cef166785b21cf32bb6d2db1e9b0a2b4d6bf3cc41dc9357cb7a"
+  },
+  {
+    "bytes": 7232,
+    "local_id": "T030",
+    "path": "infra/platform/main.tf",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "38e0b0aba31b2ff2f79e6ffae25d67ad850c63953ccf02a9af7638cafaf6ba5e"
+  },
+  {
+    "bytes": 1527,
+    "local_id": "T030",
+    "path": "infra/platform/variables.tf",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "bb7965a85be2c2fc13e855e79028b0242cfb85803ae9844dca2160bb4c7a9828"
+  },
+  {
+    "bytes": 1471,
+    "local_id": "T030",
+    "path": "infra/platform/versions.tf",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "84599e20408d777ce4dd693f15f21a3102e6c312f47a21d53a74a717cd193ea2"
+  },
+  {
+    "bytes": 18571,
+    "local_id": "T030",
+    "path": "scripts/bootstrap.sh",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "ffc7f4a5120023fbbe1601d728c51782f7f01355a35a40bfd44823174d9da036"
+  },
+  {
+    "bytes": 5556,
+    "local_id": "T030",
+    "path": "scripts/smoke.sh",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "558432d2570912ae3c44c3fa8d8edb50ae169d502bd48f046ad46de221ede2f0"
+  },
+  {
+    "bytes": 1648,
+    "local_id": "T030",
+    "path": "scripts/tag_generated.sh",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "bd43081b2ce2b9978300e76ad74bc2e653c10ae71b2effe87bac49da9a707dd5"
+  },
+  {
+    "bytes": 10917,
+    "local_id": "T030",
+    "path": "src/hrbot/providers/azure_openai.py",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "5b3496681a3521cce131a595c087d6d646311e25a8f49ddc9a6d3714cbea3344"
+  },
+  {
+    "bytes": 5942,
+    "local_id": "T030",
+    "path": "tests/iac/fixtures/app.json",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "133dc7c97c6a2a4a9a23bf6fb51af15f76e51309512713efb427b27224516d29"
+  },
+  {
+    "bytes": 10244,
+    "local_id": "T030",
+    "path": "tests/iac/fixtures/platform.json",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "2ea710f26e5f9c5f7f98eecf6c3dc22be84b02e3d59005a71f688217d6b00cbb"
+  },
+  {
+    "bytes": 11053,
+    "local_id": "T030",
+    "path": "tests/iac/plan_checks.py",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "aad06262c5725f403661e2fc9de890fd2b40660ec0be3722e6492ce20e086fbb"
+  },
+  {
+    "bytes": 12440,
+    "local_id": "T030",
+    "path": "tests/iac/test_plan.py",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "170ef05eb99c8504984e138cd1042d4604b1241b3ed845cbdfce591d170e0d71"
+  },
+  {
+    "bytes": 20089,
+    "local_id": "T030",
+    "path": "tests/unit/test_azure_provider.py",
+    "recorded_at": "2026-12-21T20:28:50Z",
+    "seq": 1,
+    "sha256": "14a4ffb997e5e058e64b75479e048c420114803c75c050ced25913b10cf44712"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

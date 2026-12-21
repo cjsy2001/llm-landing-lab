@@ -758,14 +758,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-21T20:28:50Z",
     "effort": "high",
     "execution_plan": "owner: `az login`, runs `scripts/bootstrap.sh --alert-email <address>`, sets the GitHub secrets it prints, runs `scripts/protect.sh` once (the stage 2 PR already reports `ci-gate` and `gitleaks`), merges the stage 2 PR (Phases 5 to 7 up to T029), makes the GHCR package public after the `image` job and re-runs `app` if its pull failed. A red job is fixed through a `fix/<slug>` PR with the same two checks (plan.md § CI/CD \"Fixes after a red deploy\"); this task stays open until a deploy is green. Then check the run, the smoke step, one request in Application Insights, the ruleset and `scripts/check_ci.sh`",
     "local_id": "T030",
     "model_tier": "sonnet",
     "objective": "stage 2 is live from `main` with every gate executed",
     "ordinal": 33,
-    "output": null,
+    "output": "Stage 2 is live from main. PR #1 (stage 2) merged as d2faa1f; the owner ran scripts/bootstrap.sh; the four repository secrets were set; scripts/protect.sh exited 0 (ruleset main-protection active, environment azure-prod limited to main). The first green deploy is run 50890642279 on c04eea8: platform, image, scan and app all success, with both 'assert the plan' steps and the smoke step executed.\n\nObserved 2026-12-21 (commands in testsCommand): smoke.sh in the app job printed ok 1/6 to 6/6 (healthz 200 env=azure provider=azure 165 chunks; unauthenticated 401; authenticated ask 200 with 1 citation; /openapi.json 404; all 9 resources carry the five tags; role assignments of both identities inside the resource group). gh api rulesets lists main-protection. scripts/check_ci.sh exit 0 (ci.yml 7 jobs and secrets.yml 1 job on c04eea8, none skipped). The untagged-resource query printed nothing. The Application Insights request count for the last 30 minutes printed 1. The image package answers an anonymous pull request with 200 (public).\n\nFixes needed on the way, each through a PR with ci-gate and gitleaks green:\n- PR #1 commits: two new base-image CVEs excepted (CVE-2026-91094, CVE-2026-119586); tags product_line and environment added to bootstrap, Terraform, plan assertions and smoke check (the subscription first tried denied the resource group without them); role-assignment lookups by --assignee-object-id (Graph did not know the new identity).\n- PR #2 (f3cb5f8): the federated credential subject is the immutable form repo:OWNER@id/REPO@id:environment:azure-prod (AADSTS700213 on the first deploy); two sqlite FTS5 CVEs excepted (CVE-2026-154739, CVE-2026-154740).\n- PR #3 (c0b8011): disable_generated_rule removed (403 LinkedAuthorizationFailed: the generated Failure Anomalies rule links to an action group outside the resource group); scripts/tag_generated.sh tags the rule after each apply. This departs from A-023: the rule stays enabled.\n- PR #4 (c04eea8): the provider appended /openai/v1/ to an endpoint that already holds the v1 base URL (404 on every call); it now uses the setting as given and refuses other forms. uv run pytest -q: 641 passed.\n\nNotes: the first OpenAI account creation took 27 minutes. .trivyignore holds 15 exceptions whose reasons were written by the assistant. plan.md and research.md still describe three tags, the old OIDC subject and the disabled alert rule. The subscription in use is the one the owner logged in to for the second bootstrap run.",
     "parallel": 0,
     "phase": "Phase 7: US5 Azure deployment",
     "requirements": [
@@ -773,13 +773,13 @@
       "FR-013",
       "FR-014"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261221-1",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US5",
-    "tests_command": "the deploy run is green with both `pytest tests/iac` steps, `scan` and the smoke step executed; `gh api repos/cjsy2001/llm-landing-lab/rulesets --jq '.[].name'` lists the ruleset; `bash scripts/check_ci.sh` exits 0; `az resource list -g rg-stf-llm-landing-lab --query \"[?tags.project==null || tags.spec==null || tags.owner==null]\" -o tsv` prints nothing; `az monitor app-insights query --app appi-llmlab -g rg-stf-llm-landing-lab --analytics-query \"requests | where timestamp > ago(30m) | count\" --query \"tables[0].rows[0][0]\" -o tsv` prints 1 or more (or the A-030 fallback)",
+    "tests_command": "gh api repos/cjsy2001/llm-landing-lab/actions/runs/50890642279/jobs; gh api repos/cjsy2001/llm-landing-lab/rulesets --jq '.[].name'; bash scripts/check_ci.sh; az resource list -g rg-stf-llm-landing-lab --query \"[?tags.project==null || tags.spec==null || tags.owner==null]\" -o tsv; az monitor app-insights query --app appi-llmlab -g rg-stf-llm-landing-lab --analytics-query \"requests | where timestamp > ago(30m) | count\"",
     "title": "Open the stage 2 pull request, run the bootstrap and protection, and make the first deploy",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-21T20:28:50Z"
   },
   {
     "blocked_reason": null,

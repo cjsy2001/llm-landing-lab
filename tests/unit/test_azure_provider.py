@@ -18,7 +18,8 @@ from hrbot.providers.azure_openai import TOKEN_SCOPE, AzureOpenAIProvider
 from hrbot.providers.base import ChatProvider, EmbeddingProvider, ToolCall, Usage
 from hrbot.providers.errors import GuardrailRefusal, ProviderUnavailable
 
-ENDPOINT = "https://llmlab-test.openai.azure.com"
+# The setting holds the v1 base URL, as Terraform and .env.example write it.
+ENDPOINT = "https://llmlab-test.openai.azure.com/openai/v1/"
 DIMENSION = 4
 MESSAGES = [{"role": "user", "content": "How many vacation days do I get?"}]
 NO_SLEEP = {"retry-after-ms": "1"}
@@ -131,7 +132,7 @@ def test_chat_goes_to_the_v1_api_with_a_bearer_token() -> None:
     recorder = Recorder(completion())
     result = make_provider(recorder).complete(MESSAGES)
     request = recorder.requests[0]
-    assert str(request.url) == f"{ENDPOINT}/openai/v1/chat/completions"
+    assert str(request.url) == f"{ENDPOINT}chat/completions"
     assert request.headers["authorization"] == "Bearer fake-token"
     assert "api-key" not in request.headers
     assert recorder.body()["model"] == "chat"
@@ -140,17 +141,17 @@ def test_chat_goes_to_the_v1_api_with_a_bearer_token() -> None:
     assert result.finish_reason == "stop"
 
 
-def test_a_trailing_slash_on_the_endpoint_is_accepted() -> None:
+def test_an_endpoint_without_the_trailing_slash_is_accepted() -> None:
     recorder = Recorder(completion())
     provider = AzureOpenAIProvider(
-        endpoint=ENDPOINT + "/",
+        endpoint=ENDPOINT.rstrip("/"),
         chat_deployment="chat",
         embed_deployment="embed",
         token_provider=lambda: "fake-token",
         http_client=httpx2.Client(transport=httpx2.MockTransport(recorder)),
     )
     provider.complete(MESSAGES)
-    assert str(recorder.requests[0].url) == f"{ENDPOINT}/openai/v1/chat/completions"
+    assert str(recorder.requests[0].url) == f"{ENDPOINT}chat/completions"
 
 
 def test_the_token_is_fetched_for_every_request() -> None:
@@ -362,7 +363,7 @@ def test_embed_returns_normalized_float32_rows_in_input_order() -> None:
     recorder = Recorder(embeddings([3.0, 0.0, 4.0, 0.0], [0.0, 2.0, 0.0, 0.0], reverse=True))
     out = make_provider(recorder).embed(["first", "second"])
     assert recorder.body() == {"model": "embed", "input": ["first", "second"], **_extra(recorder)}
-    assert str(recorder.requests[0].url) == f"{ENDPOINT}/openai/v1/embeddings"
+    assert str(recorder.requests[0].url) == f"{ENDPOINT}embeddings"
     assert out.dtype == np.float32
     assert out.shape == (2, DIMENSION)
     np.testing.assert_allclose(out[0], [0.6, 0.0, 0.8, 0.0], rtol=1e-6)
@@ -501,7 +502,24 @@ def test_get_provider_needs_an_endpoint() -> None:
         get_provider(settings)
 
 
-@pytest.mark.parametrize("endpoint", ["http://llmlab.openai.azure.com", "llmlab.openai.azure.com"])
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "https://llmlab.openai.azure.com",
+        "https://llmlab.openai.azure.com/",
+        "https://llmlab.openai.azure.com/openai/v1/openai/v1/",
+        "https://llmlab.openai.azure.com/openai/deployments/chat",
+    ],
+)
+def test_an_endpoint_that_is_not_the_v1_base_url_is_refused(endpoint: str) -> None:
+    """The first Azure deploy sent requests to .../openai/v1/openai/v1/embeddings (404)."""
+    with pytest.raises(ValueError, match="/openai/v1/"):
+        AzureOpenAIProvider(endpoint=endpoint, chat_deployment="chat", embed_deployment="embed")
+
+
+@pytest.mark.parametrize(
+    "endpoint", ["http://llmlab.openai.azure.com/openai/v1/", "llmlab.openai.azure.com/openai/v1/"]
+)
 def test_a_plain_http_endpoint_is_refused(endpoint: str) -> None:
     with pytest.raises(ValueError, match="https"):
         AzureOpenAIProvider(

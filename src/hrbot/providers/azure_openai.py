@@ -15,6 +15,7 @@ A 429 or 5xx is retried once by the SDK; after that the call raises `ProviderUna
 """
 
 import json
+import re
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
@@ -42,6 +43,7 @@ MAX_RETRIES = 1  # T024: one retry on 429 and 5xx, then 503
 TIMEOUT_SECONDS = 30.0
 
 _FILTER_CODE = "content_filter"
+_V1_BASE_URL = re.compile(r"https://[^/\s]+/openai/v1/?")
 
 
 class AzureOpenAIProvider:
@@ -66,6 +68,13 @@ class AzureOpenAIProvider:
             raise ProviderConfigError(
                 f"AZURE_OPENAI_ENDPOINT must be an https URL, got {endpoint!r}"
             )
+        # The setting is the v1 base URL, exactly as Terraform and .env.example write it. It is
+        # used as given: appending the path again sent every call to a URL that answers 404.
+        if not _V1_BASE_URL.fullmatch(endpoint):
+            raise ProviderConfigError(
+                "AZURE_OPENAI_ENDPOINT must be the v1 base URL "
+                f"(https://<name>.openai.azure.com/openai/v1/), got {endpoint!r}"
+            )
         if embed_batch_size < 1:
             raise ValueError("embed_batch_size must be at least 1")
         self.chat_model = chat_deployment
@@ -74,7 +83,7 @@ class AzureOpenAIProvider:
         self._batch_size = embed_batch_size
         self._token_provider = token_provider or _identity_token_provider(client_id)
         self._client = openai.OpenAI(
-            base_url=endpoint.rstrip("/") + "/openai/v1/",
+            base_url=endpoint.rstrip("/") + "/",
             api_key=self._token,
             max_retries=MAX_RETRIES,
             timeout=TIMEOUT_SECONDS,

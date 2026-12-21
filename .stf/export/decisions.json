@@ -451,5 +451,23 @@
     "supersedes": [],
     "title": "Commit authors rewritten to the personal email; plane records cite pre-rewrite SHAs",
     "updated_at": "2026-12-14T20:58:05Z"
+  },
+  {
+    "consequences": "Plan assertions and the smoke check test five tags. The generated alert rule is untagged between its creation (about 15 minutes after Application Insights is created) and the next apply. The owner id and repository id in the subject are public values read at run time and are not committed.",
+    "corrects": [
+      "D-008",
+      "D-012"
+    ],
+    "created_at": "2026-12-21T23:25:24Z",
+    "local_id": "D-026",
+    "rationale": "(1) The first subscription tried enforced tag policies for product_line and environment; the owner supplied the values on 2026-12-14. (2) azure/login failed with AADSTS700213 on the old subject; GitHub documents immutable subject claims for repositories created after 2026-07-15. (3) disable_generated_rule made the provider write to an action group outside the resource group and the deploy identity got 403 LinkedAuthorizationFailed; widening its role would break least privilege. (4) The package was anonymously pullable after the first image job without any owner action; why it was public is not established.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 1,
+    "statement": "Four points of the plan are corrected to what Phase 7 built and verified. (1) Every taggable resource carries five tags: project, spec, owner, product_line and environment; the last two default to central and development and are set with --product-line / --environment in bootstrap and Terraform variables of the same names. (2) The federated credential subject is the immutable form repo:OWNER@<owner id>/REPO@<repo id>:environment:azure-prod, built by bootstrap from the GitHub API. (3) The Failure Anomalies alert rule that Application Insights generates is not disabled or managed by Terraform; scripts/tag_generated.sh copies the resource group's tags onto it after each apply. (4) Making the GHCR package public is no longer a planned owner step; it is a remedy only if the app job cannot pull the image.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Plan corrections after the first Azure deployment",
+    "updated_at": "2026-12-21T23:25:24Z"
   }
 ]

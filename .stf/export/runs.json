@@ -208,5 +208,15 @@
     "started_at": "2026-12-21T20:52:31Z",
     "status": "completed",
     "summary": "Phase 7 complete (11/11): T043 teardown rehearsal, T044 Azure eval, tuned thresholds and docs/02-hardening.md, T031 results PR #7 merged and tag stage-2 on d4910d2; deploy green, off_topic refusal verified live."
+  },
+  {
+    "completed_at": "2026-12-21T23:26:25Z",
+    "kind": "lifecycle",
+    "run_key": "lifecycle-001-20261221-1",
+    "seq": 1,
+    "session_id": "dd924ad3-9ee1-498c-9c94-2df60e2e76cc",
+    "started_at": "2026-12-21T23:25:09Z",
+    "status": "completed",
+    "summary": "Plan reopened for D-026: plan.md and research.md (new R-20) corrected to five tags, the immutable OIDC subject, the tagged generated alert rule and the GHCR package as a remedy only; plan and tasks phases advanced; gate set for analyze."
   }
 ]

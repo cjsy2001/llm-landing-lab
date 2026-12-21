@@ -342,7 +342,7 @@
     "updated_at": "2026-12-21T23:22:19Z"
   },
   {
-    "archived_reason": null,
+    "archived_reason": "superseded by H-021 before pickup",
     "continues": "H-019",
     "created_at": "2026-12-21T23:22:19Z",
     "effort": "high",
@@ -356,7 +356,25 @@
     "prompt_sha256": "67211af70c145bf74d03cc58acb965a23c93bfac8cf65c142a47bfad936c5441",
     "seq": 1,
     "skill": "stf:implement",
+    "status": "archived",
+    "updated_at": "2026-12-21T23:26:37Z"
+  },
+  {
+    "archived_reason": null,
+    "continues": "H-020",
+    "created_at": "2026-12-21T23:26:37Z",
+    "effort": "high",
+    "emitted_session": "dd924ad3-9ee1-498c-9c94-2df60e2e76cc",
+    "fresh_session": 1,
+    "invocation": "/stf:spec-lifecycle analyze 1",
+    "local_id": "H-021",
+    "model_tier": "fable",
+    "picked_up_at": null,
+    "prompt": "## Position\n\nSpec 001 llm-landing-lab. Implementation stands at 36 of 45 tasks done; Phase 7 \"US5 Azure deployment\" is complete and tag `stage-2` is on merge commit d4910d2. On 2026-12-21 the owner asked to correct plan.md and research.md, so the plan phase was reopened (D-026) and the lifecycle phase is now `analyze`. The session gate is set: analyze must run in a fresh session. Every claim below is a claim until its probe confirms it.\n\n- Lifecycle phase is `analyze`, gate set by run lifecycle-001-20261221-1. Probe: `stf_get_spec 1`.\n- What changed (D-026, research.md R-20): five tags (project, spec, owner, product_line, environment) in place of three; the immutable federated credential subject `repo:OWNER@<owner id>/REPO@<repo id>:environment:azure-prod`; the generated \"Failure Anomalies\" alert rule is tagged by `scripts/tag_generated.sh`, not disabled; making the GHCR package public is a remedy, not a planned owner step. Probe: `grep -n 'R-20\\|D-026\\|five tags' specs/001-llm-landing-lab/plan.md specs/001-llm-landing-lab/research.md`; `grep -c 'three tags' specs/001-llm-landing-lab/plan.md` prints 0.\n- spec.md was not changed: SC-008 still names the `project`, `spec` and `owner` tags, and five tags satisfy it. tasks.md content was not changed; T030's plan line still mentions the GHCR visibility change (the task is done). Analyze should judge whether either is a finding.\n- Task statuses were not changed by the re-import: 36 done, 9 pending. Probe: `stf_next_task 1` counts; `stf_verify 1`.\n- All of this, plus the plane export for T031, the Phase 7 checkpoint, handoff H-020's successor and a docs commit by the owner (docs/01-basic-rag.md), is on local branch `chore/stf-t031`. It may or may not be pushed and merged; push, PR and merge each need the owner's go. Probe: `git log --oneline origin/main..chore/stf-t031`; `gh pr list --state all --head chore/stf-t031`.\n- No run is open. Probe: `stf_verify 1` openRuns.\n\nKnown gaps, not fixed: the 15 `.trivyignore` reasons need the owner's review (all expire 2027-03-01); `scripts/doccheck.py` does not exist yet; why the GHCR package was public is not established.\n\nRules: `main` is protected (PR with `ci-gate` and `gitleaks`); every push, PR, merge and tag push needs the owner's explicit go; teardown and delete commands are run by the owner; ids, tenant and host names are never committed.\n\n## Next step\n\n/stf:spec-lifecycle analyze 1\n\nRun the six read-only passes over spec.md, plan.md, research.md and tasks.md, write `analysis/cross-artifact-analysis-<date>.md`, and advance the analyze phase only if the score is 80 or more with no High finding. Give particular attention to whether the D-026 corrections are consistent across plan.md, research.md, tasks.md and the code that is already on `main`. After analyze passes, the route is `/stf:implement 1`, whose next task is T032 (sonnet/high), the first of Phase 8 \"US3 Agentic RAG\", on a new branch `feat/001-llm-landing-lab-phase8` cut from an up-to-date `main`.",
+    "prompt_sha256": "fd389e18f6c466f00c60283cf32271b72eb1877f495aee551d98a823b2d55875",
+    "seq": 1,
+    "skill": "stf:spec-lifecycle",
     "status": "sent",
-    "updated_at": "2026-12-21T23:22:19Z"
+    "updated_at": "2026-12-21T23:26:37Z"
   }
 ]

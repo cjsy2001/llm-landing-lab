@@ -48,7 +48,7 @@ def system_prompt() -> str:
     return files("hrbot.rag.prompts").joinpath(f"answer_{PROMPT_VERSION}.md").read_text("utf-8")
 
 
-def _neutralize(text: str) -> str:
+def neutralize(text: str) -> str:
     """Turn `<documents>` and `</documents>` in passage text into harmless entities."""
     return _DELIMITER.sub(lambda m: f"&lt;{m.group(1)}documents&gt;", text)
 
@@ -59,7 +59,7 @@ def build_messages(
     """System prompt, the prior turns, then the passages and the question as the last message."""
     messages = [{"role": "system", "content": system_prompt()}]
     messages.extend({"role": turn.role, "content": turn.text} for turn in history)
-    block = "\n".join(f"[{n}] {_neutralize(p.text)}" for n, p in enumerate(passages, start=1))
+    block = "\n".join(f"[{n}] {neutralize(p.text)}" for n, p in enumerate(passages, start=1))
     messages.append(
         {"role": "user", "content": f"<documents>\n{block}\n</documents>\n\nQuestion: {question}"}
     )

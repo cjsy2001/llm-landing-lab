@@ -82,6 +82,29 @@ def make_gate(store: VectorStore, settings: Settings) -> DomainGate:
     return DomainGate(store.centroid(), settings.domain_threshold)
 
 
+def guard_passages(hits: Sequence[SearchHit]) -> tuple[list[SearchHit], list[SearchHit]]:
+    """The passage guardrail: (kept, dropped). Each dropped passage is logged by id and rule."""
+    kept, dropped = filter_passages(hits)
+    for hit in dropped:
+        detection = detect(hit.text)
+        logger.warning(
+            json.dumps(
+                {
+                    "event": PASSAGE_DROPPED,
+                    "document_id": hit.document_id,
+                    "chunk_id": hit.chunk_id,
+                    "rule": detection.rule if detection else None,
+                }
+            )
+        )
+    return kept, dropped
+
+
+def log_refusal(code: str, stage: str) -> None:
+    """The one log line of a refusal: code and stage, never the question."""
+    logger.info(json.dumps({"event": REFUSED, "code": code, "stage": stage}))
+
+
 def _refusal(
     code: str,
     stage: str,
@@ -91,7 +114,7 @@ def _refusal(
     retrieved: Sequence[SearchHit] = (),
     dropped: Sequence[SearchHit] = (),
 ) -> PipelineResult:
-    logger.info(json.dumps({"event": REFUSED, "code": code, "stage": stage}))
+    log_refusal(code, stage)
     return PipelineResult(
         text=REFUSAL_ANSWERS[code],
         refused=True,
@@ -130,19 +153,7 @@ def run(
         return _refusal("off_topic", "input", query=query, domain=verdict)
 
     retrieved = search(vector, store=store, threshold=settings.relevance_threshold)
-    kept, dropped = filter_passages(retrieved)
-    for hit in dropped:
-        detection = detect(hit.text)
-        logger.warning(
-            json.dumps(
-                {
-                    "event": PASSAGE_DROPPED,
-                    "document_id": hit.document_id,
-                    "chunk_id": hit.chunk_id,
-                    "rule": detection.rule if detection else None,
-                }
-            )
-        )
+    kept, dropped = guard_passages(retrieved)
 
     try:
         result = answer(

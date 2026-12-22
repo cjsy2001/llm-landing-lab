@@ -183,7 +183,7 @@
   - objective: fix the agent's safety and trace behaviour before the loop exists
   - plan: loop stops at `AGENT_MAX_STEPS` and forces synthesis; `get_leave_balance` ignores any employee argument and uses the principal from `api/principal.py`; each hop is a TraceStep with chunk ids; tool output passes the passage guardrail
   - tests: `uv run pytest tests/unit/test_agent.py -q` fails only on missing code
-- [ ] T033 [US3] Implement the agent loop and tools in src/hrbot/agent/ (FR-006, FR-007) {opus/high}
+- [X] T033 [US3] Implement the agent loop and tools in src/hrbot/agent/ (FR-006, FR-007) {opus/high}
   - objective: multi-hop retrieval and tool calls (D-007)
   - plan: loop.py, planner.py with prompts/planner_v1.md, tools/registry.py, tools/leave_balance.py reading `data/mock_hr/employees.json`; the planner and synthesis calls pass the `TEMPERATURE` setting; `mode=agentic` in the API replaces the 422 of stages 1 and 2, and the T013 test for that 422 is changed to expect 200
   - tests: `uv run pytest tests/unit/test_agent.py tests/injection -q` and `uv run pytest -q` (the whole suite, because the 422 test changed)

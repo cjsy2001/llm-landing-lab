@@ -880,27 +880,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-22T17:13:49Z",
     "effort": "high",
     "execution_plan": "loop.py, planner.py with prompts/planner_v1.md, tools/registry.py, tools/leave_balance.py reading `data/mock_hr/employees.json`; the planner and synthesis calls pass the `TEMPERATURE` setting; `mode=agentic` in the API replaces the 422 of stages 1 and 2, and the T013 test for that 422 is changed to expect 200",
     "local_id": "T033",
     "model_tier": "opus",
     "objective": "multi-hop retrieval and tool calls (D-007)",
     "ordinal": 38,
-    "output": null,
+    "output": "src/hrbot/agent/: loop.py (the question passes the injection rules and the HR-domain gate as in rag mode; up to AGENT_MAX_STEPS model turns with tools; then one call without tools forces the answer; each tool call gets only the arguments its spec declares; passages pass the passage guardrail and are numbered across the request; other injected tool text is withheld; the answer is kept only with a valid [n] marker or a leave-balance result, otherwise \"I don't know\"), planner.py with prompts/planner_v1.md (one prompt for planning and the answer; TEMPERATURE passed on every call), tools/registry.py (Tool, ToolContext, ToolOutput, ToolRegistry, search_hr_docs; an injected sub-query is not embedded), tools/leave_balance.py (reads data/mock_hr/employees.json; the employee is DEMO_EMPLOYEE_ID locally and a stable hash of the Entra object id with ENV=azure; no employee argument). Wiring: api/app.py runs the loop for mode=agentic with the caller's principal and builds the Trace from the loop's steps (the 422 is gone); eval/runner.py and cli.py run `--mode agentic` and record prompt_versions.planner = v1; rag/pipeline.py exposes guard_passages and log_refusal, rag/answer.py exposes neutralize, both used by the loop (no behaviour change). Dockerfile and .dockerignore now copy data/mock_hr/ into the image, because the tool reads it at run time. tests/integration/test_api.py: the T013 test for the 422 now expects 200, plus two agentic API tests (trace with one hop and the tool call; the turn is kept in the conversation). Observed in this session: before the code, tests/unit/test_agent.py failed at collection (ModuleNotFoundError: hrbot.agent). After: `uv run pytest tests/unit/test_agent.py tests/injection -q` -> 69 passed; `uv run pytest -q` -> 665 passed; `uv run ruff check --no-cache .` -> All checks passed (the I001 of T032 is gone now that the package exists); `uv run mypy` -> no issues in 45 source files; `make eval MODE=agentic LIMIT=10` then `check_eval.py --schema-only --max-refused 0 eval/reports/stub/latest-agentic.json` -> exit 0; the rag smoke eval with --min-hit from eval/baselines.json -> exit 0; `docker build -t hrbot:dev .` then the container with --read-only --cap-drop ALL --security-opt no-new-privileges answered an agentic question with 2 citations and a get_leave_balance step of 12.5 days; `make smoke-local` ok; `make shellcheck` and `scripts/check_workflows.sh` ok. Not verified here (Assumption): that Azure OpenAI accepts the forced synthesis call, whose messages hold tool calls and tool results while the request has no `tools`; T034's Azure run is the first to exercise it, only when a case reaches the step cap. Design choice to review in T040: an answer with a leave-balance result and no passage marker is kept (a balance has no passage to cite). Not run: `make scan` (hadolint and Trivy on the changed Dockerfile run in CI's image job).",
     "parallel": 0,
     "phase": "Phase 8: US3 Agentic RAG",
     "requirements": [
       "FR-006",
       "FR-007"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261222-1",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US3",
-    "tests_command": "`uv run pytest tests/unit/test_agent.py tests/injection -q` and `uv run pytest -q` (the whole suite, because the 422 test changed)",
+    "tests_command": "uv run pytest tests/unit/test_agent.py tests/injection -q && uv run pytest -q",
     "title": "Implement the agent loop and tools in src/hrbot/agent/",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-22T17:13:49Z"
   },
   {
     "blocked_reason": null,

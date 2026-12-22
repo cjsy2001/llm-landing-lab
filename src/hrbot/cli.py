@@ -126,8 +126,6 @@ def _eval(
 ) -> int:
     settings = Settings()  # read now, not cached: the environment decides the provider and index
     try:
-        if mode != "rag":
-            raise EvalError(f"--mode {mode} is not implemented yet (the agent loop comes in T033)")
         cases = select_cases(load_cases(eval_set), subset=subset, limit=limit)
         total = len(cases)
         report = run_eval(

@@ -49,6 +49,7 @@ WORKDIR /app
 # Root owns the code and the index; UID 10001 can read them and write nothing.
 COPY --from=builder /app/.venv /app/.venv
 COPY data/index/ /app/data/index/
+COPY data/mock_hr/ /app/data/mock_hr/
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

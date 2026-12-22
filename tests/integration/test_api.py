@@ -178,10 +178,40 @@ def test_trace_is_null_when_debug_is_false(client: TestClient) -> None:
 # --- validation -------------------------------------------------------------------------
 
 
-def test_agentic_mode_is_not_available_in_this_stage(client: TestClient) -> None:
+def test_agentic_mode_is_available_from_stage_3(client: TestClient) -> None:
+    # Stages 1 and 2 answered 422 here ("agentic mode is not available in this stage").
     response = ask(client, mode="agentic")
-    assert response.status_code == 422
-    assert response.json() == {"detail": "agentic mode is not available in this stage"}
+    assert response.status_code == 200
+    body = response.json()
+    assert body["refused"] is False
+    assert body["citations"]
+    # One search with the question as its query: the stub cites what it cites in rag mode.
+    rag = ask(client, mode="rag").json()
+    assert [c["chunk_id"] for c in body["citations"]] == [c["chunk_id"] for c in rag["citations"]]
+
+
+def test_agentic_trace_shows_the_hop_and_the_tool_call(client: TestClient) -> None:
+    question = "What is my vacation balance and how many unused vacation days carry over?"
+    body = ask(client, question, mode="agentic", debug=True).json()
+    trace = body["trace"]
+    assert trace["mode"] == "agentic"
+    kinds = [step["kind"] for step in trace["steps"]]
+    assert kinds.count("retrieve") == 1
+    assert kinds.count("llm") == 2
+    (tool,) = [step["tool"] for step in trace["steps"] if step["kind"] == "tool"]
+    assert tool["name"] == "get_leave_balance"
+    assert tool["args"] == {"leave_type": "vacation"}
+    assert "12.5" in tool["result_redacted"]  # the demo employee, E-1001
+    (hop,) = [step for step in trace["steps"] if step["kind"] == "retrieve"]
+    cited = {citation["chunk_id"] for citation in body["citations"]}
+    assert cited and cited <= set(hop["chunk_ids"])
+
+
+def test_an_agentic_turn_is_kept_in_the_conversation(client: TestClient) -> None:
+    first = ask(client, mode="agentic").json()
+    again = ask(client, conversation_id=first["conversation_id"], mode="agentic")
+    assert again.status_code == 200
+    assert again.json()["conversation_id"] == first["conversation_id"]
 
 
 def test_mode_rag_is_accepted(client: TestClient) -> None:

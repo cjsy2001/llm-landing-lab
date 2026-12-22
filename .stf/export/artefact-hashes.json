@@ -1864,6 +1864,134 @@
     "sha256": "0b7deb8525a93400949fc72110c2f417184c42d50bcfa887074b967fbc6a29cc"
   },
   {
+    "bytes": 470,
+    "local_id": "T033",
+    "path": ".dockerignore",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "fbc853ab76e78a146e20d89a28f3eea159aeaff7fab55388375cd418f2270ae0"
+  },
+  {
+    "bytes": 2578,
+    "local_id": "T033",
+    "path": "Dockerfile",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "19bef965a51c3888c3246f2888552737f8af930f0b92ab025dc9799293ef35af"
+  },
+  {
+    "bytes": 93,
+    "local_id": "T033",
+    "path": "src/hrbot/agent/__init__.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "e4ca025eddef9b3879565b56929e42d67e8d1711f3935affd28badc9cf0e708f"
+  },
+  {
+    "bytes": 9576,
+    "local_id": "T033",
+    "path": "src/hrbot/agent/loop.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "87a07340373f55afe9cacb6718246b79b3a19fa866cd09bbfec310c78528e1d2"
+  },
+  {
+    "bytes": 2675,
+    "local_id": "T033",
+    "path": "src/hrbot/agent/planner.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "863fa8e45b6dcdf12ba18281e14cbbb3c79c19992a7e19b042d8e018d99756ee"
+  },
+  {
+    "bytes": 84,
+    "local_id": "T033",
+    "path": "src/hrbot/agent/prompts/__init__.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "48c1cc3c94f68cafee8c5f0803a8c4bdc74d44f0f19a688f338f1e254c6fc29a"
+  },
+  {
+    "bytes": 2328,
+    "local_id": "T033",
+    "path": "src/hrbot/agent/prompts/planner_v1.md",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "a4e7fbbb92185f9609a53ebffb536186614075dbbfd6d17f484a08f63654b437"
+  },
+  {
+    "bytes": 76,
+    "local_id": "T033",
+    "path": "src/hrbot/agent/tools/__init__.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "8604745770726c66520580887935327cee33eb40695ff20452ac9a7093832929"
+  },
+  {
+    "bytes": 3595,
+    "local_id": "T033",
+    "path": "src/hrbot/agent/tools/leave_balance.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "6de825a9019711359c32f19a720fc092c5007099c3985a19cf7c1bc0b84ee659"
+  },
+  {
+    "bytes": 5052,
+    "local_id": "T033",
+    "path": "src/hrbot/agent/tools/registry.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "cad978fbcb22e41415931dded9d1cf8c9cdd2fad7cf6582c07fe856c6b3d6025"
+  },
+  {
+    "bytes": 14065,
+    "local_id": "T033",
+    "path": "src/hrbot/api/app.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "3449d0e6d13a09fe2075ca23c27c29ef27f29fdd461f0bc31e5025021030e92b"
+  },
+  {
+    "bytes": 7300,
+    "local_id": "T033",
+    "path": "src/hrbot/cli.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "5bccc620e1e724c556fbc6b79cea0f727d927339f0dd2c5d34996bf35878b014"
+  },
+  {
+    "bytes": 9528,
+    "local_id": "T033",
+    "path": "src/hrbot/eval/runner.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "1aa0c3b495ec6cf1a70caa5f031c656a7d7fad6eb772eb52e33c11a2398574f8"
+  },
+  {
+    "bytes": 4079,
+    "local_id": "T033",
+    "path": "src/hrbot/rag/answer.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "096db3b58dc4d3fbdbe4b3ecc046996aa7c4428d0f64f35036fe6f0670a6ae34"
+  },
+  {
+    "bytes": 6729,
+    "local_id": "T033",
+    "path": "src/hrbot/rag/pipeline.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "cbce7d52c17771fa4d5513de81143fa594f3b2aef051ce4116d983a395905622"
+  },
+  {
+    "bytes": 18360,
+    "local_id": "T033",
+    "path": "tests/integration/test_api.py",
+    "recorded_at": "2026-12-22T17:13:49Z",
+    "seq": 1,
+    "sha256": "01d60e0eaed67bd236d70a084ebee6ba7bef6c94c8cd1328b6816205da7f8f73"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

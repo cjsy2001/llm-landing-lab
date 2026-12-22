@@ -17,6 +17,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from hrbot.agent import loop as agent_loop
+from hrbot.agent.loop import AgentResult
+from hrbot.agent.planner import PLANNER_PROMPT_VERSION
+from hrbot.api.principal import Principal
 from hrbot.config import Settings
 from hrbot.eval.judge import JUDGE_PROMPT_VERSION, JudgeParseError, score_answer
 from hrbot.eval.metrics import CaseResult, retrieval_hit
@@ -163,8 +167,8 @@ def run_eval(
     on_case: Callable[[int, int, CaseResult], None] | None = None,
 ) -> dict[str, Any]:
     """Run `cases` and return the report. Raises `EvalError` (a failed judge names the case)."""
-    if mode != "rag":
-        raise EvalError(f"--mode {mode} is not implemented yet (the agent loop comes in T033)")
+    if mode not in MODES:
+        raise EvalError(f"--mode must be one of {', '.join(MODES)}")
     if not cases:
         raise EvalError("no cases to run")
     provider = get_provider(settings)  # a ProviderError surfaces to the caller
@@ -174,6 +178,7 @@ def run_eval(
             "run `make ingest` (or `hrbot ingest data/corpus`) first"
         )
     temperature = settings.chat_temperature
+    principal = Principal(settings.demo_principal_id)
     results: list[CaseResult] = []
     with SqliteVectorStore(
         settings.index_path,
@@ -186,9 +191,22 @@ def run_eval(
         gate = pipeline.make_gate(store, settings)
         for number, case in enumerate(cases, start=1):
             started = time.perf_counter()
-            result = pipeline.run(
-                case.question, store=store, provider=provider, settings=settings, gate=gate
-            )
+            result: pipeline.PipelineResult | AgentResult
+            if mode == "agentic":
+                # The eval has one caller, the demo principal, so a balance question is
+                # answered for `DEMO_EMPLOYEE_ID`.
+                result = agent_loop.run(
+                    case.question,
+                    store=store,
+                    provider=provider,
+                    settings=settings,
+                    gate=gate,
+                    principal=principal,
+                )
+            else:
+                result = pipeline.run(
+                    case.question, store=store, provider=provider, settings=settings, gate=gate
+                )
             latency_ms = max(0, int((time.perf_counter() - started) * 1000))
             asked = Asked(
                 hits=result.hits,
@@ -231,7 +249,11 @@ def run_eval(
             "judge": provider.chat_model,
         },
         # The planner belongs to the agent loop; a rag run has none, so none is claimed.
-        prompt_versions={"answer": PROMPT_VERSION, "judge": JUDGE_PROMPT_VERSION, "planner": None},
+        prompt_versions={
+            "answer": PROMPT_VERSION,
+            "judge": JUDGE_PROMPT_VERSION,
+            "planner": PLANNER_PROMPT_VERSION if mode == "agentic" else None,
+        },
         provider=provider.provider_id,
         corpus_hash=corpus_hash,
         eval_set=eval_set,

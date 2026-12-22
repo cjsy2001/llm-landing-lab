@@ -218,5 +218,35 @@
     "started_at": "2026-12-21T23:25:09Z",
     "status": "completed",
     "summary": "Plan reopened for D-026: plan.md and research.md (new R-20) corrected to five tags, the immutable OIDC subject, the tagged generated alert rule and the GHCR package as a remedy only; plan and tasks phases advanced; gate set for analyze."
+  },
+  {
+    "completed_at": "2026-12-22T16:00:28Z",
+    "kind": "analyze",
+    "run_key": "analyze-001-20261222-1",
+    "seq": 1,
+    "session_id": "69379b47-739d-4de5-90b9-45af4ff06a59",
+    "started_at": "2026-12-22T15:58:15Z",
+    "status": "completed",
+    "summary": "Analyze 5 after the D-026 reopen: 95/100, 0 High, 5 Low (L59..L63); spec 001 is done again; next is T032"
+  },
+  {
+    "completed_at": "2026-12-22T17:14:08Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261222-1",
+    "seq": 1,
+    "session_id": "69379b47-739d-4de5-90b9-45af4ff06a59",
+    "started_at": "2026-12-22T17:05:43Z",
+    "status": "completed",
+    "summary": "Phase 8: T032 and T033 done (agent loop, tools, agentic mode in API and eval; 665 tests pass); T034 waits for the owner's az login"
+  },
+  {
+    "completed_at": "2026-12-22T19:07:10Z",
+    "kind": "implement",
+    "run_key": "implement-001-20261222-2",
+    "seq": 1,
+    "session_id": "69379b47-739d-4de5-90b9-45af4ff06a59",
+    "started_at": "2026-12-22T18:48:19Z",
+    "status": "completed",
+    "summary": "T034 done: Azure eval in both modes, docs/03-agentic.md, D-027; Phase 8 complete at 72ab252 (39/45)."
   }
 ]

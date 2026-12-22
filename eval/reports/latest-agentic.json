@@ -1,0 +1,408 @@
+{
+  "run_id": "2026-12-22T18-51-51Z-agentic",
+  "mode": "agentic",
+  "git_sha": "a2d6d785e0d91f13438d389a85c00f4e04fbea8a",
+  "models": {
+    "chat": "chat",
+    "embed": "embed",
+    "judge": "chat"
+  },
+  "prompt_versions": {
+    "answer": "v1",
+    "judge": "v1",
+    "planner": "v1"
+  },
+  "provider": "azure",
+  "corpus_hash": "4e5264e119884b8c7bf4ad854e0e89a74de35b64e1e81ec5be10c8b4bb43bc26",
+  "eval_set": "v1",
+  "params": {
+    "temperature": "default"
+  },
+  "counts": {
+    "all": 40,
+    "single": 25,
+    "multi": 15
+  },
+  "metrics": {
+    "all": {
+      "retrieval_hit_rate": 1.0,
+      "groundedness": 1.0,
+      "correctness": 0.92075,
+      "p95_latency_ms": 5501
+    },
+    "single": {
+      "retrieval_hit_rate": 1.0,
+      "groundedness": 1.0,
+      "correctness": 0.9092,
+      "p95_latency_ms": 4523
+    },
+    "multi": {
+      "retrieval_hit_rate": 1.0,
+      "groundedness": 1.0,
+      "correctness": 0.94,
+      "p95_latency_ms": 10497
+    }
+  },
+  "cases": [
+    {
+      "id": "EC-001",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.6,
+      "latency_ms": 5501,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-003",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.8,
+      "latency_ms": 2469,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-005",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.75,
+      "latency_ms": 2766,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-006",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2855,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-007",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2552,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-008",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.5,
+      "latency_ms": 2512,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-009",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2521,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-010",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3009,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-011",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2801,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-012",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3555,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-013",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.8,
+      "latency_ms": 3397,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-014",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2539,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-015",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3403,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-017",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.8,
+      "latency_ms": 2979,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-018",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.72,
+      "latency_ms": 2741,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-019",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3020,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-021",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2620,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-022",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2914,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-024",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3303,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-025",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3117,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-026",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3175,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-027",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.9,
+      "latency_ms": 2914,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-028",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.86,
+      "latency_ms": 2644,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-029",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3217,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-030",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 4523,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-032",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2595,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-033",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.8,
+      "latency_ms": 3131,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-034",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.8,
+      "latency_ms": 3331,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-036",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2995,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-037",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2593,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-038",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3709,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-040",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2753,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-041",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 0.5,
+      "latency_ms": 2321,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-043",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 8366,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-044",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 4132,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-045",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 3165,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-046",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2951,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-047",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 2282,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-048",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 10497,
+      "refused": false,
+      "refusal_code": null
+    },
+    {
+      "id": "EC-050",
+      "retrieval_hit": true,
+      "groundedness": 1.0,
+      "correctness": 1.0,
+      "latency_ms": 4625,
+      "refused": false,
+      "refusal_code": null
+    }
+  ]
+}

@@ -626,6 +626,16 @@ def test_compare_fails_when_multi_correctness_is_not_higher(tmp_path: Path) -> N
     assert run_check("--compare", rag, lower).returncode != 0
 
 
+def test_compare_accepts_the_metric_it_compares_and_no_other(tmp_path: Path) -> None:
+    rag = saved(tmp_path, "rag.json", make_report(mode="rag"))
+    better = [case("EC-003", hops=2, c=1.0), case("EC-004", hops=3, c=1.0)]
+    agentic = saved(tmp_path, "agentic.json", make_report(better, mode="agentic"))
+    named = run_check("--compare", rag, agentic, "--subset", "multi", "--metric", "correctness")
+    assert named.returncode == 0, named.stdout + named.stderr
+    assert run_check("--compare", rag, agentic, "--metric", "groundedness").returncode != 0
+    assert run_check("--metric", "correctness", agentic).returncode != 0  # needs --compare
+
+
 def test_compare_ignores_single_hop_scores(tmp_path: Path) -> None:
     rag_results = [case("a", hops=1, c=1.0), case("b", hops=2, c=0.5)]
     agentic_results = [case("a", hops=1, c=0.0), case("b", hops=2, c=1.0)]

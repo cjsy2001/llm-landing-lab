@@ -179,15 +179,15 @@
 
 ## Phase 8: US3 Agentic RAG
 
-- [ ] T032 [US3] Write agent tests for the step cap, tool identity binding, hop traces and a scripted multi-hop case in tests/unit/test_agent.py (FR-006, FR-007, FR-008) {sonnet/high}
+- [X] T032 [US3] Write agent tests for the step cap, tool identity binding, hop traces and a scripted multi-hop case in tests/unit/test_agent.py (FR-006, FR-007, FR-008) {sonnet/high}
   - objective: fix the agent's safety and trace behaviour before the loop exists
   - plan: loop stops at `AGENT_MAX_STEPS` and forces synthesis; `get_leave_balance` ignores any employee argument and uses the principal from `api/principal.py`; each hop is a TraceStep with chunk ids; tool output passes the passage guardrail
   - tests: `uv run pytest tests/unit/test_agent.py -q` fails only on missing code
-- [ ] T033 [US3] Implement the agent loop and tools in src/hrbot/agent/ (FR-006, FR-007) {opus/high}
+- [X] T033 [US3] Implement the agent loop and tools in src/hrbot/agent/ (FR-006, FR-007) {opus/high}
   - objective: multi-hop retrieval and tool calls (D-007)
   - plan: loop.py, planner.py with prompts/planner_v1.md, tools/registry.py, tools/leave_balance.py reading `data/mock_hr/employees.json`; the planner and synthesis calls pass the `TEMPERATURE` setting; `mode=agentic` in the API replaces the 422 of stages 1 and 2, and the T013 test for that 422 is changed to expect 200
   - tests: `uv run pytest tests/unit/test_agent.py tests/injection -q` and `uv run pytest -q` (the whole suite, because the 422 test changed)
-- [ ] T034 [US3] Run the agentic eval and write docs/03-agentic.md (FR-009, FR-017) {sonnet/medium}
+- [X] T034 [US3] Run the agentic eval and write docs/03-agentic.md (FR-009, FR-017) {sonnet/medium}
   - objective: show agentic beats rag on multi-hop (SC-004, NFR-007) without losing the stage 2 result (SC-003)
   - plan: owner: `az login` as the eval principal. `make eval MODE=agentic PROVIDER=azure` and `MODE=rag` again so both reports share one corpus hash and git SHA; chapter with traces and numbers, stating the number of multi-hop test cases behind the comparison; add its local commands to `docs/doctest.yaml`
   - tests: `uv run python scripts/check_eval.py --compare eval/reports/latest-rag.json eval/reports/latest-agentic.json --subset multi --metric correctness` exits 0; `uv run python scripts/check_eval.py --max-p95-ms 25000 eval/reports/latest-agentic.json` exits 0; `uv run python scripts/check_eval.py --subset single --min-hit 0.80 --max-refused 0 --max-p95-ms 8000 eval/reports/latest-rag.json` exits 0 on the new rag report

@@ -8,7 +8,8 @@ writes one JSON log line on `hrbot.api` that never holds the question, the answe
 Every answered `/v1/ask` request also leaves an OpenTelemetry span tree (`hrbot.telemetry.otel`);
 it reaches Application Insights only when `APPLICATIONINSIGHTS_CONNECTION_STRING` is set.
 
-`/v1/ask` runs the guarded pipeline (`hrbot.rag.pipeline`). A guardrail refusal is a 200 with
+`/v1/ask` runs the guarded pipeline (`hrbot.rag.pipeline`), or with `mode: agentic` the agent
+loop (`hrbot.agent.loop`), which applies the same guardrails. A guardrail refusal is a 200 with
 `refused: true` and a `refusal_code`; it is logged by code only and is not kept in memory. Log
 lines and the trace pass the PII redactor before they leave the process. A provider that stays
 unavailable after its one retry is a 503, and `/healthz` answers 503 naming the `provider` check
@@ -29,6 +30,8 @@ from fastapi.responses import JSONResponse
 from opentelemetry.trace import TracerProvider
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
+from hrbot.agent import loop as agent_loop
+from hrbot.agent.loop import AgentResult
 from hrbot.api.principal import PRINCIPAL_HEADER, Unauthenticated, resolve_principal
 from hrbot.config import Settings
 from hrbot.guardrails.domain import DomainGate
@@ -98,7 +101,7 @@ def _elapsed_ms(started: float) -> int:
 
 
 def _trace(
-    result: PipelineResult, *, request_id: str, mode: Literal["rag", "agentic"], latency_ms: int
+    result: PipelineResult, *, request_id: str, mode: Literal["rag"], latency_ms: int
 ) -> Trace:
     """The Trace of one request. Chunks appear by id only and the query is redacted."""
     steps: list[TraceStep] = []
@@ -138,6 +141,22 @@ def _trace(
         )
     return Trace(
         request_id=request_id, mode=mode, latency_ms=latency_ms, steps=steps, refusal=refusal
+    )
+
+
+def _agent_trace(result: AgentResult, *, request_id: str, latency_ms: int) -> Trace:
+    """The Trace of an agentic request: the loop's own steps, already redacted."""
+    refusal = None
+    if result.refused and result.refusal_code and result.refusal_stage:
+        refusal = Refusal.model_validate(
+            {"code": result.refusal_code, "stage": result.refusal_stage}
+        )
+    return Trace(
+        request_id=request_id,
+        mode="agentic",
+        latency_ms=latency_ms,
+        steps=list(result.steps),
+        refusal=refusal,
     )
 
 
@@ -268,23 +287,35 @@ def create_app(
             principal = resolve_principal(principal_header, settings)
         except Unauthenticated:
             raise HTTPException(401, "unauthenticated") from None
-        if body.mode == "agentic":
-            raise HTTPException(422, "agentic mode is not available in this stage")
         store: SqliteVectorStore | None = request.app.state.store
         gate: DomainGate | None = request.app.state.gate
         if store is None or gate is None:
             raise HTTPException(503, "index unavailable")
 
         conversation_id = body.conversation_id or uuid.uuid4().hex
+        history = memory.turns(principal.id, conversation_id)
+        result: PipelineResult | AgentResult
         try:
-            result = pipeline.run(
-                body.question,
-                store=store,
-                provider=provider,
-                settings=settings,
-                gate=gate,
-                history=memory.turns(principal.id, conversation_id),
-            )
+            if body.mode == "agentic":
+                # The principal goes to the loop: the leave-balance tool answers for the caller.
+                result = agent_loop.run(
+                    body.question,
+                    store=store,
+                    provider=provider,
+                    settings=settings,
+                    gate=gate,
+                    principal=principal,
+                    history=history,
+                )
+            else:
+                result = pipeline.run(
+                    body.question,
+                    store=store,
+                    provider=provider,
+                    settings=settings,
+                    gate=gate,
+                    history=history,
+                )
         except ProviderUnavailable as error:
             # The reason goes to the log, never to the caller.
             request.state.log_fields = {"mode": body.mode, "provider_status": error.status}
@@ -307,12 +338,13 @@ def create_app(
             "refusal_code": result.refusal_code,
         }
         # The trace is always built and exported as spans; the caller gets it only with `debug`.
-        trace = _trace(
-            result,
-            request_id=request.state.request_id,
-            mode=body.mode,
-            latency_ms=_elapsed_ms(request.state.started),
-        )
+        latency_ms = _elapsed_ms(request.state.started)
+        if isinstance(result, AgentResult):
+            trace = _agent_trace(result, request_id=request.state.request_id, latency_ms=latency_ms)
+        else:
+            trace = _trace(
+                result, request_id=request.state.request_id, mode="rag", latency_ms=latency_ms
+            )
         otel.emit(trace, tracer_provider=tracer_provider)
         return AskResponse(
             answer=result.text,

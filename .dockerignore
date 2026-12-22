@@ -10,6 +10,8 @@
 !data/
 data/*
 !data/index/
+# The synthetic mock HR records the leave-balance tool reads (agentic mode).
+!data/mock_hr/
 
 **/__pycache__/
 **/*.pyc

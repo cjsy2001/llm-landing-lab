@@ -7,15 +7,17 @@ The assistant answers questions about a synthetic HR corpus. It cites the passag
 | Stage | What it adds | Chapter |
 |---|---|---|
 | 1 | Basic RAG: ingest, retrieve, grounded answer with citations, conversation memory, a request trace | [01-basic-rag.md](01-basic-rag.md) |
-| 2 | Production hardening: guardrails, an eval harness, telemetry export, CI gates, Azure | not written yet |
-| 3 | Agentic RAG: a tool-calling loop with multi-hop retrieval | not written yet |
+| 2 | Production hardening: guardrails, an eval harness, telemetry export, CI gates, Azure | [02-hardening.md](02-hardening.md) |
+| 3 | Agentic RAG: a tool-calling loop with multi-hop retrieval | [03-agentic.md](03-agentic.md) |
 
-Only stage 1 exists in this repository today. Everything below describes stage 1 unless a section says
-otherwise.
+All three stages are built. This chapter describes the core that stage 1 laid down and that the later stages
+keep: the four verbs, the request path, the provider interface and the settings. What stages 2 and 3 put on
+top is listed in [What stages 2 and 3 add](#what-stages-2-and-3-add) and explained in their chapters. The
+measured numbers are in [04-results.md](04-results.md).
 
 ## Perceive, reason, remember, act
 
-The code is organised around four verbs. Here is where each one lives today.
+The code is organised around four verbs. Here is where each one lives.
 
 | Verb | What it does | Package |
 |---|---|---|
@@ -45,19 +47,24 @@ flowchart LR
 
 The index is built by `hrbot ingest` before the app starts. The app opens it read-only.
 
-### What later stages add
+### What stages 2 and 3 add
 
-These parts are planned and are not in the code yet.
+The diagram above is the stage 1 path. It is still the path of `mode: rag`, with these parts added around it.
 
-- Guardrails: input checks for prompt injection and off-topic questions, and a check on retrieved passages.
-- An eval harness with a question set, a judge and reports.
-- Telemetry export: the trace model exists, but nothing is sent anywhere.
-- Azure: an Azure OpenAI provider, a container image, Terraform and a deployment with Entra authentication.
-- The agent loop: `mode: agentic`, multi-hop retrieval and a mock HR tool. Today `mode: agentic` returns 422.
+| Stage | Part | Where |
+|---|---|---|
+| 2 | Guardrails: injection rules, an HR-topic gate, a check on retrieved passages, PII redaction | `src/hrbot/guardrails/` |
+| 2 | The Azure OpenAI provider, with no API key | `src/hrbot/providers/azure_openai.py` |
+| 2 | An eval harness with a question set, a judge and reports | `src/hrbot/eval/`, `eval/`, `scripts/check_eval.py` |
+| 2 | Telemetry export of the request trace | `src/hrbot/telemetry/otel.py` |
+| 2 | A container image, Terraform and the deployment with Entra authentication | `Dockerfile`, `infra/`, `.github/workflows/deploy.yml` |
+| 2 | CI gates and scanners | `.github/workflows/ci.yml`, `scripts/check_workflows.sh` |
+| 3 | The agent loop behind `mode: agentic`: multi-hop retrieval and a mock leave-balance tool | `src/hrbot/agent/` |
+| 3 | The generated results chapter and the documentation tests | `scripts/gen_results.py`, `scripts/doccheck.py` |
 
 ## Repository layout
 
-Only paths that exist today.
+The paths of the stage 1 core. The paths that stages 2 and 3 added are in the table above.
 
 | Path | Purpose |
 |---|---|
@@ -69,10 +76,10 @@ Only paths that exist today.
 | `src/hrbot/memory/conversation.py` | Bounded in-process conversation memory |
 | `src/hrbot/telemetry/trace.py` | The `Trace` model returned with `debug: true` |
 | `src/hrbot/api/` | The FastAPI app (`app.py`) and the caller's identity (`principal.py`) |
-| `src/hrbot/cli.py` | The `hrbot` command (`hrbot ingest`) |
+| `src/hrbot/cli.py` | The `hrbot` command (`hrbot ingest`; `hrbot eval` and `hrbot domain-check` from stage 2) |
 | `data/corpus/` | The synthetic HR corpus: Markdown and PDF files. `data/corpus/_planted/` holds test documents and is skipped by ingest |
-| `data/mock_hr/employees.json` | Synthetic employee records (not used in stage 1) |
-| `eval/sets/v1.jsonl` | The eval question set (not used in stage 1) |
+| `data/mock_hr/employees.json` | Synthetic employee records (read by the leave-balance tool of stage 3) |
+| `eval/sets/v1.jsonl` | The eval question set (used from stage 2) |
 | `tests/` | Unit and integration tests |
 | `scripts/smoke_local.sh` | The local smoke check behind `make smoke-local` |
 | `scripts/check_workflows.sh`, `scripts/check_data.py` | Repository checks |
@@ -91,10 +98,10 @@ Everything that talks to a model goes through two small interfaces in `src/hrbot
 An index records the provider id, the embedding model and the vector dimension. Opening it with another provider
 fails with an error. Each provider has its own index file, `data/index/hr-<provider>.sqlite`.
 
-Stage 1 has one implementation: the stub. It needs no network and no account, so every command in this
-repository runs offline and gives the same result every time. That is why tests, CI and the smoke check use it.
-Setting `PROVIDER=azure` is accepted by the settings but is not available yet: `hrbot ingest` stops with the
-message `PROVIDER=azure is not available yet; use PROVIDER=stub`.
+There are two implementations. The stub needs no network and no account, so the tests, CI and the smoke check
+run offline and give the same result every time. `PROVIDER=azure` selects the Azure OpenAI provider of stage 2;
+it needs `AZURE_OPENAI_ENDPOINT` and an identity that holds the role "Cognitive Services OpenAI User" on the
+account (see [02-hardening.md](02-hardening.md#commands)).
 
 The stub is not a model. See [What the stub does and does not show](01-basic-rag.md#what-the-stub-does-and-does-not-show).
 
@@ -106,17 +113,17 @@ those in `src/hrbot/config.py`.
 | Variable | Default | Meaning |
 |---|---|---|
 | `ENV` | `local` | `azure` turns on the principal header and hides the API docs; anything else is local |
-| `PROVIDER` | `stub` | `stub` or `azure` (`azure` is not available yet) |
-| `AZURE_OPENAI_ENDPOINT` | unset | Azure OpenAI endpoint (unused in stage 1) |
-| `AZURE_OPENAI_CHAT_DEPLOYMENT` | `chat` | Chat deployment name (unused in stage 1) |
-| `AZURE_OPENAI_EMBED_DEPLOYMENT` | `embed` | Embedding deployment name (unused in stage 1) |
-| `AZURE_CLIENT_ID` | unset | Managed identity client id (unused in stage 1) |
-| `APPLICATIONINSIGHTS_CONNECTION_STRING` | unset | Telemetry export target (unused in stage 1) |
+| `PROVIDER` | `stub` | `stub` or `azure` |
+| `AZURE_OPENAI_ENDPOINT` | unset | Azure OpenAI endpoint (used from stage 2) |
+| `AZURE_OPENAI_CHAT_DEPLOYMENT` | `chat` | Chat deployment name (used from stage 2) |
+| `AZURE_OPENAI_EMBED_DEPLOYMENT` | `embed` | Embedding deployment name (used from stage 2) |
+| `AZURE_CLIENT_ID` | unset | Managed identity client id (used from stage 2) |
+| `APPLICATIONINSIGHTS_CONNECTION_STRING` | unset | Telemetry export target (used from stage 2) |
 | `INDEX_PATH` | `data/index/hr-<provider>.sqlite` | The index file |
 | `RELEVANCE_THRESHOLD` | `0.10` for the stub, `0.35` for Azure | Passages scoring below this are dropped |
-| `DOMAIN_THRESHOLD` | `0.16` for the stub, `0.40` for Azure | Threshold of the HR-domain check (unused in stage 1) |
+| `DOMAIN_THRESHOLD` | `0.16` for the stub, `0.40` for Azure | Threshold of the HR-domain check (used from stage 2) |
 | `TEMPERATURE` | `0.0` | Chat temperature; not sent to Azure |
 | `MEMORY_MAX_TURNS` | `6` | Messages kept per conversation |
-| `AGENT_MAX_STEPS` | `6` | Step cap of the agent loop (unused in stage 1) |
+| `AGENT_MAX_STEPS` | `6` | Step cap of the agent loop (used from stage 3) |
 | `DEMO_PRINCIPAL_ID` | `demo-user` | The caller's id when `ENV` is not `azure` |
-| `DEMO_EMPLOYEE_ID` | `E-1001` | The demo caller's employee id (unused in stage 1) |
+| `DEMO_EMPLOYEE_ID` | `E-1001` | The demo caller's employee id (used from stage 3) |

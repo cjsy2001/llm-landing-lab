@@ -209,7 +209,7 @@
 
 ## Phase 10: Polish
 
-- [ ] T039 [P] Update README.md with run, deploy, cost and teardown instructions (FR-015) {haiku/low}
+- [X] T039 [P] Update README.md with run, deploy, cost and teardown instructions (FR-015) {haiku/low}
   - objective: the README is the reader's entry point; the teardown and cost lines from T027 are kept
   - plan: quickstart (`make run`), stage table with tags and chapters, deploy prerequisites (bootstrap, secrets, protection, GHCR visibility), `make deploy`; keep the idle cost and `make teardown` section written in T027
   - tests: `uv run python scripts/doccheck.py` passes with README links included; `grep -c 'make teardown' README.md` prints 1 or more

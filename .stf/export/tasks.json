@@ -999,26 +999,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-22T19:59:33Z",
     "effort": "low",
     "execution_plan": "quickstart (`make run`), stage table with tags and chapters, deploy prerequisites (bootstrap, secrets, protection, GHCR visibility), `make deploy`; keep the idle cost and `make teardown` section written in T027",
     "local_id": "T039",
     "model_tier": "haiku",
     "objective": "the README is the reader's entry point; the teardown and cost lines from T027 are kept",
     "ordinal": 43,
-    "output": null,
+    "output": "README.md: status line now says all three stages are built; quickstart (`uv sync --locked`, `make run`, `make smoke-local`, one request per mode); stage table with the tags `stage-1..3` and the chapters, plus links to 00-architecture and 04-results; a checks section; \"Deploy to Azure\" with bootstrap, the secret names, `scripts/protect.sh` and `make deploy`. Analysis findings settled here: L61, GHCR package visibility is written as a remedy for a failed image pull, not as a step; L62, a second `make deploy` after a deploy into an empty resource group, because the generated alert rule can appear untagged after the first deploy ends. The idle cost and `make teardown` section from T027 is kept unchanged. docs/00-architecture.md had false statements left from stage 1 (\"only stage 1 exists\", stages 2 and 3 \"not written yet\", `mode: agentic` returns 422, `PROVIDER=azure` not available); they are corrected and a table lists what stages 2 and 3 added and where. Checks: `uv run python scripts/doccheck.py` ok commands=10 of 10 links=33, exit 0; `grep -c 'make teardown' README.md` prints 3. The `stage-3` tag named in the README does not exist until T035.",
     "parallel": 1,
     "phase": "Phase 10: Polish",
     "requirements": [
       "FR-015"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261222-3",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run python scripts/doccheck.py` passes with README links included; `grep -c 'make teardown' README.md` prints 1 or more",
+    "tests_command": "uv run python scripts/doccheck.py && grep -c 'make teardown' README.md",
     "title": "Update README.md with run, deploy, cost and teardown instructions",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-22T19:59:33Z"
   },
   {
     "blocked_reason": null,

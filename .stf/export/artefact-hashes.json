@@ -2128,6 +2128,22 @@
     "sha256": "8ad2b56fd1b997c097a85d39a2c6f2be81adea73b175be8c72931ae5f6e779bc"
   },
   {
+    "bytes": 6381,
+    "local_id": "T039",
+    "path": "README.md",
+    "recorded_at": "2026-12-22T19:59:33Z",
+    "seq": 1,
+    "sha256": "c8231d411f40bbb6ce6d211465131770115a526da1766938c6caa67e6571a578"
+  },
+  {
+    "bytes": 7997,
+    "local_id": "T039",
+    "path": "docs/00-architecture.md",
+    "recorded_at": "2026-12-22T19:59:33Z",
+    "seq": 1,
+    "sha256": "a71bbead917c43a93d429458033852fe5c11bf8c6d2b8ee52bd6a019ee136772"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

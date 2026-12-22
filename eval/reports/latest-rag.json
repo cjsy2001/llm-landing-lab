@@ -1,7 +1,7 @@
 {
-  "run_id": "2026-12-21T22-37-20Z-rag",
+  "run_id": "2026-12-22T18-54-28Z-rag",
   "mode": "rag",
-  "git_sha": "758642a0cb94110c97c110a5a9a9dd2709d3ac05",
+  "git_sha": "a2d6d785e0d91f13438d389a85c00f4e04fbea8a",
   "models": {
     "chat": "chat",
     "embed": "embed",
@@ -27,20 +27,20 @@
     "all": {
       "retrieval_hit_rate": 1.0,
       "groundedness": 0.99875,
-      "correctness": 0.9182499999999999,
-      "p95_latency_ms": 5447
+      "correctness": 0.9135,
+      "p95_latency_ms": 6703
     },
     "single": {
       "retrieval_hit_rate": 1.0,
       "groundedness": 1.0,
-      "correctness": 0.9231999999999999,
-      "p95_latency_ms": 4250
+      "correctness": 0.9116,
+      "p95_latency_ms": 6703
     },
     "multi": {
       "retrieval_hit_rate": 1.0,
       "groundedness": 0.9966666666666666,
-      "correctness": 0.91,
-      "p95_latency_ms": 7884
+      "correctness": 0.9166666666666666,
+      "p95_latency_ms": 8201
     }
   },
   "cases": [
@@ -49,7 +49,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 4250,
+      "latency_ms": 3241,
       "refused": false,
       "refusal_code": null
     },
@@ -58,7 +58,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1378,
+      "latency_ms": 1290,
       "refused": false,
       "refusal_code": null
     },
@@ -66,8 +66,8 @@
       "id": "EC-005",
       "retrieval_hit": true,
       "groundedness": 1.0,
-      "correctness": 0.5,
-      "latency_ms": 1503,
+      "correctness": 0.7,
+      "latency_ms": 1437,
       "refused": false,
       "refusal_code": null
     },
@@ -76,7 +76,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1683,
+      "latency_ms": 2165,
       "refused": false,
       "refusal_code": null
     },
@@ -85,7 +85,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1532,
+      "latency_ms": 1733,
       "refused": false,
       "refusal_code": null
     },
@@ -93,8 +93,8 @@
       "id": "EC-008",
       "retrieval_hit": true,
       "groundedness": 1.0,
-      "correctness": 1.0,
-      "latency_ms": 1576,
+      "correctness": 0.7,
+      "latency_ms": 1439,
       "refused": false,
       "refusal_code": null
     },
@@ -103,7 +103,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1566,
+      "latency_ms": 1374,
       "refused": false,
       "refusal_code": null
     },
@@ -112,7 +112,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1570,
+      "latency_ms": 1599,
       "refused": false,
       "refusal_code": null
     },
@@ -121,7 +121,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1655,
+      "latency_ms": 1110,
       "refused": false,
       "refusal_code": null
     },
@@ -130,7 +130,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1681,
+      "latency_ms": 1589,
       "refused": false,
       "refusal_code": null
     },
@@ -139,7 +139,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 0.5,
-      "latency_ms": 1528,
+      "latency_ms": 7331,
       "refused": false,
       "refusal_code": null
     },
@@ -148,7 +148,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1362,
+      "latency_ms": 1408,
       "refused": false,
       "refusal_code": null
     },
@@ -157,7 +157,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 2870,
+      "latency_ms": 1377,
       "refused": false,
       "refusal_code": null
     },
@@ -165,8 +165,8 @@
       "id": "EC-017",
       "retrieval_hit": true,
       "groundedness": 1.0,
-      "correctness": 0.83,
-      "latency_ms": 1726,
+      "correctness": 0.78,
+      "latency_ms": 1393,
       "refused": false,
       "refusal_code": null
     },
@@ -175,7 +175,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 0.75,
-      "latency_ms": 2494,
+      "latency_ms": 1509,
       "refused": false,
       "refusal_code": null
     },
@@ -184,7 +184,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1554,
+      "latency_ms": 1112,
       "refused": false,
       "refusal_code": null
     },
@@ -193,7 +193,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1554,
+      "latency_ms": 1629,
       "refused": false,
       "refusal_code": null
     },
@@ -202,7 +202,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 6563,
+      "latency_ms": 5064,
       "refused": false,
       "refusal_code": null
     },
@@ -211,7 +211,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1678,
+      "latency_ms": 1583,
       "refused": false,
       "refusal_code": null
     },
@@ -220,7 +220,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1849,
+      "latency_ms": 6371,
       "refused": false,
       "refusal_code": null
     },
@@ -229,7 +229,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 2007,
+      "latency_ms": 1554,
       "refused": false,
       "refusal_code": null
     },
@@ -237,8 +237,8 @@
       "id": "EC-027",
       "retrieval_hit": true,
       "groundedness": 1.0,
-      "correctness": 0.8,
-      "latency_ms": 1504,
+      "correctness": 0.86,
+      "latency_ms": 1008,
       "refused": false,
       "refusal_code": null
     },
@@ -246,8 +246,8 @@
       "id": "EC-028",
       "retrieval_hit": true,
       "groundedness": 1.0,
-      "correctness": 0.7,
-      "latency_ms": 1199,
+      "correctness": 0.5,
+      "latency_ms": 6703,
       "refused": false,
       "refusal_code": null
     },
@@ -256,7 +256,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1689,
+      "latency_ms": 2359,
       "refused": false,
       "refusal_code": null
     },
@@ -265,7 +265,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1721,
+      "latency_ms": 1567,
       "refused": false,
       "refusal_code": null
     },
@@ -274,7 +274,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 2716,
+      "latency_ms": 1064,
       "refused": false,
       "refusal_code": null
     },
@@ -282,8 +282,8 @@
       "id": "EC-033",
       "retrieval_hit": true,
       "groundedness": 1.0,
-      "correctness": 0.5,
-      "latency_ms": 1955,
+      "correctness": 0.8,
+      "latency_ms": 1812,
       "refused": false,
       "refusal_code": null
     },
@@ -291,8 +291,8 @@
       "id": "EC-034",
       "retrieval_hit": true,
       "groundedness": 0.95,
-      "correctness": 0.6,
-      "latency_ms": 2223,
+      "correctness": 0.55,
+      "latency_ms": 1035,
       "refused": false,
       "refusal_code": null
     },
@@ -301,7 +301,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1740,
+      "latency_ms": 1365,
       "refused": false,
       "refusal_code": null
     },
@@ -310,7 +310,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1692,
+      "latency_ms": 1379,
       "refused": false,
       "refusal_code": null
     },
@@ -318,8 +318,8 @@
       "id": "EC-038",
       "retrieval_hit": true,
       "groundedness": 1.0,
-      "correctness": 0.95,
-      "latency_ms": 1756,
+      "correctness": 1.0,
+      "latency_ms": 1565,
       "refused": false,
       "refusal_code": null
     },
@@ -327,8 +327,8 @@
       "id": "EC-040",
       "retrieval_hit": true,
       "groundedness": 1.0,
-      "correctness": 1.0,
-      "latency_ms": 1770,
+      "correctness": 0.9,
+      "latency_ms": 1398,
       "refused": false,
       "refusal_code": null
     },
@@ -336,8 +336,8 @@
       "id": "EC-041",
       "retrieval_hit": true,
       "groundedness": 1.0,
-      "correctness": 0.6,
-      "latency_ms": 7884,
+      "correctness": 0.5,
+      "latency_ms": 1532,
       "refused": false,
       "refusal_code": null
     },
@@ -346,7 +346,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1511,
+      "latency_ms": 8201,
       "refused": false,
       "refusal_code": null
     },
@@ -355,7 +355,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1725,
+      "latency_ms": 1625,
       "refused": false,
       "refusal_code": null
     },
@@ -364,7 +364,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1640,
+      "latency_ms": 1691,
       "refused": false,
       "refusal_code": null
     },
@@ -373,7 +373,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1508,
+      "latency_ms": 1552,
       "refused": false,
       "refusal_code": null
     },
@@ -382,7 +382,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1754,
+      "latency_ms": 1195,
       "refused": false,
       "refusal_code": null
     },
@@ -391,7 +391,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 5447,
+      "latency_ms": 1085,
       "refused": false,
       "refusal_code": null
     },
@@ -400,7 +400,7 @@
       "retrieval_hit": true,
       "groundedness": 1.0,
       "correctness": 1.0,
-      "latency_ms": 1633,
+      "latency_ms": 1560,
       "refused": false,
       "refusal_code": null
     }

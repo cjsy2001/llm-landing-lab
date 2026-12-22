@@ -46,3 +46,18 @@ commands:
     run: make domain-check
     timeout_seconds: 300
     expect: 'domain-check: off_topic refused=\d+ idk=\d+ answered=0'
+  - id: eval-agentic-stub
+    chapter: docs/03-agentic.md
+    run: make eval MODE=agentic LIMIT=10
+    timeout_seconds: 300
+    expect: 'eval: mode=agentic cases=10 retrieval_hit_rate=\d'
+  - id: eval-compare-multi
+    chapter: docs/03-agentic.md
+    run: uv run python scripts/check_eval.py --compare eval/reports/latest-rag.json eval/reports/latest-agentic.json --subset multi --metric correctness
+    timeout_seconds: 60
+    expect: 'check_eval: multi correctness [\d.]+ > [\d.]+'
+  - id: eval-agentic-p95
+    chapter: docs/03-agentic.md
+    run: uv run python scripts/check_eval.py --max-p95-ms 25000 eval/reports/latest-agentic.json
+    timeout_seconds: 60
+    expect: 'check_eval: p95_latency_ms\[all\] \d+ <= 25000'

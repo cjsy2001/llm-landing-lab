@@ -3,7 +3,7 @@
 thresholds that were asked for.
 
     python scripts/check_eval.py [--schema-only] [--min-hit X] [--subset all|single|multi]
-        [--compare OTHER] [--max-p95-ms N] [--max-refused N] REPORT
+        [--compare OTHER [--metric correctness]] [--max-p95-ms N] [--max-refused N] REPORT
 
     python scripts/check_eval.py --domain DOMAIN_REPORT [--max-on-topic-refused N]
         [--max-off-topic-answered N] [--min-off-topic-refused X]
@@ -68,7 +68,8 @@ DOMAIN_TOP_LEVEL = (
 DOMAIN_CASE_KEYS = ("id", "label", "keyword", "similarity", "outcome")
 DOMAIN_LABELS = ("on_topic", "off_topic")
 DOMAIN_OUTCOMES = ("refused", "idk", "answered")
-EVAL_ONLY_OPTIONS = ("schema_only", "min_hit", "compare", "max_p95_ms", "max_refused")
+EVAL_ONLY_OPTIONS = ("schema_only", "min_hit", "compare", "metric", "max_p95_ms", "max_refused")
+COMPARE_METRICS = ("correctness",)
 DOMAIN_ONLY_OPTIONS = ("max_on_topic_refused", "max_off_topic_answered", "min_off_topic_refused")
 
 
@@ -305,6 +306,8 @@ def run_checks(args: argparse.Namespace) -> list[str]:
         if refused > args.max_refused:
             raise CheckError(f"{refused} cases were refused, more than {args.max_refused}")
         passed.append(f"refused {refused} <= {args.max_refused}")
+    if args.metric is not None and args.compare is None:
+        raise CheckError("--metric needs --compare")
     if args.compare is not None:
         other = load(args.compare)
         ours = subset_metrics(report, "multi")["correctness"]
@@ -329,6 +332,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--compare", type=Path, help="OTHER: REPORT's multi correctness must beat it"
+    )
+    parser.add_argument(
+        "--metric",
+        choices=COMPARE_METRICS,
+        help="names the metric --compare checks; multi correctness is the only one",
     )
     parser.add_argument("--max-p95-ms", type=float, help="maximum p95_latency_ms of --subset")
     parser.add_argument("--max-refused", type=int, help="maximum number of refused cases")

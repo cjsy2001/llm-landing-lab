@@ -1,5 +1,5 @@
 # Manifest of documented commands that must keep working.
-# scripts/doccheck.py (a later task) runs each entry from the repository root.
+# scripts/doccheck.py (`make doccheck`) runs each entry from the repository root.
 #
 # Fields of each entry under `commands`:
 #   id:               unique short name

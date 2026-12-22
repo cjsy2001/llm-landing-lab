@@ -198,7 +198,7 @@
   - objective: the results chapter is generated, never hand-typed
   - plan: read the committed `eval/reports/latest-rag.json` and `latest-agentic.json`, render a comparison table with model ids, prompt versions, corpus hash; header says the file is generated; the output depends only on the two reports (no timestamp), `--out <file>` overrides the output path, and `--check` exits 1 when the file differs from what would be generated
   - tests: `d=$(mktemp -d) && uv run python scripts/gen_results.py && cp docs/04-results.md "$d/r1.md" && uv run python scripts/gen_results.py && cmp "$d/r1.md" docs/04-results.md` exits 0; `uv run python scripts/gen_results.py --check` exits 0; after `echo x >> "$d/r1.md"`, `uv run python scripts/gen_results.py --check --out "$d/r1.md"` exits 1
-- [ ] T037 [US7] Write scripts/doccheck.py and add the doccheck job to .github/workflows/ci.yml (FR-014, FR-017) {sonnet/medium}
+- [X] T037 [US7] Write scripts/doccheck.py and add the doccheck job to .github/workflows/ci.yml (FR-014, FR-017) {sonnet/medium}
   - objective: every chapter command runs and every relative link resolves (SC-011)
   - plan: run each command in `docs/doctest.yaml` with a timeout and expected-output pattern; check relative links in `docs/` and `README.md`; the job also runs `gen_results.py --check`; add `doccheck` to `ci-gate`'s `needs`; wire `make doccheck`
   - tests: `uv run python scripts/doccheck.py` exits 0; breaking one link makes it exit 1; `bash scripts/check_workflows.sh` exits 0

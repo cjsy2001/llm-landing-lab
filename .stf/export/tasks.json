@@ -952,27 +952,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-22T19:56:27Z",
     "effort": "medium",
     "execution_plan": "run each command in `docs/doctest.yaml` with a timeout and expected-output pattern; check relative links in `docs/` and `README.md`; the job also runs `gen_results.py --check`; add `doccheck` to `ci-gate`'s `needs`; wire `make doccheck`",
     "local_id": "T037",
     "model_tier": "sonnet",
     "objective": "every chapter command runs and every relative link resolves (SC-011)",
     "ordinal": 41,
-    "output": null,
+    "output": "Test first: tests/unit/test_doccheck.py (12 tests on temp trees) failed with the script missing, then passed. scripts/doccheck.py (standard library only; a strict reader for the manifest's one shape, because the project has no YAML library) validates docs/doctest.yaml (fields, unique ids, timeout, pattern, each `run` verbatim in its chapter), checks every relative link in README.md and docs/*.md (target exists inside the repo; a #fragment into a Markdown file must be a heading slug; links in code and links with a scheme are skipped), then runs each command from the root with its timeout and expect pattern. Options: --links-only, --only ID, --root DIR. Fails closed. `make doccheck` runs it and `gen_results.py --check`; ci.yml has a `doccheck` job with both steps (SHA-pinned actions, same shape as the other jobs) and `ci-gate` needs it. Results this session: `uv run python scripts/doccheck.py` via `make doccheck`: ok commands=10 of 10 links=25, exit 0 (19 s); with one link changed to `02-hardening.md#guardrailz` it exits 1 and names docs/03-agentic.md:81, restored exits 0; `bash scripts/check_workflows.sh`: ok; `uv run pytest -q`: 686 passed; ruff and mypy clean. The CI job itself has not run yet (nothing is pushed).",
     "parallel": 0,
     "phase": "Phase 9: US7 Follow the lab",
     "requirements": [
       "FR-014",
       "FR-017"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261222-3",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US7",
-    "tests_command": "`uv run python scripts/doccheck.py` exits 0; breaking one link makes it exit 1; `bash scripts/check_workflows.sh` exits 0",
+    "tests_command": "uv run python scripts/doccheck.py && bash scripts/check_workflows.sh",
     "title": "Write scripts/doccheck.py and add the doccheck job to .github/workflows/ci.yml",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-22T19:56:27Z"
   },
   {
     "blocked_reason": null,

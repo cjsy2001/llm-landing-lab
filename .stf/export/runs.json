@@ -268,5 +268,15 @@
     "started_at": "2026-12-22T20:21:19Z",
     "status": "completed",
     "summary": "T035 done: stage-3 tagged on a543e0c, stages.yml green for all three tags, check_ci ok. Spec 001 is 45/45."
+  },
+  {
+    "completed_at": "2026-12-22T22:15:39Z",
+    "kind": "other",
+    "run_key": "other-001-20261222-1",
+    "seq": 1,
+    "session_id": "69379b47-739d-4de5-90b9-45af4ff06a59",
+    "started_at": "2026-12-22T22:15:05Z",
+    "status": "completed",
+    "summary": "Review follow-ups: D-028 (resource names redacted in verification.md, history accepted), D-029 (balance-only agentic answers kept), D-030 (pypdf and --metric corrections recorded). Planner prompt v2 (F3) is parked on local branch fix/planner-prompt-v2: its one Azure run scored multi correctness 0.904 against rag 0.917, so the compare gate fails on it."
   }
 ]

@@ -258,5 +258,15 @@
     "started_at": "2026-12-22T19:51:33Z",
     "status": "completed",
     "summary": "Phase 9 complete (T036, T037, T038) and Phase 10 T039, T040 done at 8d7d78b; 44/45. T035 waits for the owner's go."
+  },
+  {
+    "completed_at": null,
+    "kind": "implement",
+    "run_key": "implement-001-20261222-4",
+    "seq": 1,
+    "session_id": "69379b47-739d-4de5-90b9-45af4ff06a59",
+    "started_at": "2026-12-22T20:21:19Z",
+    "status": "open",
+    "summary": "T035: tag stage-3 and check the stages workflow"
   }
 ]

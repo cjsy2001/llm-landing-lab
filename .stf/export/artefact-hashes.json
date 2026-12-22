@@ -1840,6 +1840,22 @@
     "sha256": "14a4ffb997e5e058e64b75479e048c420114803c75c050ced25913b10cf44712"
   },
   {
+    "bytes": 2263,
+    "local_id": "T031",
+    "path": "eval/reports/latest-domain.json",
+    "recorded_at": "2026-12-21T23:21:56Z",
+    "seq": 1,
+    "sha256": "c14984d931dbb2c9f7f6fa846e2445b39e4893a78be22aca67b025d304faca26"
+  },
+  {
+    "bytes": 8789,
+    "local_id": "T031",
+    "path": "eval/reports/latest-rag.json",
+    "recorded_at": "2026-12-21T23:21:56Z",
+    "seq": 1,
+    "sha256": "0c7fab528a9e3e1476bcef9590e9303111e9c50bc0a46eaf35aaf2088fb070e5"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

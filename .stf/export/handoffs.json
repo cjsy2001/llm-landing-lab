@@ -338,7 +338,43 @@
     "prompt_sha256": "5096c491e6af4373c00b3f7a88b6fb2232578e0731b2f0d6a2a5fc36f14c8a03",
     "seq": 1,
     "skill": "stf:implement",
-    "status": "picked_up",
-    "updated_at": "2026-12-21T20:52:15Z"
+    "status": "done",
+    "updated_at": "2026-12-21T23:22:19Z"
+  },
+  {
+    "archived_reason": "superseded by H-021 before pickup",
+    "continues": "H-019",
+    "created_at": "2026-12-21T23:22:19Z",
+    "effort": "high",
+    "emitted_session": "dd924ad3-9ee1-498c-9c94-2df60e2e76cc",
+    "fresh_session": 0,
+    "invocation": "/stf:implement 1",
+    "local_id": "H-020",
+    "model_tier": "sonnet",
+    "picked_up_at": null,
+    "prompt": "## Position\n\nSpec 001 llm-landing-lab. Phase 7 \"US5 Azure deployment\" is complete (11/11); 36 of 45 tasks are done. Stage 2 is tagged. Every claim below is a claim until its probe confirms it.\n\n- Tag `stage-2` is an annotated tag on merge commit d4910d2 and is on the remote. Probe: `git cat-file -t stage-2` prints `tag`; `git rev-parse 'stage-2^{commit}'` starts with d4910d2; `git ls-remote --tags origin stage-2` prints one line.\n- `main` holds PR #6 (T043) and PR #7 (T044 results). Probe: `git fetch origin && git log --oneline -3 origin/main`.\n- Branch `chore/stf-t031` holds the plane export for T031, the phase checkpoint, the run close and this handoff, plus a docs commit by the owner (\"docs: explain ingest, the index, retrieval and conversation memory\", docs/01-basic-rag.md). It may or may not be pushed and merged: the owner must give a go for the push, the PR and the merge. Probe: `git log --oneline origin/main..chore/stf-t031`; `gh pr list --state all --head chore/stf-t031`. If it is not merged, ask the owner before anything else, and do not start Phase 8 on top of an unmerged export without saying so.\n- Azure defaults in `src/hrbot/config.py`: relevance 0.35, domain 0.40. Probe: `grep -n '\"azure\"' src/hrbot/config.py`.\n- The deployed app refuses off-topic questions as `off_topic` (checked 2026-12-21 after deploy run 50920649163, attempt 2). Probe: the \"Try it in Azure\" commands in docs/02-hardening.md with the question \"Who painted the Mona Lisa?\". The resource group may have been torn down since; `az group exists -n rg-stf-llm-landing-lab` tells.\n- Deploy and CI on main were green. Probe: `bash scripts/check_ci.sh`; `gh api 'repos/cjsy2001/llm-landing-lab/actions/workflows/deploy.yml/runs?branch=main&per_page=1' -q '.workflow_runs[0].conclusion'`.\n- `stf_verify 1` was clean (0 absent, no drift, no marker mismatches) and no run is open. Probe: `stf_verify`.\n\nKnown gaps, not fixed:\n- plan.md and research.md still describe three tags, the old OIDC subject, a disabled generated alert rule and a private GHCR package. Changing them goes through stf:spec-lifecycle, not hand edits.\n- The 15 `.trivyignore` reasons were written by the assistant and need the owner's review; all expire 2027-03-01. New base-image CVEs keep turning CI red; a smaller base image was suggested.\n- `scripts/doccheck.py` does not exist yet; `docs/doctest.yaml` now has entries for docs/02-hardening.md.\n- One request right after the last deploy returned \"I don't know.\" for an off-topic question; cause not established (likely the previous revision during the traffic shift).\n- The deploy's scan job can fail in \"Set up job\" when GitHub times out downloading an action; re-running the failed jobs fixed it.\n\nRules that held all session: `main` is protected (PR with `ci-gate` and `gitleaks`); every push, PR, merge and tag push needs the owner's explicit go; teardown and delete commands are run by the owner; ids, tenant and host names are never committed.\n\n## Next step\n\n/stf:implement 1\n\nNext task by file order: T032 (sonnet/high), Phase 8 \"US3 Agentic RAG\": write agent tests for the step cap, tool identity binding, hop traces and a scripted multi-hop case in tests/unit/test_agent.py; `uv run pytest tests/unit/test_agent.py -q` must fail only on missing code. Work on a new branch `feat/001-llm-landing-lab-phase8` cut from an up-to-date `main`.",
+    "prompt_sha256": "67211af70c145bf74d03cc58acb965a23c93bfac8cf65c142a47bfad936c5441",
+    "seq": 1,
+    "skill": "stf:implement",
+    "status": "archived",
+    "updated_at": "2026-12-21T23:26:37Z"
+  },
+  {
+    "archived_reason": null,
+    "continues": "H-020",
+    "created_at": "2026-12-21T23:26:37Z",
+    "effort": "high",
+    "emitted_session": "dd924ad3-9ee1-498c-9c94-2df60e2e76cc",
+    "fresh_session": 1,
+    "invocation": "/stf:spec-lifecycle analyze 1",
+    "local_id": "H-021",
+    "model_tier": "fable",
+    "picked_up_at": null,
+    "prompt": "## Position\n\nSpec 001 llm-landing-lab. Implementation stands at 36 of 45 tasks done; Phase 7 \"US5 Azure deployment\" is complete and tag `stage-2` is on merge commit d4910d2. On 2026-12-21 the owner asked to correct plan.md and research.md, so the plan phase was reopened (D-026) and the lifecycle phase is now `analyze`. The session gate is set: analyze must run in a fresh session. Every claim below is a claim until its probe confirms it.\n\n- Lifecycle phase is `analyze`, gate set by run lifecycle-001-20261221-1. Probe: `stf_get_spec 1`.\n- What changed (D-026, research.md R-20): five tags (project, spec, owner, product_line, environment) in place of three; the immutable federated credential subject `repo:OWNER@<owner id>/REPO@<repo id>:environment:azure-prod`; the generated \"Failure Anomalies\" alert rule is tagged by `scripts/tag_generated.sh`, not disabled; making the GHCR package public is a remedy, not a planned owner step. Probe: `grep -n 'R-20\\|D-026\\|five tags' specs/001-llm-landing-lab/plan.md specs/001-llm-landing-lab/research.md`; `grep -c 'three tags' specs/001-llm-landing-lab/plan.md` prints 0.\n- spec.md was not changed: SC-008 still names the `project`, `spec` and `owner` tags, and five tags satisfy it. tasks.md content was not changed; T030's plan line still mentions the GHCR visibility change (the task is done). Analyze should judge whether either is a finding.\n- Task statuses were not changed by the re-import: 36 done, 9 pending. Probe: `stf_next_task 1` counts; `stf_verify 1`.\n- All of this, plus the plane export for T031, the Phase 7 checkpoint, handoff H-020's successor and a docs commit by the owner (docs/01-basic-rag.md), is on local branch `chore/stf-t031`. It may or may not be pushed and merged; push, PR and merge each need the owner's go. Probe: `git log --oneline origin/main..chore/stf-t031`; `gh pr list --state all --head chore/stf-t031`.\n- No run is open. Probe: `stf_verify 1` openRuns.\n\nKnown gaps, not fixed: the 15 `.trivyignore` reasons need the owner's review (all expire 2027-03-01); `scripts/doccheck.py` does not exist yet; why the GHCR package was public is not established.\n\nRules: `main` is protected (PR with `ci-gate` and `gitleaks`); every push, PR, merge and tag push needs the owner's explicit go; teardown and delete commands are run by the owner; ids, tenant and host names are never committed.\n\n## Next step\n\n/stf:spec-lifecycle analyze 1\n\nRun the six read-only passes over spec.md, plan.md, research.md and tasks.md, write `analysis/cross-artifact-analysis-<date>.md`, and advance the analyze phase only if the score is 80 or more with no High finding. Give particular attention to whether the D-026 corrections are consistent across plan.md, research.md, tasks.md and the code that is already on `main`. After analyze passes, the route is `/stf:implement 1`, whose next task is T032 (sonnet/high), the first of Phase 8 \"US3 Agentic RAG\", on a new branch `feat/001-llm-landing-lab-phase8` cut from an up-to-date `main`.",
+    "prompt_sha256": "fd389e18f6c466f00c60283cf32271b72eb1877f495aee551d98a823b2d55875",
+    "seq": 1,
+    "skill": "stf:spec-lifecycle",
+    "status": "sent",
+    "updated_at": "2026-12-21T23:26:37Z"
   }
 ]

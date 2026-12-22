@@ -3,7 +3,8 @@
 > seq: 001 · llm-landing-lab · phase: plan · 2026-11-09 · revised 2026-12-04 after
 > analysis/cross-artifact-analysis-2026-12-04.md (see R-17) and 2026-12-06 after
 > analysis/cross-artifact-analysis-2026-12-04-2.md (see R-18) and 2026-12-07 after
-> analysis/cross-artifact-analysis-2026-12-06.md (see R-19)
+> analysis/cross-artifact-analysis-2026-12-06.md (see R-19) and 2026-12-21 after the first Azure deployment
+> (see R-20, D-026)
 >
 > This file is frozen once the plan phase is complete. Verification tasks record their results in
 > [verification.md](verification.md) (R-18); where an older sentence below says a task "records it here", read
@@ -166,8 +167,8 @@ is pushed to **GitHub Container Registry** (public, the repo is public) and depl
   `--build-arg PYTHON_IMAGE=python:3.12.16-slim-trixie@sha256:…`; the digest is written to an image label.
   The uv image is handled the same way with `ARG UV_IMAGE` (default `ghcr.io/astral-sh/uv:0.13.7`), resolved to
   a digest in the deploy job (revised 2026-12-06, L26).
-- *Package visibility (M9).* A package pushed to GHCR for the first time is expected to be private (A-022); the
-  owner makes it public once, between the `image` and `app` jobs of the first deploy.
+- *Package visibility (M9).* A package pushed to GHCR for the first time is expected to be private (A-022).
+  In this lab it was public without an owner step, so the step is a remedy only (revised 2026-12-21, R-20).
 
 **Alternatives.** Distroless `gcr.io/distroless/python3-debian13`: its Python minor is not stated in the README
 (likely not 3.12; [distroless](https://github.com/GoogleContainerTools/distroless)). Chainguard Python: free-tier
@@ -275,7 +276,9 @@ state. This gives a real apply order (platform → image → app) without `-targ
 
 **Decision.** `azure/login@<sha> # v3.1.0` with `client-id`, `tenant-id`, `subscription-id` from GitHub
 **secrets**, `permissions: id-token: write, contents: read`. The deploy job runs in GitHub environment
-`azure-prod`; the federated credential subject is `repo:cjsy2001/llm-landing-lab:environment:azure-prod`.
+`azure-prod`; the federated credential subject is the immutable form
+`repo:OWNER@<owner id>/REPO@<repo id>:environment:azure-prod` (revised 2026-12-21, R-20; the form without ids,
+`repo:cjsy2001/llm-landing-lab:environment:azure-prod`, is refused for this repository).
 
 **Rationale.** azure/login is on v3 (README uses `@v3`; latest v3.1.0) and needs those three inputs plus
 `id-token: write` ([azure/login](https://github.com/Azure/login)). Federated credential: issuer
@@ -594,6 +597,47 @@ pathname`, exit 128 (reproduced in the third analysis). One call per path.
 
 ---
 
+## R-20 Changes after the first Azure deployment <!-- Source: D-026, verification.md -->
+
+Facts in this section were observed on **2026-12-14 to 2026-12-21**, in the deploys of Phase 7 (T030, T043).
+The owner asked for these corrections on 2026-12-21; the plan phase was reopened for them (D-026). Each
+replaces a statement of an earlier section, which is marked where it stands.
+
+**Five tags (corrects the three tags of plan § Azure resources; M6).** The first subscription that was tried
+enforces tag policies: bootstrap was denied until its resources carried `product_line` and `environment`. The
+owner gave the values `central` and `development` on 2026-12-14. The lab was then deployed to another
+subscription, which has no such policy, and keeps the two tags so that it can run in either. Bootstrap takes
+`--product-line` and `--environment`; `infra/platform` and `infra/app` have variables of the same names;
+`tests/iac` and `scripts/smoke.sh` check all five. Observed: smoke check 5 of 6 passes on every resource of the
+group (deploy run 50911685862).
+
+**Immutable OIDC subject (corrects R-11).** The first deploy failed at `azure/login` with `AADSTS700213`: the
+token's subject did not match `repo:cjsy2001/llm-landing-lab:environment:azure-prod`. A repository created
+after 2026-07-15 presents an immutable subject that carries the owner id and the repository id:
+`repo:OWNER@<owner id>/REPO@<repo id>:environment:NAME`
+([OIDC reference](https://docs.github.com/en/actions/reference/security/oidc), "Immutable subject claims").
+Bootstrap reads both ids from `https://api.github.com/repos/<owner>/<repo>` and builds the subject; the ids are
+public and are not committed. Observed: `azure/login` succeeds in every deploy since.
+
+**Generated alert rule (applies and narrows the A-023 fallback).** A-023 failed in T006 and its fallback said
+"Terraform manages or disables" such resources. Disabling was tried: with
+`application_insights { disable_generated_rule = true }` the provider writes to the rule, which is linked to
+the action group "Application Insights Smart Detection" outside the resource group, and the deploy identity got
+`403 LinkedAuthorizationFailed`. A role outside the group would break the scope rule of R-15, so the setting is
+not used. `scripts/tag_generated.sh` copies the resource group's tags onto every untagged
+`microsoft.alertsmanagement/smartDetectorAlertRules` resource with `az tag update --operation Merge`, after each
+apply. Limit: Azure creates the rule some minutes after the component (about 15 in the first deploy), so after
+a deploy onto an empty group the rule is untagged until the next deploy; SC-008 is checked by the smoke step,
+which then does not see the rule yet.
+
+**GHCR package visibility (corrects R-06 "Package visibility", M9).** A-022 was verified from GitHub's
+documentation in T006 ("When you first publish a package, the default visibility is private"). In this lab the
+package `ghcr.io/cjsy2001/llm-landing-lab` was anonymously pullable after the first `image` job, and the first
+`app` job pulled it, without any owner action. Why it was public is not established; that is an
+**Assumption** left open, not a fact about GHCR. The owner step is therefore removed from the plan and kept as a
+remedy: if `app` cannot pull the image, the visibility is changed on the package's own settings page
+(`https://github.com/users/<owner>/packages/container/<name>/settings`), not in the repository settings.
+
 ## Assumptions (new in plan; each is verified by the named task before use)
 
 The task records `verified`, `failed` or `replaced` for each id in verification.md. When an assumption fails,
@@ -615,7 +659,7 @@ the fallback written in its row is applied and noted there; these rows are not e
 | A-020 | The Azure CLI can get a user token for the API once bootstrap pre-authorizes the CLI's public client id for scope `ask` (the id is read from Microsoft's docs in T006, not from memory). Fallback: bootstrap creates a small public client app registration for readers. | T006 |
 | A-021 | Container Apps has no setting for dropped capabilities or `no-new-privileges`; what its sandbox enforces is read from the docs. The result is recorded in verification.md and docs/02. | T006 |
 | A-022 | A package pushed to GHCR for the first time is private, and its visibility is changed by the owner in the package settings. | T006 |
-| A-023 | Application Insights and Container Apps create no untagged companion resources in the RG. If they do, Terraform manages or disables them so SC-008 holds. | T006 |
+| A-023 | Application Insights and Container Apps create no untagged companion resources in the RG. If they do, Terraform manages or disables them so SC-008 holds. Failed in T006; the generated alert rule is tagged by `scripts/tag_generated.sh` instead (R-20). | T006 |
 | A-024 | The default tenant policy accepts `api://<app client id>` as an identifier URI. | T006 |
 | A-025 | `az cognitiveservices account purge -l eastus2 -g <rg> -n <name>` purges an account that was deleted while its resource group still exists, and the name is then free at once. Fallback: none needed for correctness; if the purge is refused, the next deploy waits 48 hours, and T043 records that. | T006 (`az cognitiveservices account purge --help` and the purge page), proven in T043 |
 | A-026 | `az monitor log-analytics workspace delete --force true` succeeds while App Insights and the Container Apps environment still point at the workspace. Fallback: teardown deletes those two first. | T006, proven in T043 |

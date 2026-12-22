@@ -18,9 +18,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "TFENV_TERRAFORM_VERSION=1.17.1 terraform version",
+    "tests_command": "`terraform version` prints `Terraform v1.17.1`",
     "title": "Install Terraform 1.17.1 locally from the HashiCorp apt repo",
-    "updated_at": "2026-12-07T18:17:36Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -42,9 +42,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "uv sync --locked && uv run python -c \"import hrbot\" && uv run ruff check . && uv run pytest -q",
+    "tests_command": "`uv sync --locked && uv run python -c \"import hrbot\" && uv run ruff check . && uv run pytest -q` (0 tests collected is OK)",
     "title": "Scaffold the uv project in pyproject.toml, .python-version and src/hrbot/__init__.py",
-    "updated_at": "2026-12-07T17:39:05Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -65,9 +65,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "make help; make doctor; make shellcheck; grep -cE '(shellcheck|yq)[^ ]*@sha256:' Makefile; git check-ignore -q <paths>; make gitleaks",
+    "tests_command": "`make help` lists every target named in plan.md § Repository layout; `make doctor` exits 0; `make shellcheck` exits 0; `grep -cE '(shellcheck|yq)[^ ]*@sha256:' Makefile` prints 2 or more; `for f in data/index/hr-stub.sqlite eval/reports/x.json plan.json; do git check-ignore -q \"$f\" || exit 1; done` exits 0 (one path per call) and `git check-ignore -q eval/reports/latest-rag.json` exits 1; `make gitleaks` is clean",
     "title": "Add Makefile targets, .env.example and .gitignore entries",
-    "updated_at": "2026-12-07T18:17:43Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -88,9 +88,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "bash scripts/check_workflows.sh (repo and CW_* temp fixtures); make shellcheck; for f in .github/workflows/secrets.yml Makefile .githooks/pre-commit; do grep -q 'gitleaks:v8.30.1@sha256:' \"$f\" || exit 1; done; make gitleaks",
+    "tests_command": "`bash scripts/check_workflows.sh` exits 0; it exits 1 on a temp copy of a workflow with `uses: actions/checkout@v4`, on a temp copy of `ci.yml` with an extra job that `ci-gate` does not need, on a temp workflow with a trivy-action step that has no `version:`, and on a temp `.trivyignore` with each of: an id without `exp:`, an id without a reason line, an expiry 120 days ahead; it exits 0 on a temp `.trivyignore` with one well-formed entry 30 days ahead; `make shellcheck` exits 0; `for f in .github/workflows/secrets.yml Makefile .githooks/pre-commit; do grep -q 'gitleaks:v8.30.1@sha256:' \"$f\" || exit 1; done` exits 0; `make gitleaks` is clean",
     "title": "Add .github/workflows/ci.yml with lint, test and ci-gate jobs, scripts/check_workflows.sh, and re-pin the gitleaks action and image",
-    "updated_at": "2026-12-07T17:51:44Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -111,9 +111,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "grep -E '^\\| (A-010|A-011|A-017) ' specs/001-llm-landing-lab/verification.md | grep -c pending; for f in plan.md research.md; do grep -q \"$(sha256sum < specs/001-llm-landing-lab/$f | cut -d' ' -f1)\" .stf/export/specs.json || exit 1; done",
+    "tests_command": "`grep -E '^\\| (A-010|A-011|A-017) ' specs/001-llm-landing-lab/verification.md | grep -c pending` prints 0; the Values rows for the † prices, the chat price, the Trivy version and the azure-monitor-opentelemetry version each have a status other than `pending`, a date and a source; `for f in plan.md research.md; do grep -q \"$(sha256sum < specs/001-llm-landing-lab/$f | cut -d' ' -f1)\" .stf/export/specs.json || exit 1; done` exits 0 (the frozen files still have the hashes the plane recorded)",
     "title": "Re-query Azure prices and package versions and record them in specs/001-llm-landing-lab/verification.md",
-    "updated_at": "2026-12-07T18:17:50Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -135,9 +135,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "grep -cE '^\\| A-0(09|1[2-68-9]|2[0-79]|3[0-4]) ' specs/001-llm-landing-lab/verification.md; grep -E '^\\| A-0(09|1[2-68-9]|2[0-79]|3[0-4]) ' specs/001-llm-landing-lab/verification.md | grep -c pending; for f in plan.md research.md; do grep -q \"$(sha256sum < specs/001-llm-landing-lab/$f | cut -d' ' -f1)\" .stf/export/specs.json || exit 1; done",
+    "tests_command": "`grep -cE '^\\| A-0(09|1[2-68-9]|2[0-79]|3[0-4]) ' specs/001-llm-landing-lab/verification.md` prints 22 and `grep -E '^\\| A-0(09|1[2-68-9]|2[0-79]|3[0-4]) ' specs/001-llm-landing-lab/verification.md | grep -c pending` prints 0, and every such row has a source; the A-021 row states what Container Apps enforces for capabilities and `no-new-privileges`; the quota and CLI client id rows are filled; `for f in plan.md research.md; do grep -q \"$(sha256sum < specs/001-llm-landing-lab/$f | cut -d' ' -f1)\" .stf/export/specs.json || exit 1; done` exits 0 (the frozen files still have the hashes the plane recorded)",
     "title": "Verify Azure assumptions A-009, A-012 to A-016, A-018 to A-027 and A-029 to A-034 in specs/001-llm-landing-lab/verification.md",
-    "updated_at": "2026-12-07T18:15:06Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -160,9 +160,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "uv run pytest tests/unit -q",
+    "tests_command": "`uv run pytest tests/unit -q` fails only on missing implementations",
     "title": "Write unit tests for config, the stub provider and the vector store in tests/unit/",
-    "updated_at": "2026-12-07T20:16:02Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -183,9 +183,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "uv run pytest tests/unit/test_stub_provider.py tests/unit/test_config.py -q",
+    "tests_command": "`uv run pytest tests/unit/test_stub_provider.py tests/unit/test_config.py -q`, including a test that every variable of the two settings tables in plan.md § Azure resources is a field of `Settings` with the listed default",
     "title": "Implement config and the provider interface in src/hrbot/config.py and src/hrbot/providers/",
-    "updated_at": "2026-12-07T20:18:38Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -207,9 +207,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "uv run pytest tests/unit/test_store.py -q",
+    "tests_command": "`uv run pytest tests/unit/test_store.py -q`",
     "title": "Implement the SQLite vector store in src/hrbot/index/store.py",
-    "updated_at": "2026-12-07T20:20:08Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -232,9 +232,9 @@
     "seq": 1,
     "status": "done",
     "story": null,
-    "tests_command": "uv run python scripts/check_data.py",
+    "tests_command": "`uv run python scripts/check_data.py` (every expected source exists, hop counts valid, exactly 10 `dev` cases, no expected source under a `_` directory, no email/phone patterns outside an allowlist)",
     "title": "Author the synthetic corpus, planted injection docs, mock HR data, eval set and scripts/check_data.py",
-    "updated_at": "2026-12-07T20:22:01Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -256,9 +256,9 @@
     "seq": 1,
     "status": "done",
     "story": "US2",
-    "tests_command": "uv run pytest tests/unit/test_chunk.py tests/integration/test_ingest_idempotent.py -q; grep -E '^\\| pypdf' specs/001-llm-landing-lab/verification.md | grep -c pending",
+    "tests_command": "`uv run pytest tests/unit/test_chunk.py tests/integration/test_ingest_idempotent.py -q` fails only on missing code; `grep -E '^\\| pypdf' specs/001-llm-landing-lab/verification.md | grep -c pending` prints 0",
     "title": "Check the pypdf 7.0.0 changelog and write ingest tests in tests/unit/test_chunk.py and tests/integration/test_ingest_idempotent.py",
-    "updated_at": "2026-12-07T20:45:16Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -280,9 +280,9 @@
     "seq": 1,
     "status": "done",
     "story": "US2",
-    "tests_command": "uv run pytest tests/unit/test_chunk.py tests/integration/test_ingest_idempotent.py -q && make ingest && make ingest && uv run python -c \"import sqlite3; print(sqlite3.connect('data/index/hr-stub.sqlite').execute('select count(*) from documents where substr(id, 1, 1) = char(95)').fetchone()[0])\"",
+    "tests_command": "`uv run pytest tests/unit/test_chunk.py tests/integration/test_ingest_idempotent.py -q` and `make ingest` twice prints `added=0` the second time and leaves `data/index/hr-stub.sqlite`; `uv run python -c \"import sqlite3; print(sqlite3.connect('data/index/hr-stub.sqlite').execute('select count(*) from documents where substr(id, 1, 1) = char(95)').fetchone()[0])\"` prints 0 (no document id starts with an underscore)",
     "title": "Implement ingest in src/hrbot/ingest/ and the hrbot ingest command in src/hrbot/cli.py",
-    "updated_at": "2026-12-07T20:46:17Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -305,9 +305,9 @@
     "seq": 1,
     "status": "done",
     "story": "US1",
-    "tests_command": "uv run pytest -q",
+    "tests_command": "`uv run pytest -q` fails only on missing code",
     "title": "Write tests for retrieval, citations, the I-don't-know path, memory, the principal and the API in tests/",
-    "updated_at": "2026-12-07T22:10:14Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -329,9 +329,9 @@
     "seq": 1,
     "status": "done",
     "story": "US1",
-    "tests_command": "uv run pytest tests/unit/test_rag.py -q",
+    "tests_command": "`uv run pytest tests/unit/test_rag.py -q`",
     "title": "Implement retrieval and grounded answering in src/hrbot/rag/",
-    "updated_at": "2026-12-07T22:12:34Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -352,9 +352,9 @@
     "seq": 1,
     "status": "done",
     "story": "US1",
-    "tests_command": "uv run pytest tests/unit/test_memory.py -q",
+    "tests_command": "`uv run pytest tests/unit/test_memory.py -q`",
     "title": "Implement conversation memory in src/hrbot/memory/conversation.py",
-    "updated_at": "2026-12-07T22:11:47Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -376,9 +376,9 @@
     "seq": 1,
     "status": "done",
     "story": "US1",
-    "tests_command": "uv run pytest tests/integration tests/unit/test_principal.py -q",
+    "tests_command": "`uv run pytest tests/integration tests/unit/test_principal.py -q` including `test_local_smoke.py` (SC-001), a test that `/healthz` returns `\"env\":\"local\"` by default, a test that `/openapi.json` is 404 with `ENV=azure`, and the 401 and 422 tests of T013",
     "title": "Implement the trace model, the principal and the HTTP API in src/hrbot/telemetry/trace.py and src/hrbot/api/",
-    "updated_at": "2026-12-07T22:15:26Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -400,9 +400,9 @@
     "seq": 1,
     "status": "done",
     "story": "US1",
-    "tests_command": "make test && make lint && make shellcheck && make smoke-local && grep -c '04-results.md' docs/01-basic-rag.md",
+    "tests_command": "`make test && make lint` pass; `make shellcheck` exits 0; with no server running, `make smoke-local` exits 0, prints at least one citation and leaves no `uvicorn` process behind; `grep -c '04-results.md' docs/01-basic-rag.md` prints 0",
     "title": "Wire make run, make test, make lint and make smoke-local, write scripts/smoke_local.sh, docs/00-architecture.md and docs/01-basic-rag.md",
-    "updated_at": "2026-12-07T22:20:24Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -423,9 +423,9 @@
     "seq": 1,
     "status": "done",
     "story": "US1",
-    "tests_command": "git tag -l 'stage-*' && git checkout stage-1 && make test && make smoke-local",
+    "tests_command": "`git tag -l 'stage-*'` lists `stage-1`; `git checkout stage-1 && make test && make smoke-local` passes",
     "title": "Open the stage 1 pull request and tag stage-1 after its merge",
-    "updated_at": "2026-12-07T23:21:00Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -446,9 +446,9 @@
     "seq": 1,
     "status": "done",
     "story": "US4",
-    "tests_command": "uv run pytest tests/unit/test_eval.py -q",
+    "tests_command": "`uv run pytest tests/unit/test_eval.py -q` fails only on missing code",
     "title": "Write tests for eval metrics, judge parsing, the report schema and scripts/check_eval.py in tests/unit/test_eval.py",
-    "updated_at": "2026-12-07T23:30:15Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -469,9 +469,9 @@
     "seq": 1,
     "status": "done",
     "story": "US4",
-    "tests_command": "uv run pytest tests/unit/test_eval.py -q && make eval MODE=rag LIMIT=10 && uv run python scripts/check_eval.py --schema-only eval/reports/stub/latest-rag.json",
+    "tests_command": "`uv run pytest tests/unit/test_eval.py -q` and `make eval MODE=rag LIMIT=10 && uv run python scripts/check_eval.py --schema-only eval/reports/stub/latest-rag.json` exits 0",
     "title": "Implement the eval harness, the hrbot eval command, scripts/check_eval.py and the stub baseline",
-    "updated_at": "2026-12-07T23:36:21Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -493,9 +493,9 @@
     "seq": 1,
     "status": "done",
     "story": "US4",
-    "tests_command": "uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit \"$(uv run python -c 'import json;print(json.load(open(\"eval/baselines.json\"))[\"stub_rag_hit_limit10\"])')\" eval/reports/stub/latest-rag.json && bash scripts/check_workflows.sh",
+    "tests_command": "`uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit \"$(uv run python -c 'import json;print(json.load(open(\"eval/baselines.json\"))[\"stub_rag_hit_limit10\"])')\" eval/reports/stub/latest-rag.json` exits 0; `bash scripts/check_workflows.sh` exits 0",
     "title": "Add the smoke-eval job to .github/workflows/ci.yml",
-    "updated_at": "2026-12-07T23:37:13Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -517,9 +517,9 @@
     "seq": 1,
     "status": "done",
     "story": "US6",
-    "tests_command": "uv run python scripts/check_data.py  # exit 0; with --domain-set <copy whose on_topic question contains a keyword> exit 1",
+    "tests_command": "`uv run python scripts/check_data.py` exits 0; it exits 1 on a temp copy of the set in which one `on_topic` question contains a listed keyword",
     "title": "Author the HR keyword list in src/hrbot/guardrails/hr_keywords_v1.txt and the domain set in eval/sets/domain-v1.jsonl, and extend scripts/check_data.py",
-    "updated_at": "2026-12-08T20:17:51Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -540,9 +540,9 @@
     "seq": 1,
     "status": "done",
     "story": "US6",
-    "tests_command": "uv run pytest tests/injection tests/unit/test_guardrails.py -q  # fails only on missing code",
+    "tests_command": "`uv run pytest tests/injection tests/unit/test_guardrails.py -q` fails only on missing code",
     "title": "Write the prompt-injection, domain and PII test suites in tests/injection/ and tests/unit/test_guardrails.py",
-    "updated_at": "2026-12-08T20:07:15Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -563,9 +563,9 @@
     "seq": 1,
     "status": "done",
     "story": "US6",
-    "tests_command": "uv run pytest tests/injection tests/unit/test_guardrails.py -q && make domain-check && uv run python scripts/check_eval.py --domain eval/reports/stub/latest-domain.json --max-on-topic-refused 0 --max-off-topic-answered 0 --min-off-topic-refused 0.5 && make eval MODE=rag LIMIT=10 && uv run python scripts/check_eval.py --schema-only --max-refused 0 eval/reports/stub/latest-rag.json",
+    "tests_command": "`uv run pytest tests/injection tests/unit/test_guardrails.py -q` passes 100 %; `make domain-check && uv run python scripts/check_eval.py --domain eval/reports/stub/latest-domain.json --max-on-topic-refused 0 --max-off-topic-answered 0 --min-off-topic-refused 0.5` exits 0; `make eval MODE=rag LIMIT=10 && uv run python scripts/check_eval.py --schema-only --max-refused 0 eval/reports/stub/latest-rag.json` exits 0 (the guardrails refuse no eval case)",
     "title": "Implement guardrails in src/hrbot/guardrails/ and wire them into the API, RAG, memory and telemetry",
-    "updated_at": "2026-12-08T20:29:39Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -587,9 +587,9 @@
     "seq": 1,
     "status": "done",
     "story": "US6",
-    "tests_command": "uv run pytest tests/unit/test_azure_provider.py tests/integration/test_provider_failures.py -q",
+    "tests_command": "`uv run pytest tests/unit/test_azure_provider.py -q` (httpx mock transport covering all three filter outcomes and the temperature parameter, no network)",
     "title": "Implement the Azure OpenAI provider in src/hrbot/providers/azure_openai.py",
-    "updated_at": "2026-12-08T20:29:59Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -610,9 +610,9 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "uv run pytest tests/unit/test_otel.py -q && uv sync --locked",
+    "tests_command": "`uv run pytest tests/unit/test_otel.py -q` and `uv sync --locked`",
     "title": "Write tests for and implement the OpenTelemetry export in src/hrbot/telemetry/otel.py",
-    "updated_at": "2026-12-14T23:30:34Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -633,9 +633,9 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "docker build -t hrbot:dev . && docker run --rm hrbot:dev id -u; docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 8000:8000 hrbot:dev (curl /healthz); docker build --build-arg UV_IMAGE=ghcr.io/astral-sh/uv:0.13.7 -t hrbot:dev .; bash scripts/check_workflows.sh",
+    "tests_command": "`docker build -t hrbot:dev . && docker run --rm hrbot:dev id -u` prints `10001`; `docker run --rm --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 8000:8000 hrbot:dev` serves `/healthz` 200; `docker build --build-arg UV_IMAGE=ghcr.io/astral-sh/uv:0.13.7 -t hrbot:dev .` succeeds; `bash scripts/check_workflows.sh` exits 0",
     "title": "Write the Dockerfile and .dockerignore and add the image job to .github/workflows/ci.yml",
-    "updated_at": "2026-12-15T00:02:44Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -656,9 +656,9 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "bash scripts/check_workflows.sh; grep -n 'id-token' .github/workflows/ci.yml; make scan",
+    "tests_command": "`bash scripts/check_workflows.sh` exits 0 (it also checks the `Makefile` digests); `grep -n 'id-token' .github/workflows/ci.yml` finds nothing; `make scan` exits 0",
     "title": "Add the deps job to .github/workflows/ci.yml and wire make scan",
-    "updated_at": "2026-12-15T00:06:24Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -680,9 +680,9 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "make shellcheck; scripts/bootstrap.sh --dry-run --alert-email a@example.invalid; LLMLAB_FALLBACKS_FILE=<temp file with a018> scripts/bootstrap.sh --dry-run --alert-email a@example.invalid; PATH=<no az> scripts/teardown.sh --dry-run; test -f infra/fallbacks.txt; grep -c 'make teardown' README.md; git grep -n 'a@example.invalid' -- scripts README.md",
+    "tests_command": "`make shellcheck` exits 0; `scripts/bootstrap.sh --dry-run --alert-email a@example.invalid` prints every `az` command without running it, its `az group create`, `az storage account create` and `az identity create` lines each carry `--tags`, and it prints `az ad sp create`; with `a018` in a temp copy of the fallback file the dry run prints an `az identity create` for `id-llmlab-app` and no RBAC Administrator assignment; with `az` removed from `PATH`, `scripts/teardown.sh --dry-run` exits 0 and prints, in this order, `az monitor log-analytics workspace delete` with `--force`, `az cognitiveservices account delete`, `az cognitiveservices account purge`, `az group delete`, the app registration delete, `az group exists` and `az cognitiveservices account list-deleted`; `test -f infra/fallbacks.txt`; `grep -c 'make teardown' README.md` prints 1 or more; `git grep -n 'a@example.invalid' -- scripts README.md` prints nothing",
     "title": "Write scripts/bootstrap.sh and scripts/teardown.sh and add the teardown and idle-cost lines to README.md",
-    "updated_at": "2026-12-15T00:11:11Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -704,9 +704,9 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "for d in infra/platform infra/app; do terraform -chdir=$d fmt -check && terraform -chdir=$d init -backend=false -lockfile=readonly && terraform -chdir=$d validate; done; uv run pytest tests/iac -q; bash scripts/check_workflows.sh",
+    "tests_command": "`for d in infra/platform infra/app; do terraform -chdir=$d fmt -check && terraform -chdir=$d init -backend=false -lockfile=readonly && terraform -chdir=$d validate; done`; `uv run pytest tests/iac -q` passes, including cases where each root's fixture with one required resource type removed fails, the app fixture with `ENV=local` fails, the platform fixture with a subscription-scope role assignment fails, the platform fixture whose `openai_endpoint` output is a bare hostname fails, and with `--fallback a018` a platform fixture without `id-llmlab-app` and with no role assignment passes while one with a role assignment fails; `grep -rnoE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' tests/iac infra --exclude=public-ids.txt | grep -v 00000000-0000-0000-0000-000000000000 | grep -vFf <(grep -oE '[0-9a-f]{8}-[0-9a-f-]{27}' infra/public-ids.txt)` prints nothing; `bash scripts/check_workflows.sh` exits 0",
     "title": "Write the Terraform roots infra/platform and infra/app with lockfiles, the IaC assertions in tests/iac/ and the iac job in .github/workflows/ci.yml",
-    "updated_at": "2026-12-15T00:22:17Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -727,9 +727,9 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "make shellcheck; scripts/protect.sh --dry-run; grep -E '^\\| A-028 ' specs/001-llm-landing-lab/verification.md | grep -c pending",
+    "tests_command": "`make shellcheck` exits 0; `scripts/protect.sh --dry-run` prints the `gh api` calls and a payload whose `required_status_checks` contexts are exactly `ci-gate` and `gitleaks`; `grep -E '^\\| A-028 ' specs/001-llm-landing-lab/verification.md | grep -c pending` prints 0",
     "title": "Write scripts/protect.sh for the main ruleset and the azure-prod environment",
-    "updated_at": "2026-12-15T00:24:14Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -752,9 +752,9 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "make shellcheck && bash scripts/check_workflows.sh && bash scripts/check_ci.sh && uv run pytest -q",
+    "tests_command": "`make shellcheck` exits 0; `bash scripts/check_workflows.sh` exits 0, and it now also checks, with the yq container, that in `deploy.yml` the `scan` job has no `azure/login` step and no `id-token` permission, `app` lists `scan` in `needs`, both `platform` and `app` run `pytest tests/iac` before `terraform apply`, the Trivy step sets `version:`, `workflow_dispatch` is a trigger and `cancel-in-progress` is `false`; it exits 1 on a temp copy of `deploy.yml` in which `scan` has an `azure/login` step; the snippet that turns `infra/fallbacks.txt` into the `-var` and `--fallback` arguments prints an empty list for the default file and `[\"a018\"]` plus `--fallback a018` for a temp file with that value; `make -n deploy` prints the `gh workflow run` command",
     "title": "Write .github/workflows/deploy.yml, scripts/smoke.sh and scripts/check_ci.sh",
-    "updated_at": "2026-12-15T00:32:15Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -777,9 +777,9 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "gh api repos/cjsy2001/llm-landing-lab/actions/runs/50890642279/jobs; gh api repos/cjsy2001/llm-landing-lab/rulesets --jq '.[].name'; bash scripts/check_ci.sh; az resource list -g rg-stf-llm-landing-lab --query \"[?tags.project==null || tags.spec==null || tags.owner==null]\" -o tsv; az monitor app-insights query --app appi-llmlab -g rg-stf-llm-landing-lab --analytics-query \"requests | where timestamp > ago(30m) | count\"",
+    "tests_command": "the deploy run is green with both `pytest tests/iac` steps, `scan` and the smoke step executed; `gh api repos/cjsy2001/llm-landing-lab/rulesets --jq '.[].name'` lists the ruleset; `bash scripts/check_ci.sh` exits 0; `az resource list -g rg-stf-llm-landing-lab --query \"[?tags.project==null || tags.spec==null || tags.owner==null]\" -o tsv` prints nothing; `az monitor app-insights query --app appi-llmlab -g rg-stf-llm-landing-lab --analytics-query \"requests | where timestamp > ago(30m) | count\" --query \"tables[0].rows[0][0]\" -o tsv` prints 1 or more (or the A-030 fallback)",
     "title": "Open the stage 2 pull request, run the bootstrap and protection, and make the first deploy",
-    "updated_at": "2026-12-21T20:28:50Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -801,9 +801,9 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "az group exists -n rg-stf-llm-landing-lab; az cognitiveservices account list-deleted --query \"[?starts_with(name, 'oai-llmlab-')]\" -o tsv; gh api repos/cjsy2001/llm-landing-lab/actions/runs/50911685862/jobs; grep -E '^\\| A-0(25|26|27|34) ' specs/001-llm-landing-lab/verification.md | grep -c 'T043:'",
+    "tests_command": "after teardown `az group exists -n rg-stf-llm-landing-lab` prints `false` and `az cognitiveservices account list-deleted --query \"[?starts_with(name, 'oai-llmlab-')]\" -o tsv` prints nothing; the `deploy.yml` run started by `make deploy` is green; `grep -E '^\\| A-0(25|26|27|34) ' specs/001-llm-landing-lab/verification.md | grep -c 'T043:'` prints 4 and `grep -E '^\\| A-0(25|26|27|34) ' specs/001-llm-landing-lab/verification.md | grep -c pending` prints 0",
     "title": "Rehearse the teardown and deploy again",
-    "updated_at": "2026-12-21T22:21:41Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
@@ -826,32 +826,32 @@
     "seq": 1,
     "status": "done",
     "story": "US5",
-    "tests_command": "uv run python scripts/check_eval.py --subset single --min-hit 0.80 --max-refused 0 --max-p95-ms 8000 eval/reports/latest-rag.json && uv run python scripts/check_eval.py --domain eval/reports/latest-domain.json --max-on-topic-refused 0 --max-off-topic-answered 0 --min-off-topic-refused 0.5 && grep -c 'stage-2' docs/02-hardening.md && grep -c 'measured with the stage 2 code' docs/01-basic-rag.md",
+    "tests_command": "`uv run python scripts/check_eval.py --subset single --min-hit 0.80 --max-refused 0 --max-p95-ms 8000 eval/reports/latest-rag.json` exits 0; `uv run python scripts/check_eval.py --domain eval/reports/latest-domain.json --max-on-topic-refused 0 --max-off-topic-answered 0 --min-off-topic-refused 0.5` exits 0; `grep -c 'stage-2' docs/02-hardening.md` prints 1 or more; `grep -c 'measured with the stage 2 code' docs/01-basic-rag.md` prints 1 or more",
     "title": "Run the Azure eval and domain check, tune the Azure thresholds and write docs/02-hardening.md",
-    "updated_at": "2026-12-21T22:44:30Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-21T23:21:56Z",
     "effort": "low",
     "execution_plan": "owner: approves the commit, the PR and the tag push, and merges. PR with `eval/reports/latest-rag.*`, `eval/reports/latest-domain.json`, the two tuned thresholds, `docs/02-hardening.md` and the numbers in `docs/01-basic-rag.md`; after the merge and its green deploy, annotated tag `stage-2` on the merged commit",
     "local_id": "T031",
     "model_tier": "haiku",
     "objective": "stage 2 is runnable from its tag and the tag carries the Azure numbers (D-016)",
     "ordinal": 36,
-    "output": null,
+    "output": "Results PR #7 (reports, tuned thresholds, docs/02-hardening.md, numbers in docs/01-basic-rag.md) opened with 8 green checks and merged on the owner's go; main at d4910d2. Deploy run 50920649163: attempt 1 failed closed in the scan job's setup (GitHub timed out downloading the hadolint action, app job skipped); failed jobs re-run, attempt 2 green on all four jobs. check_ci.sh exit 0 on d4910d2. Live app after the deploy: off-topic question refused as off_topic (5 requests), vacation question answered with 1 citation, injection refused; one request right after the deploy still returned \"I don't know.\" (cause not established, likely the previous revision during the traffic shift). Annotated tag stage-2 created on d4910d2 and pushed on the owner's go (git cat-file -t stage-2 = tag; ls-remote shows refs/tags/stage-2). On the tagged commit, in a separate worktree: make test 641 passed, make smoke-local ok (2 citations); git show stage-2:eval/reports/latest-rag.json (git_sha 758642a) and stage-2:eval/reports/latest-domain.json (thresholds 0.4 / 0.35) exist.",
     "parallel": 0,
     "phase": "Phase 7: US5 Azure deployment",
     "requirements": [
       "FR-018"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261221-2",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US5",
     "tests_command": "`git checkout stage-2 && make test && make smoke-local` passes; `git show stage-2:eval/reports/latest-rag.json` and `git show stage-2:eval/reports/latest-domain.json` exist",
     "title": "Open the stage 2 results pull request and tag stage-2 after its merge",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-21T23:26:17Z"
   },
   {
     "blocked_reason": null,

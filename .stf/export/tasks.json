@@ -928,27 +928,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-22T19:53:36Z",
     "effort": "medium",
     "execution_plan": "read the committed `eval/reports/latest-rag.json` and `latest-agentic.json`, render a comparison table with model ids, prompt versions, corpus hash; header says the file is generated; the output depends only on the two reports (no timestamp), `--out <file>` overrides the output path, and `--check` exits 1 when the file differs from what would be generated",
     "local_id": "T036",
     "model_tier": "sonnet",
     "objective": "the results chapter is generated, never hand-typed",
     "ordinal": 40,
-    "output": null,
+    "output": "Test first: tests/unit/test_gen_results.py (8 tests) failed with the script missing, then passed. scripts/gen_results.py (standard library only) reads the two committed reports and renders docs/04-results.md: a generated-file header, a table of what was measured (run id, git sha, provider, eval set, corpus hash, deployment names, prompt versions, parameters, case counts), a sentence that says whether the two reports are comparable, the per-subset comparison with the difference, the cases whose correctness differs, and reading notes that carry the D-027 caveat. No timestamp or git call; `--out` overrides the path; `--check` writes nothing and exits 1 on drift or a missing file; a bad report or a report of the wrong mode exits 1. The reports hold deployment names, not model ids, so the chapter links to 02-hardening.md for the models. Task commands: cmp of two runs exits 0; `--check` exits 0; `--check --out` on an edited copy exits 1. `uv run pytest -q`: 674 passed; `ruff check --no-cache .` and `mypy` clean.",
     "parallel": 0,
     "phase": "Phase 9: US7 Follow the lab",
     "requirements": [
       "FR-017",
       "FR-019"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261222-3",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US7",
-    "tests_command": "`d=$(mktemp -d) && uv run python scripts/gen_results.py && cp docs/04-results.md \"$d/r1.md\" && uv run python scripts/gen_results.py && cmp \"$d/r1.md\" docs/04-results.md` exits 0; `uv run python scripts/gen_results.py --check` exits 0; after `echo x >> \"$d/r1.md\"`, `uv run python scripts/gen_results.py --check --out \"$d/r1.md\"` exits 1",
+    "tests_command": "d=$(mktemp -d) && uv run python scripts/gen_results.py && cp docs/04-results.md \"$d/r1.md\" && uv run python scripts/gen_results.py && cmp \"$d/r1.md\" docs/04-results.md && uv run python scripts/gen_results.py --check; echo x >> \"$d/r1.md\"; uv run python scripts/gen_results.py --check --out \"$d/r1.md\" (exits 1)",
     "title": "Write scripts/gen_results.py and generate docs/04-results.md",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-22T19:53:36Z"
   },
   {
     "blocked_reason": null,

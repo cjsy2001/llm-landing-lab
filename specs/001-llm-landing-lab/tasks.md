@@ -194,7 +194,7 @@
 
 ## Phase 9: US7 Follow the lab
 
-- [ ] T036 [US7] Write scripts/gen_results.py and generate docs/04-results.md (FR-017, FR-019) {sonnet/medium}
+- [X] T036 [US7] Write scripts/gen_results.py and generate docs/04-results.md (FR-017, FR-019) {sonnet/medium}
   - objective: the results chapter is generated, never hand-typed
   - plan: read the committed `eval/reports/latest-rag.json` and `latest-agentic.json`, render a comparison table with model ids, prompt versions, corpus hash; header says the file is generated; the output depends only on the two reports (no timestamp), `--out <file>` overrides the output path, and `--check` exits 1 when the file differs from what would be generated
   - tests: `d=$(mktemp -d) && uv run python scripts/gen_results.py && cp docs/04-results.md "$d/r1.md" && uv run python scripts/gen_results.py && cmp "$d/r1.md" docs/04-results.md` exits 0; `uv run python scripts/gen_results.py --check` exits 0; after `echo x >> "$d/r1.md"`, `uv run python scripts/gen_results.py --check --out "$d/r1.md"` exits 1

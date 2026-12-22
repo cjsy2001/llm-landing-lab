@@ -194,26 +194,26 @@
 
 ## Phase 9: US7 Follow the lab
 
-- [ ] T036 [US7] Write scripts/gen_results.py and generate docs/04-results.md (FR-017, FR-019) {sonnet/medium}
+- [X] T036 [US7] Write scripts/gen_results.py and generate docs/04-results.md (FR-017, FR-019) {sonnet/medium}
   - objective: the results chapter is generated, never hand-typed
   - plan: read the committed `eval/reports/latest-rag.json` and `latest-agentic.json`, render a comparison table with model ids, prompt versions, corpus hash; header says the file is generated; the output depends only on the two reports (no timestamp), `--out <file>` overrides the output path, and `--check` exits 1 when the file differs from what would be generated
   - tests: `d=$(mktemp -d) && uv run python scripts/gen_results.py && cp docs/04-results.md "$d/r1.md" && uv run python scripts/gen_results.py && cmp "$d/r1.md" docs/04-results.md` exits 0; `uv run python scripts/gen_results.py --check` exits 0; after `echo x >> "$d/r1.md"`, `uv run python scripts/gen_results.py --check --out "$d/r1.md"` exits 1
-- [ ] T037 [US7] Write scripts/doccheck.py and add the doccheck job to .github/workflows/ci.yml (FR-014, FR-017) {sonnet/medium}
+- [X] T037 [US7] Write scripts/doccheck.py and add the doccheck job to .github/workflows/ci.yml (FR-014, FR-017) {sonnet/medium}
   - objective: every chapter command runs and every relative link resolves (SC-011)
   - plan: run each command in `docs/doctest.yaml` with a timeout and expected-output pattern; check relative links in `docs/` and `README.md`; the job also runs `gen_results.py --check`; add `doccheck` to `ci-gate`'s `needs`; wire `make doccheck`
   - tests: `uv run python scripts/doccheck.py` exits 0; breaking one link makes it exit 1; `bash scripts/check_workflows.sh` exits 0
-- [ ] T038 [US7] Write .github/workflows/stages.yml to test each stage tag (FR-018) {sonnet/medium}
+- [X] T038 [US7] Write .github/workflows/stages.yml to test each stage tag (FR-018) {sonnet/medium}
   - objective: SC-012 checked in CI
   - plan: matrix over `stage-1..3`, checkout tag, `make test`, `make smoke-local`; SHA-pinned actions; `contents: read`; triggers: manual and tag push `stage-*`. The green run for all three tags is T035's test, because `stage-3` does not exist yet
   - tests: `bash scripts/check_workflows.sh` exits 0; `git checkout stage-1 && make test && make smoke-local` and the same for `stage-2` pass locally (the commands the matrix runs)
 
 ## Phase 10: Polish
 
-- [ ] T039 [P] Update README.md with run, deploy, cost and teardown instructions (FR-015) {haiku/low}
+- [X] T039 [P] Update README.md with run, deploy, cost and teardown instructions (FR-015) {haiku/low}
   - objective: the README is the reader's entry point; the teardown and cost lines from T027 are kept
   - plan: quickstart (`make run`), stage table with tags and chapters, deploy prerequisites (bootstrap, secrets, protection, GHCR visibility), `make deploy`; keep the idle cost and `make teardown` section written in T027
   - tests: `uv run python scripts/doccheck.py` passes with README links included; `grep -c 'make teardown' README.md` prints 1 or more
-- [ ] T040 Review the whole change set against .claude/rules and the spec's security requirements (FR-010, FR-011, FR-013, FR-014) {fable/high}
+- [X] T040 Review the whole change set against .claude/rules and the spec's security requirements (FR-010, FR-011, FR-013, FR-014) {fable/high}
   - objective: a judgment pass before the portfolio is called done
   - plan: check secrets and ids in git, least privilege (roles, container), fail-closed gates and the deploy gate, pins, PII handling, conversation isolation and injection coverage against NFR-001..NFR-004 and the rules; read every entry of `.trivyignore` and `osv-scanner.toml` and every inline hadolint ignore, and confirm each reason still holds (D-021); file findings as tasks or decisions
   - tests: `make gitleaks && make scan` clean; `bash scripts/check_workflows.sh` exits 0; review notes recorded with `stf_capture_task_outcome`

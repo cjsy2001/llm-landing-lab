@@ -1,0 +1,33 @@
+name: stages
+# Each stage of the lab must stay runnable from its tag (FR-018, SC-012): for every stage tag,
+# check the tag out and run its tests and its local smoke check on the stub provider.
+# The run needs no secret and no Azure access.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["stage-*"]
+
+permissions:
+  contents: read
+
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    strategy:
+      # One broken stage must not hide the result of the others.
+      fail-fast: false
+      matrix:
+        stage: [stage-1, stage-2, stage-3]
+    steps:
+      # A tag that does not exist fails this step, and with it the run.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ matrix.stage }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      - run: make test
+      - run: make smoke-local

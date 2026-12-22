@@ -2,9 +2,13 @@
 
 A hands-on path from demo to production LLM app: an HR assistant built on the perceive-reason-remember-act architecture, growing from basic RAG to Agentic RAG with multi-hop retrieval, deployed on Azure.
 
-**Status:** stage 1 (basic RAG on the offline stub provider) runs locally. Later stages are specified in [`specs/001-llm-landing-lab/`](specs/001-llm-landing-lab/) and are not built yet.
+**Status:** all three stages are built. Stages 1 and 3 run on your machine with an offline stub provider.
+Stage 2 adds the Azure deployment. The spec, plan and tasks are in
+[`specs/001-llm-landing-lab/`](specs/001-llm-landing-lab/).
 
-## Run stage 1 locally
+## Quickstart
+
+You need `uv`, `make`, `curl` and `jq`. Nothing here needs a network model or an Azure account.
 
 ```
 uv sync --locked      # install the locked dependencies
@@ -12,9 +16,76 @@ make run              # ingest the corpus, then serve the API on 127.0.0.1:8000
 make smoke-local      # in one command: ingest, start the app, ask one question, stop the app
 ```
 
-Follow the chapters: [architecture](docs/00-architecture.md), [basic RAG](docs/01-basic-rag.md) and
-[hardening](docs/02-hardening.md): auth, guardrails, eval numbers, CI, the Azure deployment and how to call
-the deployed app.
+With `make run` up, ask a question in each mode:
+
+```
+curl -s -X POST http://127.0.0.1:8000/v1/ask -H 'Content-Type: application/json' -d '{"question":"How many days of parental leave do I get?"}'
+curl -s -X POST http://127.0.0.1:8000/v1/ask -H 'Content-Type: application/json' -d '{"question":"What is my vacation leave balance?","mode":"agentic","debug":true}'
+```
+
+The stub is not a model: it extracts sentences and follows a fixed plan. The answers of real models are in
+the chapters.
+
+## Stages and chapters
+
+Each stage is a git tag. `git checkout <tag>` gives the code of that stage, and its chapter says what was
+measured at that tag.
+
+| Stage | Tag | What it adds | Chapter |
+|---|---|---|---|
+| 1 | `stage-1` | Basic RAG: ingest, retrieve, a cited answer, conversation memory, a request trace | [01-basic-rag.md](docs/01-basic-rag.md) |
+| 2 | `stage-2` | Hardening: Azure OpenAI, login, guardrails, an eval harness, CI gates, the Azure deployment | [02-hardening.md](docs/02-hardening.md) |
+| 3 | `stage-3` | Agentic RAG: a tool-calling loop with multi-hop retrieval and a leave-balance tool | [03-agentic.md](docs/03-agentic.md) |
+
+Start with [00-architecture.md](docs/00-architecture.md). The measured numbers of both modes are in
+[04-results.md](docs/04-results.md), which is generated from the eval reports.
+
+## Checks
+
+```
+make test        # the pytest suites
+make lint        # ruff and mypy
+make doccheck    # run every documented command and check every relative link
+make scan        # gitleaks, OSV-Scanner, hadolint and Trivy (needs docker)
+```
+
+## Deploy to Azure
+
+The owner does these once, in this order. The details are in [02-hardening.md](docs/02-hardening.md).
+
+1. **Bootstrap.** After `az login` in the subscription that will hold the lab:
+
+   ```
+   scripts/bootstrap.sh --alert-email <address>
+   ```
+
+   It creates the resource group, the Terraform state storage, the deploy identity with a GitHub OIDC
+   credential, a budget alert and the `llmlab-api` app registration. `--dry-run` prints the commands and
+   runs none.
+2. **Secrets.** Set the values the script prints as GitHub Actions secrets: `AZURE_CLIENT_ID`,
+   `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` and `API_APP_CLIENT_ID`. `EVAL_PRINCIPAL_OBJECT_ID` is
+   optional and lets you run the Azure eval yourself. None of them is a password: the workflow logs in
+   with OIDC and the app uses a managed identity.
+3. **Protection.** `scripts/protect.sh` sets the ruleset on `main` (a pull request with the checks `ci-gate`
+   and `gitleaks`) and limits the `azure-prod` environment to `main`.
+4. **Deploy.**
+
+   ```
+   make deploy
+   ```
+
+   It starts the deploy workflow on `main`. The workflow also runs on every push to `main`.
+
+Two things to know about a first deploy:
+
+- **Run `make deploy` a second time after a deploy into an empty resource group.** Application Insights
+  creates an alert rule of its own some minutes after it is first created. The workflow tags that rule,
+  but the rule can appear after the first deploy has ended. Until the next deploy tags it, not every
+  resource carries the five tags.
+- **If the app job cannot pull the image, make the package public.** The app pulls the image from the
+  GitHub container registry without a credential. In this lab's deploys the package was public without any
+  action. If it is not, open the package's own settings page (not the repository settings), Danger Zone,
+  Change visibility, then re-run the app job. The bootstrap script prints the link.
 
 ## Azure: cost and teardown
 

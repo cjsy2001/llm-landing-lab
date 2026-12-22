@@ -2056,6 +2056,102 @@
     "sha256": "4a8d8fe3c6d800c25534837b223934e6b1288b0b5c7d3703fc9153be2f02acc9"
   },
   {
+    "bytes": 3610,
+    "local_id": "T036",
+    "path": "docs/04-results.md",
+    "recorded_at": "2026-12-22T19:53:36Z",
+    "seq": 1,
+    "sha256": "b54726354eee994893ec91af9e09c535514e239cfd9d8b5864b9468e8421dcc5"
+  },
+  {
+    "bytes": 10635,
+    "local_id": "T036",
+    "path": "scripts/gen_results.py",
+    "recorded_at": "2026-12-22T19:53:36Z",
+    "seq": 1,
+    "sha256": "7e63ee7f1ea6646aefd0f452764d02ec83156e3b004a0d1eba3e6a33f109aece"
+  },
+  {
+    "bytes": 5553,
+    "local_id": "T036",
+    "path": "tests/unit/test_gen_results.py",
+    "recorded_at": "2026-12-22T19:53:36Z",
+    "seq": 1,
+    "sha256": "8e7402c6154442861d9674ae2012f80428e07e74ff77d592eb96e8f75ad7a394"
+  },
+  {
+    "bytes": 6406,
+    "local_id": "T037",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-22T19:56:27Z",
+    "seq": 1,
+    "sha256": "163364ca0c5192f0a77e50211673d53c29247967abac412e7e2a410a94013b7c"
+  },
+  {
+    "bytes": 8152,
+    "local_id": "T037",
+    "path": "Makefile",
+    "recorded_at": "2026-12-22T19:56:27Z",
+    "seq": 1,
+    "sha256": "3406f12bc014efcb339631df6b3a453c9e277ac8a94828be40b5e202ac616ff5"
+  },
+  {
+    "bytes": 2473,
+    "local_id": "T037",
+    "path": "docs/doctest.yaml",
+    "recorded_at": "2026-12-22T19:56:27Z",
+    "seq": 1,
+    "sha256": "17e2c28f398426e97e87affcc1ce0868cfef1ded4fa9d328a1353dd182843fc4"
+  },
+  {
+    "bytes": 11648,
+    "local_id": "T037",
+    "path": "scripts/doccheck.py",
+    "recorded_at": "2026-12-22T19:56:27Z",
+    "seq": 1,
+    "sha256": "5fcc8f8e63ce962f443b95a080f7afd3220fa75644982e5bd309031e72c169b6"
+  },
+  {
+    "bytes": 6357,
+    "local_id": "T037",
+    "path": "tests/unit/test_doccheck.py",
+    "recorded_at": "2026-12-22T19:56:27Z",
+    "seq": 1,
+    "sha256": "372fb4b29459c582e78eb1c1df37e8a1ea03f7d7898ca4e01ae883b2b47f5ce5"
+  },
+  {
+    "bytes": 1028,
+    "local_id": "T038",
+    "path": ".github/workflows/stages.yml",
+    "recorded_at": "2026-12-22T19:57:36Z",
+    "seq": 1,
+    "sha256": "8ad2b56fd1b997c097a85d39a2c6f2be81adea73b175be8c72931ae5f6e779bc"
+  },
+  {
+    "bytes": 6381,
+    "local_id": "T039",
+    "path": "README.md",
+    "recorded_at": "2026-12-22T19:59:33Z",
+    "seq": 1,
+    "sha256": "c8231d411f40bbb6ce6d211465131770115a526da1766938c6caa67e6571a578"
+  },
+  {
+    "bytes": 7997,
+    "local_id": "T039",
+    "path": "docs/00-architecture.md",
+    "recorded_at": "2026-12-22T19:59:33Z",
+    "seq": 1,
+    "sha256": "a71bbead917c43a93d429458033852fe5c11bf8c6d2b8ee52bd6a019ee136772"
+  },
+  {
+    "bytes": 6807,
+    "local_id": "T040",
+    "path": "tests/injection/test_planted.py",
+    "recorded_at": "2026-12-22T20:02:30Z",
+    "seq": 1,
+    "sha256": "a0794459343b7964fe4c7a50a1db81561fbc2fea440085ff2816bfee4a7179fa"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

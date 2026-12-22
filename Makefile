@@ -132,5 +132,8 @@ deploy: ## start the deploy workflow on main (the owner, with gh logged in)
 teardown: ## destroy the Azure resources of this spec (ARGS=--dry-run to preview)
 	bash scripts/teardown.sh $(ARGS)
 
-doccheck: ## run the documentation tests
-	@echo "doccheck: not yet (scripts/doccheck.py does not exist yet)"
+# Runs every command in docs/doctest.yaml (make test, make lint, the stub evals, ...).
+# `uv run python scripts/doccheck.py --links-only` checks only the manifest and the links.
+doccheck: ## run the documented commands, check the links and the generated results chapter
+	uv run python scripts/doccheck.py
+	uv run python scripts/gen_results.py --check

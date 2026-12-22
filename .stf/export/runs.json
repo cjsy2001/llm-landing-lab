@@ -230,13 +230,13 @@
     "summary": "Analyze 5 after the D-026 reopen: 95/100, 0 High, 5 Low (L59..L63); spec 001 is done again; next is T032"
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-22T17:14:08Z",
     "kind": "implement",
     "run_key": "implement-001-20261222-1",
     "seq": 1,
     "session_id": "69379b47-739d-4de5-90b9-45af4ff06a59",
     "started_at": "2026-12-22T17:05:43Z",
-    "status": "open",
-    "summary": "Phase 8 US3 Agentic RAG: T032, T033"
+    "status": "completed",
+    "summary": "Phase 8: T032 and T033 done (agent loop, tools, agentic mode in API and eval; 665 tests pass); T034 waits for the owner's az login"
   }
 ]

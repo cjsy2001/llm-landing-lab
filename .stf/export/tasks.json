@@ -1022,14 +1022,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-22T20:02:30Z",
     "effort": "high",
     "execution_plan": "check secrets and ids in git, least privilege (roles, container), fail-closed gates and the deploy gate, pins, PII handling, conversation isolation and injection coverage against NFR-001..NFR-004 and the rules; read every entry of `.trivyignore` and `osv-scanner.toml` and every inline hadolint ignore, and confirm each reason still holds (D-021); file findings as tasks or decisions",
     "local_id": "T040",
     "model_tier": "fable",
     "objective": "a judgment pass before the portfolio is called done",
     "ordinal": 44,
-    "output": null,
+    "output": "Review of 2026-12-22 on branch feat/001-llm-landing-lab-phase9. Commands: `make gitleaks && make scan` on a fresh `hrbot:dev` build: exit 0 (gitleaks no leaks, OSV no issues, hadolint, Trivy config and image clean with the listed exceptions); `bash scripts/check_workflows.sh`: ok; `uv run pytest -q`: 699 passed.\n\nHolds: (secrets, NFR-001) no tenant id, subscription id, user name or address of this deployment in the tree or in history (`git grep` and `git log -S`); the only GUID in infra/ is the public Azure CLI client id listed in infra/public-ids.txt. (least privilege, NFR-002) the image runs as UID 10001; CI runs it read-only with no capabilities and no-new-privileges; Terraform assigns only \"Cognitive Services OpenAI User\" on the account; bootstrap gives the deploy identity Contributor and a constrained RBAC Administrator at resource-group scope, nothing at subscription scope. (fail closed, NFR-003) no continue-on-error; `ci-gate` needs every job including the new `doccheck`; the deploy scan job has no Azure login. (pins, NFR-004) every action by SHA, yq image by digest, Terraform lockfiles committed, base images resolved to digests in deploy. (PII) redaction on memory turns, the request log, trace sub-queries, tool arguments and results, and again on every exported span attribute. (isolation) memory is keyed by (principal, conversation). (identity binding) the leave-balance tool takes no employee argument and undeclared arguments are dropped. (exceptions, D-021) all 16 `.trivyignore` entries read; expiry 2027-03-01; checked in the image: no sqlite3 shell, no dpkg-source, no systemd-homed, only C/C.utf8/POSIX locales with LANG=C.UTF-8, no FTS table in the index, index opened mode=ro; perl, infocmp, nsenter and mount exist as binaries and nothing runs them, as the reasons say. osv-scanner.toml has no entry; the Dockerfile has no inline hadolint ignore.\n\nFindings: F1 (Medium, owner's decision): the real Azure OpenAI account name is committed in specs/001-llm-landing-lab/verification.md line 34 and in the T043 output in .stf/export/tasks.json, on main and in history since T043. It is not a credential (key auth is off), but the project rule says host names are never committed. Not changed. F2 (Low, design): an agentic answer that rests on a leave-balance result is kept without a passage citation, so an uncited policy sentence in the same answer would be kept too. Not changed. F3 (Low): on Azure the model wrote the literal \"[balance tool result]\" into a balance answer; fixing it needs planner prompt v2 and new reports. F4 (fixed here): the planted-document injection suite ran in rag mode only; it now runs in both modes (13 documents x 2) and passes. F5 (L63): the GHCR package is anonymously readable (tags list returns HTTP 200 with an anonymous token); its visibility setting and how it was set cannot be read with the local token (no read:packages scope), so why it is public stays an open assumption. F6 (info): a local `docker build` copies every file in data/index, including a local Azure index; CI and deploy build one index; nothing in it is secret. F7 (Low, docs drift for the next plan reopen with L59 and L60): research.md names pypdf 7.0.0 (now 7.2.0) and the check_eval contract text does not mention `--metric`.",
     "parallel": 0,
     "phase": "Phase 10: Polish",
     "requirements": [
@@ -1038,13 +1038,13 @@
       "FR-013",
       "FR-014"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261222-3",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`make gitleaks && make scan` clean; `bash scripts/check_workflows.sh` exits 0; review notes recorded with `stf_capture_task_outcome`",
+    "tests_command": "make gitleaks && make scan && bash scripts/check_workflows.sh && uv run pytest -q",
     "title": "Review the whole change set against .claude/rules and the spec's security requirements",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-22T20:02:30Z"
   },
   {
     "blocked_reason": null,

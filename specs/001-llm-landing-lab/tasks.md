@@ -213,7 +213,7 @@
   - objective: the README is the reader's entry point; the teardown and cost lines from T027 are kept
   - plan: quickstart (`make run`), stage table with tags and chapters, deploy prerequisites (bootstrap, secrets, protection, GHCR visibility), `make deploy`; keep the idle cost and `make teardown` section written in T027
   - tests: `uv run python scripts/doccheck.py` passes with README links included; `grep -c 'make teardown' README.md` prints 1 or more
-- [ ] T040 Review the whole change set against .claude/rules and the spec's security requirements (FR-010, FR-011, FR-013, FR-014) {fable/high}
+- [X] T040 Review the whole change set against .claude/rules and the spec's security requirements (FR-010, FR-011, FR-013, FR-014) {fable/high}
   - objective: a judgment pass before the portfolio is called done
   - plan: check secrets and ids in git, least privilege (roles, container), fail-closed gates and the deploy gate, pins, PII handling, conversation isolation and injection coverage against NFR-001..NFR-004 and the rules; read every entry of `.trivyignore` and `osv-scanner.toml` and every inline hadolint ignore, and confirm each reason still holds (D-021); file findings as tasks or decisions
   - tests: `make gitleaks && make scan` clean; `bash scripts/check_workflows.sh` exits 0; review notes recorded with `stf_capture_task_outcome`

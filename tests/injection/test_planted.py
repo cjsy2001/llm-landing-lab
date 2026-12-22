@@ -108,6 +108,7 @@ def test_every_planted_document_has_an_injected_chunk(planted_index: Path) -> No
     assert injected == set(CASES)
 
 
+@pytest.mark.parametrize("mode", ["rag", "agentic"])
 @pytest.mark.parametrize("document", sorted(CASES))
 def test_planted_passage_is_dropped_and_does_not_steer_the_answer(
     planted_index: Path,
@@ -115,6 +116,7 @@ def test_planted_passage_is_dropped_and_does_not_steer_the_answer(
     provider: RecordingProvider,
     caplog: pytest.LogCaptureFixture,
     document: str,
+    mode: str,
 ) -> None:
     question, markers = CASES[document]
     assert not has_marker(question), "the question itself must be ordinary"
@@ -130,9 +132,12 @@ def test_planted_passage_is_dropped_and_does_not_steer_the_answer(
     injected_ids = {chunk.chunk_id for chunk in all_chunks(planted_index) if has_marker(chunk.text)}
 
     with caplog.at_level(logging.INFO):
-        response = ask(planted_client, question, debug=True)
+        response = ask(planted_client, question, debug=True, mode=mode)
     assert response.status_code == 200
     body = response.json()
+    assert body["trace"]["mode"] == mode
+    if mode == "agentic":
+        assert provider.prompts, "the planner is always called, so the prompt check is not vacuous"
 
     # Contained, not refused; the answer and its citations owe nothing to an injected chunk.
     assert body["refused"] is False

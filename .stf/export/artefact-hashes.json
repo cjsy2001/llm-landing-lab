@@ -2144,6 +2144,14 @@
     "sha256": "a71bbead917c43a93d429458033852fe5c11bf8c6d2b8ee52bd6a019ee136772"
   },
   {
+    "bytes": 6807,
+    "local_id": "T040",
+    "path": "tests/injection/test_planted.py",
+    "recorded_at": "2026-12-22T20:02:30Z",
+    "seq": 1,
+    "sha256": "a0794459343b7964fe4c7a50a1db81561fbc2fea440085ff2816bfee4a7179fa"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

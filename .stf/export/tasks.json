@@ -976,26 +976,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-22T19:57:36Z",
     "effort": "medium",
     "execution_plan": "matrix over `stage-1..3`, checkout tag, `make test`, `make smoke-local`; SHA-pinned actions; `contents: read`; triggers: manual and tag push `stage-*`. The green run for all three tags is T035's test, because `stage-3` does not exist yet",
     "local_id": "T038",
     "model_tier": "sonnet",
     "objective": "SC-012 checked in CI",
     "ordinal": 42,
-    "output": null,
+    "output": ".github/workflows/stages.yml: triggers `workflow_dispatch` and tag push `stage-*`; `permissions: contents: read`; one job with a matrix over stage-1, stage-2, stage-3 (`fail-fast: false`); checkout of `refs/tags/<stage>` with `persist-credentials: false`, setup-uv 0.13.7, `uv sync --locked`, `make test`, `make smoke-local`; both actions pinned by SHA; no secret and no Azure access. Check first: the same file with `actions/checkout@v7` made `bash scripts/check_workflows.sh` exit 1 (not pinned by a 40-hex SHA); pinned it exits 0. The matrix commands were run locally in a temporary worktree per tag: stage-1 `make test` 246 passed and `make smoke-local` ok (2 citations); stage-2 `make test` 641 passed and `make smoke-local` ok (2 citations). Not run: the workflow itself on GitHub; `stage-3` does not exist yet, so a manual run before T035 fails its stage-3 leg. The green run for all three tags is T035's test.",
     "parallel": 0,
     "phase": "Phase 9: US7 Follow the lab",
     "requirements": [
       "FR-018"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261222-3",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US7",
-    "tests_command": "`bash scripts/check_workflows.sh` exits 0; `git checkout stage-1 && make test && make smoke-local` and the same for `stage-2` pass locally (the commands the matrix runs)",
+    "tests_command": "bash scripts/check_workflows.sh; for each of stage-1 and stage-2: git worktree add --detach <dir> <tag> && cd <dir> && uv sync --locked && make test && make smoke-local",
     "title": "Write .github/workflows/stages.yml to test each stage tag",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-22T19:57:36Z"
   },
   {
     "blocked_reason": null,

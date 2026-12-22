@@ -202,7 +202,7 @@
   - objective: every chapter command runs and every relative link resolves (SC-011)
   - plan: run each command in `docs/doctest.yaml` with a timeout and expected-output pattern; check relative links in `docs/` and `README.md`; the job also runs `gen_results.py --check`; add `doccheck` to `ci-gate`'s `needs`; wire `make doccheck`
   - tests: `uv run python scripts/doccheck.py` exits 0; breaking one link makes it exit 1; `bash scripts/check_workflows.sh` exits 0
-- [ ] T038 [US7] Write .github/workflows/stages.yml to test each stage tag (FR-018) {sonnet/medium}
+- [X] T038 [US7] Write .github/workflows/stages.yml to test each stage tag (FR-018) {sonnet/medium}
   - objective: SC-012 checked in CI
   - plan: matrix over `stage-1..3`, checkout tag, `make test`, `make smoke-local`; SHA-pinned actions; `contents: read`; triggers: manual and tag push `stage-*`. The green run for all three tags is T035's test, because `stage-3` does not exist yet
   - tests: `bash scripts/check_workflows.sh` exits 0; `git checkout stage-1 && make test && make smoke-local` and the same for `stage-2` pass locally (the commands the matrix runs)

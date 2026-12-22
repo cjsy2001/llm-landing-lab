@@ -2120,6 +2120,14 @@
     "sha256": "372fb4b29459c582e78eb1c1df37e8a1ea03f7d7898ca4e01ae883b2b47f5ce5"
   },
   {
+    "bytes": 1028,
+    "local_id": "T038",
+    "path": ".github/workflows/stages.yml",
+    "recorded_at": "2026-12-22T19:57:36Z",
+    "seq": 1,
+    "sha256": "8ad2b56fd1b997c097a85d39a2c6f2be81adea73b175be8c72931ae5f6e779bc"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

@@ -56,3 +56,6 @@ CVE-2026-154739 exp:2027-03-01
 
 # reason: no fix in Debian 13; needs a crafted FTS5 index and a prefix MATCH query; the only database is the index built into the image, it has no FTS5 table and is opened read-only
 CVE-2026-154740 exp:2027-03-01
+
+# reason: no fix in Debian 13 (tracker: no-dsa, minor issue); needs wcrtomb or wcsrtombs under a CP1255 locale, which only yi_US uses; the image has only the C, C.utf8 and POSIX locales, runs with LANG=C.UTF-8, and the app never calls setlocale
+CVE-2026-146838 exp:2027-03-01

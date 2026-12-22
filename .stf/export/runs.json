@@ -240,13 +240,13 @@
     "summary": "Phase 8: T032 and T033 done (agent loop, tools, agentic mode in API and eval; 665 tests pass); T034 waits for the owner's az login"
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-22T19:07:10Z",
     "kind": "implement",
     "run_key": "implement-001-20261222-2",
     "seq": 1,
     "session_id": "69379b47-739d-4de5-90b9-45af4ff06a59",
     "started_at": "2026-12-22T18:48:19Z",
-    "status": "open",
-    "summary": "T034: Azure eval in both modes and docs/03-agentic.md"
+    "status": "completed",
+    "summary": "T034 done: Azure eval in both modes, docs/03-agentic.md, D-027; Phase 8 complete at 72ab252 (39/45)."
   }
 ]

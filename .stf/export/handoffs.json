@@ -432,7 +432,7 @@
     "updated_at": "2026-12-22T20:03:00Z"
   },
   {
-    "archived_reason": null,
+    "archived_reason": "superseded by H-026 before pickup",
     "continues": "H-024",
     "created_at": "2026-12-22T20:03:00Z",
     "effort": "low",
@@ -446,7 +446,25 @@
     "prompt_sha256": "19c7851aa0344b98b330620393c8ef1dce9909c2336f599c7a9ba34c7313cdf3",
     "seq": 1,
     "skill": "stf:implement",
+    "status": "archived",
+    "updated_at": "2026-12-22T20:22:50Z"
+  },
+  {
+    "archived_reason": null,
+    "continues": "H-025",
+    "created_at": "2026-12-22T20:22:50Z",
+    "effort": "low",
+    "emitted_session": "69379b47-739d-4de5-90b9-45af4ff06a59",
+    "fresh_session": 0,
+    "invocation": "/stf:status",
+    "local_id": "H-026",
+    "model_tier": "sonnet",
+    "picked_up_at": null,
+    "prompt": "## Position\n\nSpec 001 llm-landing-lab is implemented: 45 of 45 tasks are done. Every claim below is a claim until its probe confirms it.\n\n- No pending task. Probe: `stf_next_task 1` (next is null, 45 done); `stf_verify 1`.\n- `main` is at a543e0c (merge of PR #11). Tags `stage-1`, `stage-2` and `stage-3` exist; `stage-3` is an annotated tag on a543e0c. Probe: `git fetch --tags && git tag -l 'stage-*'`; `git rev-list -n 1 stage-3`.\n- On 2026-12-22 the runs for a543e0c on `main` were green (ci, secrets, deploy), the stages.yml run 51160490056 was green for all three tags, and `bash scripts/check_ci.sh` exited 0.\n- The plane export for T035, the last run and this handoff is on local branch `chore/stf-t035` (c2967c2 and one more commit). It is not on `main` until the owner approves its push and PR. Probe: `git log --oneline origin/main..chore/stf-t035`.\n- The Azure deployment of the lab exists and costs about $0.01 a month idle. Teardown is the owner's command: `make teardown`.\n\nOpen items, all for the owner to decide:\n- F1 (Medium, T040): the real Azure OpenAI account name is committed in `specs/001-llm-landing-lab/verification.md` line 34 and in the T043 output in `.stf/export/tasks.json`, on `main` and in history. Not a credential.\n- F2 (Low): an agentic answer that rests on a leave-balance result is kept without a passage citation.\n- F3 (Low): the Azure model wrote \"[balance tool result]\" into a balance answer; a fix needs planner prompt v2 and new Azure reports.\n- F5: why the GHCR package is public is an open assumption.\n- D-027: the eval does not tell rag and agentic apart on the 15 multi-hop cases; a harder set or averaged runs would be a spec change.\n- Docs drift for a plan reopen: L59, L60, F7 (plan.md tuning rule and bootstrap usage line, research.md pypdf version, the `--metric` flag in the check_eval contract).\n- The 16 `.trivyignore` entries expire on 2027-03-01; after that date `scripts/check_workflows.sh` fails until each is renewed or removed.\n\nRules: `main` is protected (PR with `ci-gate` and `gitleaks`); every push, PR, merge and tag push needs the owner's explicit go; teardown and delete commands are run by the owner; ids, tenant and host names are never committed.\n\n## Next step\n\n/stf:status\n\nNothing is owed on spec 001. If the owner wants any open item handled, it starts with a decision (`/stf:decide`) or a reopen of the plan through `/stf:spec-lifecycle`.",
+    "prompt_sha256": "39c5a77ac2c00de57dcc2ba83299c8540c8c59728713cbc8439b4b6fff3b09da",
+    "seq": 1,
+    "skill": "stf:status",
     "status": "sent",
-    "updated_at": "2026-12-22T20:03:00Z"
+    "updated_at": "2026-12-22T20:22:50Z"
   }
 ]

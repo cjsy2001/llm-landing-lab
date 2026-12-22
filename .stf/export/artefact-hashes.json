@@ -1856,6 +1856,14 @@
     "sha256": "0c7fab528a9e3e1476bcef9590e9303111e9c50bc0a46eaf35aaf2088fb070e5"
   },
   {
+    "bytes": 21443,
+    "local_id": "T032",
+    "path": "tests/unit/test_agent.py",
+    "recorded_at": "2026-12-22T17:08:41Z",
+    "seq": 1,
+    "sha256": "0b7deb8525a93400949fc72110c2f417184c42d50bcfa887074b967fbc6a29cc"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

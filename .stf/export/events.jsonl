@@ -239,3 +239,5 @@
 {"at":"2026-12-22T16:00:42Z","id":239,"kind":"handoff","run_key":null,"seq":1,"session_id":"69379b47-739d-4de5-90b9-45af4ff06a59","summary":"H-022 emitted → stf:implement: /stf:implement 1 (sonnet/high)"}
 {"at":"2026-12-22T17:05:32Z","id":240,"kind":"handoff","run_key":null,"seq":1,"session_id":"69379b47-739d-4de5-90b9-45af4ff06a59","summary":"H-022 picked up"}
 {"at":"2026-12-22T17:05:43Z","id":241,"kind":"run","run_key":"implement-001-20261222-1","seq":1,"session_id":"69379b47-739d-4de5-90b9-45af4ff06a59","summary":"run opened: implement-001-20261222-1"}
+{"at":"2026-12-22T17:06:41Z","id":242,"kind":"task","run_key":null,"seq":1,"session_id":"69379b47-739d-4de5-90b9-45af4ff06a59","summary":"T032: pending → in_progress"}
+{"at":"2026-12-22T17:08:41Z","id":243,"kind":"task","run_key":"implement-001-20261222-1","seq":1,"session_id":"69379b47-739d-4de5-90b9-45af4ff06a59","summary":"T032 done (1 artefact(s) hashed)"}

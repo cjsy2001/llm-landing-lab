@@ -855,14 +855,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-22T17:08:41Z",
     "effort": "high",
     "execution_plan": "loop stops at `AGENT_MAX_STEPS` and forces synthesis; `get_leave_balance` ignores any employee argument and uses the principal from `api/principal.py`; each hop is a TraceStep with chunk ids; tool output passes the passage guardrail",
     "local_id": "T032",
     "model_tier": "sonnet",
     "objective": "fix the agent's safety and trace behaviour before the loop exists",
     "ordinal": 37,
-    "output": null,
+    "output": "tests/unit/test_agent.py: 22 tests that fix the interface of src/hrbot/agent/ before it exists. loop.run(question, store, provider, settings, gate, principal, history, registry) -> AgentResult(text, citations, hits, dropped, steps, refused, refusal_code, refusal_stage); tools/registry.py (Tool, ToolContext, ToolOutput, ToolRegistry, default_registry); tools/leave_balance.py (load_employees, employee_for). Covered: the cap (AGENT_MAX_STEPS tool turns, then one call without tools; default 6; early stop; TEMPERATURE on every call; exactly two tools offered); identity binding (the tool spec has only leave_type; an employee argument from the model is ignored and not kept in the trace; demo employee locally; in Azure the employee comes from the principal, stable, and differs between callers; unknown leave type and unknown tool are an error message for the model); hop traces (a scripted two-hop case that cites both documents; one retrieve TraceStep per hop with sub_query and chunk ids; llm steps with model and tokens; passages numbered across hops without repeats; no valid marker gives \"I don't know\"; sub-query and tool result redacted); guardrails (injected question refused before any provider call; domain gate; injected passage dropped, logged and never sent to the model; injected tool result withheld; injected sub-query not searched); the stub's own script on the real corpus (one search, one balance lookup, 12.5 days for E-1001). Observed: `uv run pytest tests/unit/test_agent.py -q` -> 1 error during collection, ModuleNotFoundError: No module named 'hrbot.agent' (fails only on missing code). The rest of the suite: `uv run pytest -q --ignore=tests/unit/test_agent.py` -> 641 passed. `uv run ruff check --no-cache .` reports one I001 in this file: ruff classes hrbot.agent as third-party until the package exists; the import order is the first-party one and T033 must show the check clean. Not changed: `ruff format --check` flags tests/unit/test_store.py, which was so before this task.",
     "parallel": 0,
     "phase": "Phase 8: US3 Agentic RAG",
     "requirements": [
@@ -870,13 +870,13 @@
       "FR-007",
       "FR-008"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261222-1",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US3",
-    "tests_command": "`uv run pytest tests/unit/test_agent.py -q` fails only on missing code",
+    "tests_command": "uv run pytest tests/unit/test_agent.py -q",
     "title": "Write agent tests for the step cap, tool identity binding, hop traces and a scripted multi-hop case in tests/unit/test_agent.py",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-22T17:08:41Z"
   },
   {
     "blocked_reason": null,

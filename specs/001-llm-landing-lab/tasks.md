@@ -179,7 +179,7 @@
 
 ## Phase 8: US3 Agentic RAG
 
-- [ ] T032 [US3] Write agent tests for the step cap, tool identity binding, hop traces and a scripted multi-hop case in tests/unit/test_agent.py (FR-006, FR-007, FR-008) {sonnet/high}
+- [X] T032 [US3] Write agent tests for the step cap, tool identity binding, hop traces and a scripted multi-hop case in tests/unit/test_agent.py (FR-006, FR-007, FR-008) {sonnet/high}
   - objective: fix the agent's safety and trace behaviour before the loop exists
   - plan: loop stops at `AGENT_MAX_STEPS` and forces synthesis; `get_leave_balance` ignores any employee argument and uses the principal from `api/principal.py`; each hop is a TraceStep with chunk ids; tool output passes the passage guardrail
   - tests: `uv run pytest tests/unit/test_agent.py -q` fails only on missing code

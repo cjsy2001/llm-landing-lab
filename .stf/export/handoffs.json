@@ -428,7 +428,25 @@
     "prompt_sha256": "cef54282285a99ab28dc5f5291e3c2d872aac63ad0c160c2b5e245936657c2bb",
     "seq": 1,
     "skill": "stf:implement",
-    "status": "picked_up",
-    "updated_at": "2026-12-22T19:51:07Z"
+    "status": "done",
+    "updated_at": "2026-12-22T20:03:00Z"
+  },
+  {
+    "archived_reason": null,
+    "continues": "H-024",
+    "created_at": "2026-12-22T20:03:00Z",
+    "effort": "low",
+    "emitted_session": "69379b47-739d-4de5-90b9-45af4ff06a59",
+    "fresh_session": 0,
+    "invocation": "/stf:implement 1",
+    "local_id": "H-025",
+    "model_tier": "haiku",
+    "picked_up_at": null,
+    "prompt": "## Position\n\nSpec 001 llm-landing-lab. 44 of 45 tasks are done. Phase 9 is complete (T036, T037, T038); in Phase 10, T039 and T040 are done and T035 is left. Every claim below is a claim until its probe confirms it.\n\n- Lifecycle phase is `done`; the only pending task is T035. Probe: `stf_get_spec 1`; `stf_next_task 1`; `stf_verify 1` (clean, no open run).\n- Phase 8 was merged into `main` as PR #10 (merge commit ae3f43b), with a pypdf 7.2.0 fix for a new advisory. Probe: `git log --oneline -3 origin/main`.\n- Phases 9 and 10 are on local branch `feat/001-llm-landing-lab-phase9`, cut from `main` at ae3f43b: 656b964 (T036), 68f4408 (T037), e0ef3d7 (T038), c9ef504 (T039), 8d7d78b (T040), then a commit with the plane export for this handoff. Nothing of it is pushed. Probe: `git log --oneline origin/main..HEAD`; `git status -sb`.\n- Checks on 2026-12-22 at 8d7d78b: `uv run pytest -q` 699 passed; `uv run ruff check --no-cache .` and `uv run mypy` clean; `make doccheck` ok (10 commands, 33 links, results chapter current); `bash scripts/check_workflows.sh` ok; `make gitleaks && make scan` exit 0.\n- New in this branch: `scripts/gen_results.py` and the generated `docs/04-results.md`; `scripts/doccheck.py`, `make doccheck` and the `doccheck` job in ci.yml (in `ci-gate`'s needs); `.github/workflows/stages.yml` (matrix over stage-1..3, manual and on tag push `stage-*`); README and `docs/00-architecture.md` brought up to stage 3; the planted-document injection suite runs in rag and agentic mode.\n- The `doccheck` CI job and `stages.yml` have not run on GitHub yet. Locally, stage-1 and stage-2 pass `make test` and `make smoke-local` from their tags.\n\nOpen findings of the T040 review, for the owner:\n- F1 (Medium): the real Azure OpenAI account name is committed in `specs/001-llm-landing-lab/verification.md` line 34 and in the T043 output in `.stf/export/tasks.json`, on `main` and in history. Not a credential; the project rule says host names are never committed. Not changed: the plane export cannot be hand-edited and a history rewrite is the owner's call.\n- F2 (Low): an agentic answer that rests on a leave-balance result is kept without a passage citation.\n- F3 (Low): the Azure model wrote \"[balance tool result]\" into a balance answer; a fix needs planner prompt v2 and new Azure reports.\n- F5: the GHCR package is anonymously readable; why it is public is still an open assumption (the local token has no `read:packages`).\n- F7 and L59, L60: docs drift in plan.md, research.md and the check_eval contract text, for the next plan reopen.\n- D-027 stands: the eval does not tell the two modes apart.\n\nRules: `main` is protected (PR with `ci-gate` and `gitleaks`); local commits are fine, and every push, PR, merge and tag push needs the owner's explicit go; teardown and delete commands are run by the owner; ids, tenant and host names are never committed.\n\n## Next step\n\n/stf:implement 1\n\nT035 (haiku/low), every step on the owner's go: push `feat/001-llm-landing-lab-phase9` and open the PR into `main`; after its checks are green and the owner merges, wait for the green deploy run on `main`; then an annotated tag `stage-3` on the merged commit and its push, which starts `stages.yml`; then `bash scripts/check_ci.sh`. Tests: `git tag -l 'stage-*'` lists 3 tags; the `stages.yml` run is green; `bash scripts/check_ci.sh` exits 0. The push to `main` starts the deploy workflow, which spends Azure resources: confirm with the owner that the deployment still exists before the merge.",
+    "prompt_sha256": "19c7851aa0344b98b330620393c8ef1dce9909c2336f599c7a9ba34c7313cdf3",
+    "seq": 1,
+    "skill": "stf:implement",
+    "status": "sent",
+    "updated_at": "2026-12-22T20:03:00Z"
   }
 ]

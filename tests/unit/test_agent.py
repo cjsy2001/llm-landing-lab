@@ -24,6 +24,7 @@ from typing import Any
 
 import pytest
 
+from hrbot.agent import planner
 from hrbot.agent.loop import AgentResult, run
 from hrbot.agent.tools.leave_balance import employee_for, load_employees
 from hrbot.agent.tools.registry import (
@@ -588,3 +589,11 @@ def test_the_stub_plans_a_search_and_a_balance_lookup_on_the_corpus(
     assert step.tool.name == "get_leave_balance"
     assert "12.5" in step.tool.result_redacted  # E-1001, the demo employee
     assert kinds(result).count("llm") == 2
+
+
+def test_planner_prompt_v2_keeps_square_brackets_for_passage_numbers() -> None:
+    # v1 let the Azure model write "[balance tool result]" after a balance (docs/03-agentic.md).
+    assert planner.PLANNER_PROMPT_VERSION == "v2"
+    prompt = planner.system_prompt()
+    assert "Square brackets are only for passage numbers" in prompt
+    assert "state it in plain words" in prompt

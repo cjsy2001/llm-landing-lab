@@ -1,6 +1,6 @@
 """What the agent loop sends to the model: the planner prompt and the tool messages.
 
-One prompt (`planner_v1.md`) covers planning and the final answer, because the same
+One prompt (`planner_v2.md`) covers planning and the final answer, because the same
 conversation does both: the model calls tools until it can answer. Passages go to the model as
 `[n] text` entries in a `<documents>` block inside the tool message, as in the RAG answer prompt
 (R-09), and `n` counts across the whole request so a `[n]` in the answer names one passage.
@@ -17,7 +17,7 @@ from hrbot.memory.conversation import Turn
 from hrbot.providers.base import ToolCall
 from hrbot.rag.answer import neutralize
 
-PLANNER_PROMPT_VERSION = "v1"
+PLANNER_PROMPT_VERSION = "v2"
 
 NO_NEW_PASSAGES = "No new passages were found for this query."
 WITHHELD = "The tool result was withheld because it did not pass a safety check."
@@ -25,7 +25,7 @@ WITHHELD = "The tool result was withheld because it did not pass a safety check.
 
 @cache
 def system_prompt() -> str:
-    """The `planner_v1.md` system prompt, read from the package."""
+    """The planner system prompt of the current version, read from the package."""
     name = f"planner_{PLANNER_PROMPT_VERSION}.md"
     return files("hrbot.agent.prompts").joinpath(name).read_text("utf-8")
 

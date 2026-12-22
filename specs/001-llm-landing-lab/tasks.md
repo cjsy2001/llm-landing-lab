@@ -217,7 +217,7 @@
   - objective: a judgment pass before the portfolio is called done
   - plan: check secrets and ids in git, least privilege (roles, container), fail-closed gates and the deploy gate, pins, PII handling, conversation isolation and injection coverage against NFR-001..NFR-004 and the rules; read every entry of `.trivyignore` and `osv-scanner.toml` and every inline hadolint ignore, and confirm each reason still holds (D-021); file findings as tasks or decisions
   - tests: `make gitleaks && make scan` clean; `bash scripts/check_workflows.sh` exits 0; review notes recorded with `stf_capture_task_outcome`
-- [ ] T035 Open the stage 3 pull request and tag stage-3 after its merge (FR-018) {haiku/low}
+- [X] T035 Open the stage 3 pull request and tag stage-3 after its merge (FR-018) {haiku/low}
   - objective: stage 3 is runnable from its tag, and all three tags pass in CI (D-016, SC-012)
   - plan: owner: approves the commit, the PR and the tag push, and merges. PR for Phases 8 to 10; after the merge and its green deploy, annotated tag `stage-3` on the merged commit; the tag push starts `stages.yml`; run `scripts/check_ci.sh`
   - tests: `git tag -l 'stage-*'` lists 3 tags; the `stages.yml` run is green; `bash scripts/check_ci.sh` exits 0

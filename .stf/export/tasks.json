@@ -1048,25 +1048,25 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-22T20:22:21Z",
     "effort": "low",
     "execution_plan": "owner: approves the commit, the PR and the tag push, and merges. PR for Phases 8 to 10; after the merge and its green deploy, annotated tag `stage-3` on the merged commit; the tag push starts `stages.yml`; run `scripts/check_ci.sh`",
     "local_id": "T035",
     "model_tier": "haiku",
     "objective": "stage 3 is runnable from its tag, and all three tags pass in CI (D-016, SC-012)",
     "ordinal": 45,
-    "output": null,
+    "output": "Each step was done on the owner's go on 2026-12-22. Stage 3 went to `main` in two pull requests, not one: PR #10 (Phase 8, merge ae3f43b) and PR #11 (Phases 9 and 10, merge a543e0c); both had all checks green, including the new `doccheck` job on PR #11. After the merge of PR #11 the runs on `main` for a543e0c passed: ci, secrets and deploy (platform, image, scan, app). Annotated tag `stage-3` created on a543e0c and pushed. Tests: `git tag -l 'stage-*'` lists stage-1, stage-2, stage-3; the tag push started stages.yml run 51160490056, which completed with success for all three legs (stage-1, stage-2, stage-3); `bash scripts/check_ci.sh` exits 0 (ci.yml run 51158805420 success, 8 jobs, none skipped; secrets.yml run 51158805387 success, 1 job). The task changed no file; the recorded artefact is the workflow the tag push ran.",
     "parallel": 0,
     "phase": "Phase 10: Polish",
     "requirements": [
       "FR-018"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261222-4",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`git tag -l 'stage-*'` lists 3 tags; the `stages.yml` run is green; `bash scripts/check_ci.sh` exits 0",
+    "tests_command": "git tag -l 'stage-*'; gh api repos/cjsy2001/llm-landing-lab/actions/runs/51160490056 -q .conclusion; bash scripts/check_ci.sh",
     "title": "Open the stage 3 pull request and tag stage-3 after its merge",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-22T20:22:21Z"
   }
 ]

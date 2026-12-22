@@ -187,7 +187,7 @@
   - objective: multi-hop retrieval and tool calls (D-007)
   - plan: loop.py, planner.py with prompts/planner_v1.md, tools/registry.py, tools/leave_balance.py reading `data/mock_hr/employees.json`; the planner and synthesis calls pass the `TEMPERATURE` setting; `mode=agentic` in the API replaces the 422 of stages 1 and 2, and the T013 test for that 422 is changed to expect 200
   - tests: `uv run pytest tests/unit/test_agent.py tests/injection -q` and `uv run pytest -q` (the whole suite, because the 422 test changed)
-- [ ] T034 [US3] Run the agentic eval and write docs/03-agentic.md (FR-009, FR-017) {sonnet/medium}
+- [X] T034 [US3] Run the agentic eval and write docs/03-agentic.md (FR-009, FR-017) {sonnet/medium}
   - objective: show agentic beats rag on multi-hop (SC-004, NFR-007) without losing the stage 2 result (SC-003)
   - plan: owner: `az login` as the eval principal. `make eval MODE=agentic PROVIDER=azure` and `MODE=rag` again so both reports share one corpus hash and git SHA; chapter with traces and numbers, stating the number of multi-hop test cases behind the comparison; add its local commands to `docs/doctest.yaml`
   - tests: `uv run python scripts/check_eval.py --compare eval/reports/latest-rag.json eval/reports/latest-agentic.json --subset multi --metric correctness` exits 0; `uv run python scripts/check_eval.py --max-p95-ms 25000 eval/reports/latest-agentic.json` exits 0; `uv run python scripts/check_eval.py --subset single --min-hit 0.80 --max-refused 0 --max-p95-ms 8000 eval/reports/latest-rag.json` exits 0 on the new rag report

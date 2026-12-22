@@ -469,5 +469,20 @@
     "supersedes": [],
     "title": "Plan corrections after the first Azure deployment",
     "updated_at": "2026-12-21T23:25:24Z"
+  },
+  {
+    "consequences": "The `--compare` gate can fail on a rerun of the same code. T036 (results chapter) and T040 (review) must carry the caveat. A harder multi-hop set or averaging several runs would be a spec change.",
+    "corrects": [],
+    "created_at": "2026-12-22T19:06:17Z",
+    "local_id": "D-027",
+    "rationale": "The owner chose this on 2026-12-22 over holding T034 and redesigning the eval. Single-pass RAG already has a retrieval hit rate of 1.000 on the multi-hop cases of the 33-document corpus, and the model's temperature cannot be set, so the gap between modes (0.02 to 0.03) is within run-to-run variation.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 1,
+    "statement": "T034 is recorded as done on the committed pair of Azure reports (multi-hop correctness: agentic 0.940, rag 0.917, 15 cases). The eval does not tell the two modes apart: an immediate repeat on the same commit and corpus gave rag 0.937 and agentic 0.903. docs/03-agentic.md states both runs. The lab does not claim a proven quality gain of the agent loop on this set.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "SC-004 is recorded as passing on one pair of reports, with the reversed repeat run stated",
+    "updated_at": "2026-12-22T19:06:17Z"
   }
 ]

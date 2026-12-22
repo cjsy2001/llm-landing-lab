@@ -904,27 +904,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-22T19:06:10Z",
     "effort": "medium",
     "execution_plan": "owner: `az login` as the eval principal. `make eval MODE=agentic PROVIDER=azure` and `MODE=rag` again so both reports share one corpus hash and git SHA; chapter with traces and numbers, stating the number of multi-hop test cases behind the comparison; add its local commands to `docs/doctest.yaml`",
     "local_id": "T034",
     "model_tier": "sonnet",
     "objective": "show agentic beats rag on multi-hop (SC-004, NFR-007) without losing the stage 2 result (SC-003)",
     "ordinal": 39,
-    "output": null,
+    "output": "Ran `make ingest PROVIDER=azure` (165 chunks unchanged), `make eval MODE=agentic PROVIDER=azure` and `make eval MODE=rag PROVIDER=azure` on commit a2d6d78, same corpus hash, 40 test cases (15 multi-hop: 14 two-hop, 1 three-hop). Committed pair: multi correctness agentic 0.940 vs rag 0.917; agentic p95 5501 ms; rag single hit 1.0, 0 refused, p95 6703 ms. The three task checks exit 0. A repeat pair (not committed) reversed the order: rag 0.937, agentic 0.903, so the eval does not tell the modes apart; the chapter states this and the owner accepted recording the task on that basis (2026-12-22). Verified on Azure that the forced synthesis call without tools is accepted (AGENT_MAX_STEPS=1). Wrote docs/03-agentic.md (loop, tools, identity binding, guardrails, three Azure traces, eval table and caveats, commands). Added `--metric correctness` to scripts/check_eval.py because the task's compare command uses it (test first: failed with \"unrecognized arguments\", then passed). Added three entries to docs/doctest.yaml. `uv run pytest -q`: 666 passed; `uv run ruff check --no-cache .` and `uv run mypy` clean.",
     "parallel": 0,
     "phase": "Phase 8: US3 Agentic RAG",
     "requirements": [
       "FR-009",
       "FR-017"
     ],
-    "run_key": null,
+    "run_key": "implement-001-20261222-2",
     "seq": 1,
-    "status": "pending",
+    "status": "done",
     "story": "US3",
-    "tests_command": "`uv run python scripts/check_eval.py --compare eval/reports/latest-rag.json eval/reports/latest-agentic.json --subset multi --metric correctness` exits 0; `uv run python scripts/check_eval.py --max-p95-ms 25000 eval/reports/latest-agentic.json` exits 0; `uv run python scripts/check_eval.py --subset single --min-hit 0.80 --max-refused 0 --max-p95-ms 8000 eval/reports/latest-rag.json` exits 0 on the new rag report",
+    "tests_command": "uv run python scripts/check_eval.py --compare eval/reports/latest-rag.json eval/reports/latest-agentic.json --subset multi --metric correctness && uv run python scripts/check_eval.py --max-p95-ms 25000 eval/reports/latest-agentic.json && uv run python scripts/check_eval.py --subset single --min-hit 0.80 --max-refused 0 --max-p95-ms 8000 eval/reports/latest-rag.json",
     "title": "Run the agentic eval and write docs/03-agentic.md",
-    "updated_at": "2026-12-07T04:22:09Z"
+    "updated_at": "2026-12-22T19:06:10Z"
   },
   {
     "blocked_reason": null,

@@ -1992,6 +1992,70 @@
     "sha256": "01d60e0eaed67bd236d70a084ebee6ba7bef6c94c8cd1328b6816205da7f8f73"
   },
   {
+    "bytes": 12417,
+    "local_id": "T034",
+    "path": "docs/03-agentic.md",
+    "recorded_at": "2026-12-22T19:06:10Z",
+    "seq": 1,
+    "sha256": "97ca44fad6e695908a5cfd79718d92a83c771d556f3f7bf6190852e609d571b3"
+  },
+  {
+    "bytes": 2470,
+    "local_id": "T034",
+    "path": "docs/doctest.yaml",
+    "recorded_at": "2026-12-22T19:06:10Z",
+    "seq": 1,
+    "sha256": "513ee64fb47076dba9649320a4b455fef0805355037a2eb7820aa6d3eb79c4ad"
+  },
+  {
+    "bytes": 8756,
+    "local_id": "T034",
+    "path": "eval/reports/latest-agentic.json",
+    "recorded_at": "2026-12-22T19:06:10Z",
+    "seq": 1,
+    "sha256": "66872133e890e876d2900299db09ef6d8ef2677ded5fac2cd71b732f7484e018"
+  },
+  {
+    "bytes": 2612,
+    "local_id": "T034",
+    "path": "eval/reports/latest-agentic.md",
+    "recorded_at": "2026-12-22T19:06:10Z",
+    "seq": 1,
+    "sha256": "aa5ccb5b397524ad5e87bed3d2e16d64e384445105ad4948c9b7a647b32ab3aa"
+  },
+  {
+    "bytes": 8780,
+    "local_id": "T034",
+    "path": "eval/reports/latest-rag.json",
+    "recorded_at": "2026-12-22T19:06:10Z",
+    "seq": 1,
+    "sha256": "11548d222aa924097212a48b59f8119db9609baaf4e500e4b0c8a1cffe3db10c"
+  },
+  {
+    "bytes": 2604,
+    "local_id": "T034",
+    "path": "eval/reports/latest-rag.md",
+    "recorded_at": "2026-12-22T19:06:10Z",
+    "seq": 1,
+    "sha256": "f0caa425a0932302e534b7b5a47eebd0b6dcdb2b47d435724e06212885398d0d"
+  },
+  {
+    "bytes": 16251,
+    "local_id": "T034",
+    "path": "scripts/check_eval.py",
+    "recorded_at": "2026-12-22T19:06:10Z",
+    "seq": 1,
+    "sha256": "d0a6a6ac86f3d38842f9254a8b29bb0aab889f210d89ebf393fca729dd4c5bf5"
+  },
+  {
+    "bytes": 26130,
+    "local_id": "T034",
+    "path": "tests/unit/test_eval.py",
+    "recorded_at": "2026-12-22T19:06:10Z",
+    "seq": 1,
+    "sha256": "4a8d8fe3c6d800c25534837b223934e6b1288b0b5c7d3703fc9153be2f02acc9"
+  },
+  {
     "bytes": 5570,
     "local_id": "T041",
     "path": "scripts/protect.sh",

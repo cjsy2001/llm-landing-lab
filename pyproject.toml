@@ -11,7 +11,7 @@ dependencies = [
     "openai==3.46.0",
     "azure-identity==1.27.0",
     "numpy==2.5.4",
-    "pypdf==7.0.0",
+    "pypdf==7.2.0",
     "httpx==0.28.1",
     "pydantic-settings==2.16.4",
     "azure-monitor-opentelemetry==1.8.12",

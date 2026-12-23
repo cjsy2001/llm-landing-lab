@@ -1095,14 +1095,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T21:42:05Z",
     "effort": "medium",
     "execution_plan": "tests for: `kind` read from a case line and derived from `hops` when absent; an unknown kind is an error; `full_coverage` true only when every expected source is among the first retrieval's passages; subsets `chained`, `wide`, `personal`, `headline` in counts and metrics; `multi` holds only derived `multi` cases; `personal` is not in `headline`; a new report has `eval_set_sha256`, the SHA-256 of the eval set file's bytes; a v1 report without the new keys still passes `check_eval.py --schema-only`; `--max-full-coverage` passes and fails",
     "local_id": "T002",
     "model_tier": "sonnet",
     "objective": "fix the behaviour of plan.md § Subsets and kinds and research.md R-02 before the code changes",
     "ordinal": 2,
-    "output": null,
+    "output": "Appended 14 test functions (31 cases with parameters) to tests/unit/test_eval.py; no existing test changed (0 removed lines in the diff). They pin: kind read from the line or derived from hops, an unknown kind is an EvalError, select_cases by kind incl. headline, full_coverage needs every expected source and comes from the first retrieval in both modes, subsets chained/wide/personal/headline in counts and metrics with full_source_coverage, multi = kind multi only, single = kind single only (G-07: a one-hop personal case is not in single), personal never in headline, eval_set_sha256 of the set file's bytes, a v1 report still passes check_eval --schema-only, --max-full-coverage passes, fails and fails closed without the subset or metric. Run by the orchestrator: `uv run pytest tests/unit/test_eval.py -q` → 31 failed, 86 passed (all 31 are the new tests; failures are missing features, e.g. CaseResult has no `kind`); full suite 31 failed, 699 passed (baseline 699 passed); `uv run ruff check --no-cache tests/unit/test_eval.py` → All checks passed. Written by a sonnet subagent, verified here.",
     "parallel": 0,
     "phase": "Phase 2: Foundational",
     "requirements": [
@@ -1110,13 +1110,13 @@
       "FR-002",
       "FR-011"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run pytest tests/unit/test_eval.py -q` fails on the new tests only",
+    "tests_command": "uv run pytest tests/unit/test_eval.py -q",
     "title": "Write tests for case kinds, the new subsets and full-source coverage in tests/unit/test_eval.py",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-23T21:42:05Z"
   },
   {
     "blocked_reason": null,

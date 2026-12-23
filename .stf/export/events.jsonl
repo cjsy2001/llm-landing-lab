@@ -323,3 +323,6 @@
 {"at":"2026-12-23T21:38:55Z","id":323,"kind":"run","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"run opened: implement-002-20261223-1"}
 {"at":"2026-12-23T21:39:02Z","id":324,"kind":"task","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T001: pending → in_progress"}
 {"at":"2026-12-23T21:39:28Z","id":325,"kind":"task","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T001 done (3 artefact(s) hashed)"}
+{"at":"2026-12-23T21:39:39Z","id":326,"kind":"checkpoint","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"Phase 1: Setup: complete (1/1 done; tests passed via `test -f specs/002-eval-rigor/verification.md && test -f eval/reports/series/.gitkeep; git check-ignore -q (three paths)`; commit d299ebd865bc)"}
+{"at":"2026-12-23T21:39:58Z","id":327,"kind":"task","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T002: pending → in_progress"}
+{"at":"2026-12-23T21:42:05Z","id":328,"kind":"task","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T002 done (1 artefact(s) hashed)"}

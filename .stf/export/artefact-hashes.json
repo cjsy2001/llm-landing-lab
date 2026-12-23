@@ -2390,5 +2390,13 @@
     "recorded_at": "2026-12-23T21:39:28Z",
     "seq": 2,
     "sha256": "65857d15a4bc91ed85e5b10a7c58528b951b8a294eb70dbf2aae01b54d11e5b6"
+  },
+  {
+    "bytes": 38016,
+    "local_id": "T002",
+    "path": "tests/unit/test_eval.py",
+    "recorded_at": "2026-12-23T21:42:05Z",
+    "seq": 2,
+    "sha256": "cd638afb492c1f02639ed0643e3abdba052f96105095671eb75eefdbb7464c82"
   }
 ]

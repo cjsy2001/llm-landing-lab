@@ -17,7 +17,7 @@
 
 ## Phase 2: Foundational
 
-- [ ] T002 Write tests for case kinds, the new subsets and full-source coverage in tests/unit/test_eval.py (FR-001, FR-002, FR-011) {sonnet/medium}
+- [X] T002 Write tests for case kinds, the new subsets and full-source coverage in tests/unit/test_eval.py (FR-001, FR-002, FR-011) {sonnet/medium}
   - objective: fix the behaviour of plan.md § Subsets and kinds and research.md R-02 before the code changes
   - plan: tests for: `kind` read from a case line and derived from `hops` when absent; an unknown kind is an error; `full_coverage` true only when every expected source is among the first retrieval's passages; subsets `chained`, `wide`, `personal`, `headline` in counts and metrics; `multi` holds only derived `multi` cases; `personal` is not in `headline`; a new report has `eval_set_sha256`, the SHA-256 of the eval set file's bytes; a v1 report without the new keys still passes `check_eval.py --schema-only`; `--max-full-coverage` passes and fails
   - tests: `uv run pytest tests/unit/test_eval.py -q` fails on the new tests only

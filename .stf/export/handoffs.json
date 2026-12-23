@@ -513,12 +513,30 @@
     "invocation": "/stf:spec-lifecycle analyze 2",
     "local_id": "H-029",
     "model_tier": "fable",
-    "picked_up_at": null,
+    "picked_up_at": "2026-12-23T21:21:11Z",
     "prompt": "## Position\n\nSpec 002 eval-rigor, second analyze pass. Every claim below is a claim until its probe confirms it.\n\n- The first analyze pass (2026-12-23) failed: health 66, 1 High, 4 Medium, 10 Low. Report: specs/002-eval-rigor/analysis/cross-artifact-analysis-2026-12-23.md (F-01..F-15). Probe: read the report.\n- The spec was reopened to clarify and taken through clarify, plan and tasks again in run lifecycle-002-20261223-2. The phase is `analyze` and the session gate is set. Probe: `stf_get_spec 2`.\n- Owner decisions of that session: D-035 (\"not worse\" is decided on the `all` subset) and D-036 (SC-001 holds for `chained` and for `wide` each). Probe: the Decisions of spec 002 in `.stf/export/decisions.json`.\n- What changed, by finding: spec.md FR-005, FR-006, FR-007, FR-008, SC-001, SC-006, A-005, Out of Scope (F-01, F-05..F-09); research.md R-03, R-04, R-05, R-06, R-08, A-008; plan.md Components (`.gitignore`, `eval_set_sha256`), Series identity, Comparison output, Test strategy, CI/CD, Phases; tasks.md T001, T002, T003, T004, T005, T007, T008, T011, T012, T013, T014, T016, T018, T020, and a new T022 (Azure coverage and rewrite, opus/high) that sits before T014 in Phase 6. 22 tasks, all pending. Probe: `git diff main -- specs/002-eval-rigor`; `stf_list_tasks 2`; `stf_verify 2`.\n- The work is on local branch `fix/002-analyze-findings`, branched from `main` at 766c43a, not pushed. Probe: `git log --oneline main..fix/002-analyze-findings`; `git status --short`.\n- No code of spec 002 exists. No Azure OpenAI call has been made for it.\n\nPoints the analysis should look at hard:\n- Whether each of F-01..F-15 is closed in every artefact it named, and whether the fixes introduced a new contradiction (for example FR-006 against plan § Comparison output and T011's refusal list; FR-005 against T008).\n- T022 against T007 and T014: which criteria hold after T022, and whether the corpus fallback is owned.\n- T013 creates docs/05-eval-rigor.md and T018 completes it: the doctest entry ids in plan § CI/CD, T013 and T018 must be the same six.\n- The stub runs use `--limit 10`, so the hard subsets are only covered by unit tests on fixtures (plan § Test strategy).\n- Write the new report under a new name (cross-artifact-analysis-2026-12-23-2.md or the day's date); keep the first report.\n\nRules: `main` is protected; local commits are fine on a branch, and every push, PR, merge and tag push needs the owner's explicit go; the Azure deployment stays up; ids, tenant and host names are never committed.\n\n## Next step\n\n/stf:spec-lifecycle analyze 2\n\nRun the read-only analyze pass in a fresh session: six passes over spec.md, plan.md, research.md and tasks.md, a new report in specs/002-eval-rigor/analysis/, then `stf_advance_phase` with the score, or `stf_reopen_phase` to the earliest phase at fault.",
     "prompt_sha256": "94b3ac5729ae75d794b9631ce9a0025a98b3fda03f47be95201e58652361d43f",
     "seq": 2,
     "skill": "stf:spec-lifecycle",
+    "status": "done",
+    "updated_at": "2026-12-23T21:24:23Z"
+  },
+  {
+    "archived_reason": null,
+    "continues": "H-029",
+    "created_at": "2026-12-23T21:24:23Z",
+    "effort": "high",
+    "emitted_session": "3ce940d6-129c-45b3-bdb2-377f85be4ebf",
+    "fresh_session": 0,
+    "invocation": "/stf:implement 2",
+    "local_id": "H-030",
+    "model_tier": "fable",
+    "picked_up_at": null,
+    "prompt": "## Position\n\nSpec 002 eval-rigor, ready for implementation. Every claim below is a claim until its probe confirms it.\n\n- The second analyze pass (2026-12-23, run analyze-002-20261223-2) passed: health 90, 0 High, 1 Medium, 6 Low. Report: specs/002-eval-rigor/analysis/cross-artifact-analysis-2026-12-23-2.md (G-01..G-07). The phase is `done`. Probe: `stf_get_spec 2`; read the report.\n- 22 tasks, all pending; the next task is T001. No code of spec 002 exists and no Azure OpenAI call has been made for it. Probe: `stf_list_tasks 2`; `stf_verify 2`.\n- The lifecycle work is on local branch `fix/002-analyze-findings` (from `main` 766c43a), not pushed, no pull request. Probe: `git log --oneline main..fix/002-analyze-findings`; `git status --short`. Before T001, ask the owner whether this branch is pushed and merged first, and which `feat/*` branch the implementation uses.\n- plan.md and research.md are frozen. The seven findings of the second pass are closed inside tasks, with the fact recorded in specs/002-eval-rigor/verification.md:\n  - G-01 (Medium), T009 and T013: a stub series under a fixed name fails on the second `make doccheck` after a new commit, because a run file of another `git_sha` is an error. T009 decides how a stale stub series is replaced (an Azure series is still never overwritten), T008's file tests it, and T013's doctest commands use it.\n  - G-02, T009: a series run writes `run-NN.*` and the summary only, never `latest-<mode>.*` (NFR-005).\n  - G-03, T019: add the decision id to docs/05-eval-rigor.md and run `make doccheck`.\n  - G-04, T007: the stub share is an aid; if 0.50 cannot be reached with the 33 documents, record the share and leave the document decision to T022.\n  - G-05, T020: commit planner_v2.md on the scratch branch and run on a clean tree; bring the series and the comparison JSON to the feature branch.\n  - G-06, T012: record that `params` is checked within a series and not between series.\n  - G-07, T002 and T003: `single` holds only kind `single`, so a one-source `personal` case is not in it.\n\nRules: `main` is protected; local commits are fine on a branch, and every push, PR, merge and tag push needs the owner's explicit go; the Azure deployment stays up; ids, tenant and host names are never committed. No task calls Azure OpenAI before T022, and T022, T014 and T020 have `owner:` steps.\n\n## Next step\n\n/stf:implement 2\n\nStart with T001 (Phase 1: Setup), then Phase 2. One pull request after Phase 5 (no Azure call), one after Phase 8.",
+    "prompt_sha256": "49c77ac2125aa65e1c31f12da2127e6ea717ddd53a9919ec123052fe2f4a6b90",
+    "seq": 2,
+    "skill": "stf:implement",
     "status": "sent",
-    "updated_at": "2026-12-23T16:50:33Z"
+    "updated_at": "2026-12-23T21:24:23Z"
   }
 ]

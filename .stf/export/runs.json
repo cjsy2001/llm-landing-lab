@@ -308,5 +308,15 @@
     "started_at": "2026-12-23T16:47:52Z",
     "status": "completed",
     "summary": "Spec 002 after the failed analyze: clarify (D-035, D-036), plan and research revised for F-02..F-15, tasks revised with new T022 (22 tasks). Session gate set; analyze is owed in a fresh session."
+  },
+  {
+    "completed_at": "2026-12-23T21:24:13Z",
+    "kind": "analyze",
+    "run_key": "analyze-002-20261223-2",
+    "seq": 2,
+    "session_id": "3ce940d6-129c-45b3-bdb2-377f85be4ebf",
+    "started_at": "2026-12-23T21:21:16Z",
+    "status": "completed",
+    "summary": "Second analyze pass on spec 002 passed: health 90, 0 High, 1 Medium (G-01), 6 Low (G-02..G-07); F-01..F-15 closed; spec is done, implementation may start"
   }
 ]

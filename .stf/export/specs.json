@@ -36,6 +36,9 @@
   },
   {
     "artefacts": {
+      "analyze": {
+        "specs/002-eval-rigor/analysis/cross-artifact-analysis-2026-12-23-2.md": "015791e3dd334999e5f8cd934ef941c0b6f5bcb3e6e5c39e19f13114d15c64a4"
+      },
       "clarify": {
         "specs/002-eval-rigor/spec.md": "2f0dac629630332ebc4b98c70823e7fc81e80d6e424851fea8976438436fa0bc"
       },
@@ -51,20 +54,20 @@
       }
     },
     "created_at": "2026-12-23T15:48:48Z",
-    "gate": {
-      "reason": "analyze needs fresh eyes",
-      "runKey": "lifecycle-002-20261223-2",
-      "sessionId": "6e7fea0c-631c-4ecf-8c45-c5a6e236d87b",
-      "setAt": "2026-12-23T16:50:15Z"
+    "gate": null,
+    "health": {
+      "at": "2026-12-23T21:24:10Z",
+      "highFindings": 0,
+      "report": "specs/002-eval-rigor/analysis/cross-artifact-analysis-2026-12-23-2.md",
+      "score": 90
     },
-    "health": null,
     "moved": null,
-    "phase": "analyze",
+    "phase": "done",
     "seq": 2,
     "slug": "eval-rigor",
     "summary": "Make the lab's rag-versus-agentic comparison repeatable: a harder multi-hop eval set where one retrieval pass is not enough, several runs per mode with a stated spread, and a gate that decides from the runs together instead of one pair of reports (follow-up to D-027 of spec 001).",
     "title": "Eval Rigor: a comparison of rag and agentic that survives a rerun",
-    "updated_at": "2026-12-23T16:50:15Z"
+    "updated_at": "2026-12-23T21:24:10Z"
   },
   {
     "artefacts": {},

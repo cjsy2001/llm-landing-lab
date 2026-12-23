@@ -61,3 +61,18 @@ commands:
     run: uv run python scripts/check_eval.py --max-p95-ms 25000 eval/reports/latest-agentic.json
     timeout_seconds: 60
     expect: 'check_eval: p95_latency_ms\[all\] \d+ <= 25000'
+  - id: eval-series-stub-rag
+    chapter: docs/05-eval-rigor.md
+    run: make eval-series MODE=rag RUNS=2 SERIES=doc-rag EVAL_SET=eval/sets/v2.jsonl LIMIT=10 FRESH=1
+    timeout_seconds: 300
+    expect: 'eval: series=doc-rag mode=rag n_runs=2 cases=10 '
+  - id: eval-series-stub-agentic
+    chapter: docs/05-eval-rigor.md
+    run: make eval-series MODE=agentic RUNS=2 SERIES=doc-agentic EVAL_SET=eval/sets/v2.jsonl LIMIT=10 FRESH=1
+    timeout_seconds: 300
+    expect: 'eval: series=doc-agentic mode=agentic n_runs=2 cases=10 '
+  - id: eval-compare-stub
+    chapter: docs/05-eval-rigor.md
+    run: uv run python scripts/eval_compare.py eval/reports/stub/series/doc-rag/series.json eval/reports/stub/series/doc-agentic/series.json
+    timeout_seconds: 60
+    expect: 'single +10 .*(better|worse|no difference shown)'

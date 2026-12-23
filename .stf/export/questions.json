@@ -34,5 +34,41 @@
     "spec_ref": "Q-003",
     "status": "resolved",
     "updated_at": "2026-11-08T22:07:22Z"
+  },
+  {
+    "context": "More runs narrow the spread estimate and cost more model calls (about 70 cases, two modes, plus one judge call per case).",
+    "created_at": "2026-12-23T15:49:52Z",
+    "local_id": "OQ-004",
+    "question": "How many runs per mode make an Azure series: 3, 5 or 10?",
+    "resolution": "Each committed Azure series of spec 002 has N = 5 runs of one mode on the same commit, corpus and eval set.",
+    "resolved_by": "D-031",
+    "seq": 2,
+    "spec_ref": "Q-001",
+    "status": "resolved",
+    "updated_at": "2026-12-23T15:51:00Z"
+  },
+  {
+    "context": "The draft treats an honest null result as a valid outcome and puts changes to the agent out of scope.",
+    "created_at": "2026-12-23T15:49:54Z",
+    "local_id": "OQ-005",
+    "question": "If the verdict is \"no difference shown\" or \"worse\", does the spec end there with that stated, or must work on the agent continue until it is \"better\"?",
+    "resolution": "If the comparison of agentic against rag says \"no difference shown\" or \"worse\", the results chapter states that and the spec is complete. Spec 002 does not change the agent loop, retrieval or prompts to change the verdict; only planner prompt v2 is evaluated.",
+    "resolved_by": "D-032",
+    "seq": 2,
+    "spec_ref": "Q-002",
+    "status": "resolved",
+    "updated_at": "2026-12-23T15:51:03Z"
+  },
+  {
+    "context": "Used by the \"not worse\" comparison (FR-008) and by SC-007 for planner prompt v2. Observed run-to-run movement of one mode in spec 001 was about 0.03 to 0.04 on 15 cases.",
+    "created_at": "2026-12-23T15:49:55Z",
+    "local_id": "OQ-006",
+    "question": "What margin makes a prompt change \"not worse\": 0.02, 0.03 or 0.05 of mean correctness?",
+    "resolution": "A candidate change is accepted when the lower end of the 95 % interval of (candidate minus baseline) mean correctness is above -0.03.",
+    "resolved_by": "D-033",
+    "seq": 2,
+    "spec_ref": "Q-003",
+    "status": "resolved",
+    "updated_at": "2026-12-23T15:51:04Z"
   }
 ]

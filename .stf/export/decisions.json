@@ -529,5 +529,78 @@
     "supersedes": [],
     "title": "Corrections to frozen spec documents are recorded here, without a plan reopen",
     "updated_at": "2026-12-22T22:15:22Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-23T15:51:00Z",
+    "local_id": "D-031",
+    "rationale": "The owner's choice on 2026-12-23: enough runs to estimate the spread between runs, at about 10 eval runs for rag and agentic together.",
+    "rejects": [
+      "ALT-039",
+      "ALT-040"
+    ],
+    "resolves": [
+      "OQ-004"
+    ],
+    "seq": 2,
+    "statement": "Each committed Azure series of spec 002 has N = 5 runs of one mode on the same commit, corpus and eval set.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "An Azure eval series has 5 runs per mode",
+    "updated_at": "2026-12-23T15:51:00Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-23T15:51:03Z",
+    "local_id": "D-032",
+    "rationale": "The owner's choice on 2026-12-23. The lab's value is a method a reader can check; improving the agent is a later spec and would risk tuning to the test set.",
+    "rejects": [
+      "ALT-041"
+    ],
+    "resolves": [
+      "OQ-005"
+    ],
+    "seq": 2,
+    "statement": "If the comparison of agentic against rag says \"no difference shown\" or \"worse\", the results chapter states that and the spec is complete. Spec 002 does not change the agent loop, retrieval or prompts to change the verdict; only planner prompt v2 is evaluated.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Spec 002 ends with the verdict the data gives",
+    "updated_at": "2026-12-23T15:51:03Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-23T15:51:04Z",
+    "local_id": "D-033",
+    "rationale": "The owner's choice on 2026-12-23; 0.03 is about the run-to-run movement of one mode seen in spec 001 (D-027).",
+    "rejects": [
+      "ALT-042"
+    ],
+    "resolves": [
+      "OQ-006"
+    ],
+    "seq": 2,
+    "statement": "A candidate change is accepted when the lower end of the 95 % interval of (candidate minus baseline) mean correctness is above -0.03.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "The \"not worse\" margin is 0.03 of mean correctness",
+    "updated_at": "2026-12-23T15:51:04Z"
+  },
+  {
+    "consequences": "Averaging over runs reduces run noise per case; the spread between runs is reported beside the interval and is not folded into it. Adequacy for 30 to 70 cases is Assumption A-002.",
+    "corrects": [],
+    "created_at": "2026-12-23T15:53:50Z",
+    "local_id": "D-034",
+    "rationale": "research.md R-02, R-03, R-05: coverage needs no model call and directly tests \"one retrieval pass is not enough\"; the paired bootstrap makes no distribution assumption on 0-to-1 scores and uses the pairing by case; indices come from random() because only that sequence is guaranteed stable across Python versions.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 2,
+    "statement": "The comparison of two eval series resamples cases (paired by id, per-case mean correctness over the runs) 10,000 times with a recorded seed and reports a 95 % percentile interval and a verdict per subset. The hard cases are defined by full-source coverage: every expected source in the first retrieval at TOP_K. The headline subset is chained plus wide; personal cases are reported separately.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Verdict by seeded paired bootstrap over cases; hard set defined by full-source coverage",
+    "updated_at": "2026-12-23T15:53:50Z"
   }
 ]

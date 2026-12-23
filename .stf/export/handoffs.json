@@ -466,5 +466,23 @@
     "skill": "stf:status",
     "status": "sent",
     "updated_at": "2026-12-22T20:22:50Z"
+  },
+  {
+    "archived_reason": null,
+    "continues": null,
+    "created_at": "2026-12-23T15:55:18Z",
+    "effort": "high",
+    "emitted_session": "69379b47-739d-4de5-90b9-45af4ff06a59",
+    "fresh_session": 1,
+    "invocation": "/stf:spec-lifecycle analyze 2",
+    "local_id": "H-027",
+    "model_tier": "fable",
+    "picked_up_at": null,
+    "prompt": "## Position\n\nSpec 002 eval-rigor (follow-up to D-027 of spec 001). Every claim below is a claim until its probe confirms it.\n\n- Phases specify, clarify, plan and tasks are complete; the phase is `analyze` and the session gate is set. Probe: `stf_get_spec 2`.\n- Artefacts: specs/002-eval-rigor/spec.md, research.md (R-01..R-08), plan.md, tasks.md (T001..T021, all pending). Probe: `stf_list_tasks 2`; `stf_verify 2`.\n- Decisions: D-031 (5 runs per mode), D-032 (the spec ends with the verdict the data gives), D-033 (\"not worse\" margin 0.03), D-034 (paired bootstrap; hard set defined by full-source coverage).\n- The work is on local branch `feat/002-eval-rigor-spec`, branched from `main` at 508f5bb. It is not pushed. Probe: `git log --oneline main..feat/002-eval-rigor-spec`.\n- Spec 001 is done, 45 of 45; `main` is at 508f5bb with green workflows on 2026-12-23.\n- No code of spec 002 exists yet. No Azure call has been made for it.\n\nPoints the analysis should look at hard:\n- research.md R-03: whether `wide` and `chained` cases can reach full-source coverage of at most 0.50 on a 33-document corpus at TOP_K 5 is an assumption (A-008) with a fallback (add documents).\n- T014 comes after T007: if the Azure index gives a headline coverage above 0.50, T014 sends the work back to T007's rewrite step.\n- T020 changes a prompt on a scratch branch and keeps or drops it by the comparison; its series stays as evidence either way.\n- The cost figure (about $4, bound $10) is an estimate (A-007); reports do not record tokens.\n\nRules: `main` is protected (PR with `ci-gate` and `gitleaks`); local commits are fine, and every push, PR, merge and tag push needs the owner's explicit go; the Azure deployment stays up (the owner does not want teardown suggested); ids, tenant and host names are never committed. The Azure CLI default may point at another tenant than the lab (research.md R-08).\n\n## Next step\n\n/stf:spec-lifecycle analyze 2\n\nRun the read-only analyze pass in a fresh session: six passes over spec.md, plan.md, research.md and tasks.md, report to specs/002-eval-rigor/analysis/, then `stf_advance_phase` with the score, or `stf_reopen_phase` to the earliest phase at fault.",
+    "prompt_sha256": "7cfb56c18f17d400b0165cee92c7e5cd5fd10e0a73c75fe3f9d05fe1dfdb0e0e",
+    "seq": 2,
+    "skill": "stf:spec-lifecycle",
+    "status": "sent",
+    "updated_at": "2026-12-23T15:55:18Z"
   }
 ]

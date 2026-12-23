@@ -318,5 +318,15 @@
     "started_at": "2026-12-23T21:21:16Z",
     "status": "completed",
     "summary": "Second analyze pass on spec 002 passed: health 90, 0 High, 1 Medium (G-01), 6 Low (G-02..G-07); F-01..F-15 closed; spec is done, implementation may start"
+  },
+  {
+    "completed_at": null,
+    "kind": "implement",
+    "run_key": "implement-002-20261223-1",
+    "seq": 2,
+    "session_id": "3ce940d6-129c-45b3-bdb2-377f85be4ebf",
+    "started_at": "2026-12-23T21:38:55Z",
+    "status": "open",
+    "summary": "Implement spec 002 eval-rigor, starting at Phase 1: Setup (T001), then Phase 2"
   }
 ]

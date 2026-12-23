@@ -531,12 +531,12 @@
     "invocation": "/stf:implement 2",
     "local_id": "H-030",
     "model_tier": "fable",
-    "picked_up_at": null,
+    "picked_up_at": "2026-12-23T21:38:39Z",
     "prompt": "## Position\n\nSpec 002 eval-rigor, ready for implementation. Every claim below is a claim until its probe confirms it.\n\n- The second analyze pass (2026-12-23, run analyze-002-20261223-2) passed: health 90, 0 High, 1 Medium, 6 Low. Report: specs/002-eval-rigor/analysis/cross-artifact-analysis-2026-12-23-2.md (G-01..G-07). The phase is `done`. Probe: `stf_get_spec 2`; read the report.\n- 22 tasks, all pending; the next task is T001. No code of spec 002 exists and no Azure OpenAI call has been made for it. Probe: `stf_list_tasks 2`; `stf_verify 2`.\n- The lifecycle work is on local branch `fix/002-analyze-findings` (from `main` 766c43a), not pushed, no pull request. Probe: `git log --oneline main..fix/002-analyze-findings`; `git status --short`. Before T001, ask the owner whether this branch is pushed and merged first, and which `feat/*` branch the implementation uses.\n- plan.md and research.md are frozen. The seven findings of the second pass are closed inside tasks, with the fact recorded in specs/002-eval-rigor/verification.md:\n  - G-01 (Medium), T009 and T013: a stub series under a fixed name fails on the second `make doccheck` after a new commit, because a run file of another `git_sha` is an error. T009 decides how a stale stub series is replaced (an Azure series is still never overwritten), T008's file tests it, and T013's doctest commands use it.\n  - G-02, T009: a series run writes `run-NN.*` and the summary only, never `latest-<mode>.*` (NFR-005).\n  - G-03, T019: add the decision id to docs/05-eval-rigor.md and run `make doccheck`.\n  - G-04, T007: the stub share is an aid; if 0.50 cannot be reached with the 33 documents, record the share and leave the document decision to T022.\n  - G-05, T020: commit planner_v2.md on the scratch branch and run on a clean tree; bring the series and the comparison JSON to the feature branch.\n  - G-06, T012: record that `params` is checked within a series and not between series.\n  - G-07, T002 and T003: `single` holds only kind `single`, so a one-source `personal` case is not in it.\n\nRules: `main` is protected; local commits are fine on a branch, and every push, PR, merge and tag push needs the owner's explicit go; the Azure deployment stays up; ids, tenant and host names are never committed. No task calls Azure OpenAI before T022, and T022, T014 and T020 have `owner:` steps.\n\n## Next step\n\n/stf:implement 2\n\nStart with T001 (Phase 1: Setup), then Phase 2. One pull request after Phase 5 (no Azure call), one after Phase 8.",
     "prompt_sha256": "49c77ac2125aa65e1c31f12da2127e6ea717ddd53a9919ec123052fe2f4a6b90",
     "seq": 2,
     "skill": "stf:implement",
-    "status": "sent",
-    "updated_at": "2026-12-23T21:24:23Z"
+    "status": "picked_up",
+    "updated_at": "2026-12-23T21:38:39Z"
   }
 ]

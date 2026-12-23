@@ -319,3 +319,5 @@
 {"at":"2026-12-23T21:24:10Z","id":319,"kind":"lifecycle","run_key":"analyze-002-20261223-2","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"analyze complete → next: done"}
 {"at":"2026-12-23T21:24:13Z","id":320,"kind":"run","run_key":"analyze-002-20261223-2","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"run completed: analyze-002-20261223-2 — Second analyze pass on spec 002 passed: health 90, 0 High, 1 Medium (G-01), 6 Low (G-02..G-07); F-01..F-15 closed; spec is done, implementation may start"}
 {"at":"2026-12-23T21:24:23Z","id":321,"kind":"handoff","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"H-030 emitted → stf:implement: /stf:implement 2 (fable/high)"}
+{"at":"2026-12-23T21:38:39Z","id":322,"kind":"handoff","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"H-030 picked up"}
+{"at":"2026-12-23T21:38:55Z","id":323,"kind":"run","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"run opened: implement-002-20261223-1"}

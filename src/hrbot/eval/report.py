@@ -1,6 +1,10 @@
-"""The eval report (data-model.md § EvalReport): JSON, a Markdown view and `latest-<mode>`."""
+"""The eval report (data-model.md § EvalReport): JSON, a Markdown view and `latest-<mode>`.
+
+The files of a series (spec 002) are written here too; a series writes no `latest-<mode>`.
+"""
 
 import json
+import re
 import shutil
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
@@ -8,6 +12,10 @@ from pathlib import Path
 from typing import Any
 
 from hrbot.eval.metrics import SUBSETS, CaseResult, summarize
+from hrbot.eval.series import render_series_markdown
+
+# The files a series owns in its folder: `run_stem(n)` and `series`, each as JSON and Markdown.
+SERIES_FILE = re.compile(r"(?:run-(?P<number>\d{2}|[1-9]\d{2,})|series)\.(?P<ext>json|md)")
 
 
 def make_run_id(mode: str, now: datetime) -> str:
@@ -67,6 +75,16 @@ def default_out_dir(provider: str) -> Path:
     return Path("eval/reports") if provider == "azure" else Path("eval/reports") / provider
 
 
+def series_dir(provider: str, name: str) -> Path:
+    """The folder of one series, below the report directory of the provider."""
+    return default_out_dir(provider) / "series" / name
+
+
+def run_stem(number: int) -> str:
+    """`run-01` for the first run of a series."""
+    return f"run-{number:02d}"
+
+
 def _fmt(value: Any) -> str:
     if isinstance(value, bool):
         return str(value).lower()
@@ -117,18 +135,32 @@ def render_markdown(report: Mapping[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _write_pair(out_dir: Path, stem: str, data: Mapping[str, Any], markdown: str) -> Path:
+    """Write `<stem>.md` and then `<stem>.json` into `out_dir` and return the JSON path."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / f"{stem}.md").write_text(markdown, encoding="utf-8")
+    json_path = out_dir / f"{stem}.json"
+    json_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    return json_path
+
+
 def write_report(report: dict[str, Any], out_dir: Path) -> Path:
     """Write `<run_id>.json` and `.md` into `out_dir` and copy both to `latest-<mode>`.
 
     Returns the path of `<run_id>.json`.
     """
-    out_dir.mkdir(parents=True, exist_ok=True)
-    run_id = str(report["run_id"])
     mode = str(report["mode"])
-    json_path = out_dir / f"{run_id}.json"
-    md_path = out_dir / f"{run_id}.md"
-    json_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    md_path.write_text(render_markdown(report), encoding="utf-8")
+    json_path = _write_pair(out_dir, str(report["run_id"]), report, render_markdown(report))
     shutil.copyfile(json_path, out_dir / f"latest-{mode}.json")
-    shutil.copyfile(md_path, out_dir / f"latest-{mode}.md")
+    shutil.copyfile(json_path.with_suffix(".md"), out_dir / f"latest-{mode}.md")
     return json_path
+
+
+def write_run(report: Mapping[str, Any], out_dir: Path, number: int) -> Path:
+    """Write run `number` of a series into its folder and return the JSON path."""
+    return _write_pair(out_dir, run_stem(number), report, render_markdown(report))
+
+
+def write_series(summary: Mapping[str, Any], out_dir: Path) -> Path:
+    """Write `series.json` and `series.md` into the series folder and return the JSON path."""
+    return _write_pair(out_dir, "series", summary, render_series_markdown(summary))

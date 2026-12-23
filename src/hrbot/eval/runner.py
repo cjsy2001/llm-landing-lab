@@ -7,6 +7,7 @@ question to the final answer, judge call excluded. `TEMPERATURE` (`Settings.chat
 goes to both the answer call and the judge call.
 
 `run_coverage` measures only `full_coverage`: one embedding per case, no chat or judge call.
+`run_series` runs the same eval several times into one folder and continues an unfinished series.
 """
 
 import json
@@ -33,7 +34,15 @@ from hrbot.eval.metrics import (
     kind_from_hops,
     retrieval_hit,
 )
-from hrbot.eval.report import build_report, make_run_id
+from hrbot.eval.report import (
+    SERIES_FILE,
+    build_report,
+    make_run_id,
+    run_stem,
+    write_run,
+    write_series,
+)
+from hrbot.eval.series import SeriesError, check_run, summarize_series
 from hrbot.index.store import SearchHit, SqliteVectorStore, VectorStore
 from hrbot.providers import get_provider
 from hrbot.providers.base import EmbeddingProvider
@@ -339,8 +348,32 @@ def run_eval(
             results.append(scored)
             if on_case is not None:
                 on_case(number, len(cases), scored)
-    return build_report(
+    return _report(
+        provider,
+        settings=settings,
         run_id=make_run_id(mode, now()),
+        mode=mode,
+        corpus_hash=corpus_hash,
+        eval_set=eval_set,
+        eval_set_sha256=eval_set_sha256,
+        results=results,
+    )
+
+
+def _report(
+    provider: pipeline.Provider,
+    *,
+    settings: Settings,
+    run_id: str,
+    mode: str,
+    corpus_hash: str,
+    eval_set: str,
+    eval_set_sha256: str | None,
+    results: Sequence[CaseResult],
+) -> dict[str, Any]:
+    """The report of a run of this commit with this provider and these settings."""
+    return build_report(
+        run_id=run_id,
         mode=mode,
         git_sha=git_sha(),
         models={
@@ -361,3 +394,106 @@ def run_eval(
         results=results,
         eval_set_sha256=eval_set_sha256,
     )
+
+
+def _series_files(out_dir: Path) -> list[tuple[Path, int | None, str]]:
+    """(path, run number or None for the summary, extension) of the files the series owns."""
+    if not out_dir.is_dir():
+        return []
+    found = []
+    for path in out_dir.iterdir():
+        match = SERIES_FILE.fullmatch(path.name)
+        if match:
+            number = match["number"]
+            found.append((path, None if number is None else int(number), match["ext"]))
+    return found
+
+
+def _load_run(path: Path) -> dict[str, Any]:
+    try:
+        report = json.loads(path.read_text("utf-8"))
+    except (OSError, ValueError) as error:
+        raise SeriesError(f"{path.name}: cannot read the run report: {error}") from error
+    if not isinstance(report, dict):
+        raise SeriesError(f"{path.name}: not a run report")
+    return report
+
+
+def run_series(
+    cases: Sequence[EvalCase],
+    *,
+    name: str,
+    runs: int,
+    out_dir: Path,
+    mode: str,
+    settings: Settings,
+    eval_set: str,
+    eval_set_sha256: str,
+    fresh: bool = False,
+    on_case: Callable[[int, int, CaseResult], None] | None = None,
+    on_run: Callable[[int, Path, bool], None] | None = None,
+) -> dict[str, Any]:
+    """Bring the series in `out_dir` up to `runs` runs and return its summary.
+
+    A run file of the same identity and cases is kept, so an interrupted series continues where
+    it stopped. One that differs raises `SeriesError` before anything is written. The summary
+    covers every run file of the folder and is rewritten after each run. `fresh` first removes
+    the files of the series; it is refused for azure, whose series are committed results.
+    `on_run` gets the run number, its JSON file and whether it was kept.
+    """
+    if fresh and settings.provider == "azure":
+        raise EvalError(
+            "--fresh is refused for the azure provider: an Azure series is never overwritten"
+        )
+    if not cases:
+        raise EvalError("no cases to run")
+    provider = _provider_with_index(settings)
+    with _open_index(settings, provider) as store:
+        expected = _report(
+            provider,
+            settings=settings,
+            run_id="",
+            mode=mode,
+            corpus_hash=store.corpus_hash(),
+            eval_set=eval_set,
+            eval_set_sha256=eval_set_sha256,
+            results=[],
+        )
+    case_ids = [case.id for case in cases]
+    if fresh:
+        for path, _, _ in _series_files(out_dir):
+            path.unlink()
+    done: dict[int, tuple[str, dict[str, Any]]] = {}
+    for path, number, extension in _series_files(out_dir):
+        if number is None or extension != "json":
+            continue
+        report = _load_run(path)
+        check_run(path.name, report, expected, case_ids)
+        done[number] = (path.name, report)
+
+    def save_summary() -> dict[str, Any]:
+        summary = summarize_series(name, [done[number] for number in sorted(done)])
+        write_series(summary, out_dir)
+        return summary
+
+    for number in range(1, runs + 1):
+        kept = number in done
+        if kept:
+            path = out_dir / f"{run_stem(number)}.json"
+        else:
+            report = run_eval(
+                cases,
+                mode=mode,
+                settings=settings,
+                eval_set=eval_set,
+                eval_set_sha256=eval_set_sha256,
+                on_case=on_case,
+            )
+            # A commit made while the series runs must not end up in it.
+            check_run(f"{run_stem(number)}.json", report, expected, case_ids)
+            path = write_run(report, out_dir, number)
+            done[number] = (path.name, report)
+            save_summary()
+        if on_run is not None:
+            on_run(number, path, kept)
+    return save_summary()

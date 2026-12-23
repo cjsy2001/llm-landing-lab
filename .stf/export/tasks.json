@@ -1312,14 +1312,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T22:17:56Z",
     "effort": "high",
     "execution_plan": "fixture series written by the test; tests for: verdict `better`, `worse` and `no difference shown` on constructed differences; `too few cases` for 1 to 7 cases and no row for a subset in neither summary; the default mode prints single, multi, chained, wide, headline, personal and no `all` row; the interval of a constant difference is that constant; the same seed gives byte-identical `--json` output and another seed a different interval; refusals for eval set, eval set hash, corpus hash, provider, models, judge prompt version, `n_runs`, case ids, equal modes in the default mode, different commits in the default mode and different modes in `--not-worse`; `--not-worse` accepts two series of different commits and planner prompt versions; unreadable and invalid files exit 1; `--not-worse 0.03` prints `all` first and decides on `all` only (D-035): accepted with exit 0 when a small subset alone is below the margin, rejected with exit 1 when `all` is below it, rejected when `all` has fewer than 8 cases; `random.choices` is not used (source text check)",
     "local_id": "T011",
     "model_tier": "sonnet",
     "objective": "fix the verdict rule of research.md R-05 and every refusal of FR-006",
     "ordinal": 11,
-    "output": null,
+    "output": "New tests/unit/test_eval_compare.py, 111 test items, written by a Sonnet subagent; the contract for T012 is in its module docstring (main(argv) -> int, refusal messages, row order, verdict rule, default seed 20261223 from R-05, the JSON shape). Re-run by the orchestrator: `uv run pytest tests/unit/test_eval_compare.py -q` 111 failed, each with `scripts/eval_compare.py does not exist`; `uv run pytest -q` 111 failed, 816 passed; with the new file deselected 816 passed; `ruff check --no-cache .` clean; `ruff format --check` clean. scripts/eval_compare.py does not exist. Not pinned: a difference in `params` between two series (G-06: checked within a series only), equal case ids in another order, a negative or NaN margin. The subagent reports it checked the tests against a throwaway reference and 18 broken variants and deleted them; that was not re-run here.",
     "parallel": 0,
     "phase": "Phase 5: US3 Verdict",
     "requirements": [
@@ -1328,13 +1328,13 @@
       "FR-008",
       "SC-006"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": "US3",
-    "tests_command": "`uv run pytest tests/unit/test_eval_compare.py -q` fails because scripts/eval_compare.py does not exist",
+    "tests_command": "uv run pytest tests/unit/test_eval_compare.py -q",
     "title": "Write tests for the comparison in tests/unit/test_eval_compare.py",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-23T22:17:56Z"
   },
   {
     "blocked_reason": null,
@@ -1356,11 +1356,11 @@
     ],
     "run_key": null,
     "seq": 2,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US3",
     "tests_command": "`uv run pytest -q` passes; `uv run ruff check --no-cache . && uv run mypy` exit 0",
     "title": "Implement scripts/eval_compare.py",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-23T22:17:57Z"
   },
   {
     "blocked_reason": null,

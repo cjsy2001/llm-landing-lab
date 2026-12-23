@@ -2582,5 +2582,13 @@
     "recorded_at": "2026-12-23T22:10:30Z",
     "seq": 2,
     "sha256": "6b84d9335e2a8a5733064e86702c42c027fa09e182678bcc9361658faca23072"
+  },
+  {
+    "bytes": 33327,
+    "local_id": "T011",
+    "path": "tests/unit/test_eval_compare.py",
+    "recorded_at": "2026-12-23T22:17:56Z",
+    "seq": 2,
+    "sha256": "68b165405913e4b270f7f894ae1347e3ae8e9eeec9449d3c02257511598d16e1"
   }
 ]

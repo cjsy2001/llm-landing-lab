@@ -62,11 +62,11 @@
 
 ## Phase 5: US3 Verdict
 
-- [ ] T011 [US3] Write tests for the comparison in tests/unit/test_eval_compare.py (FR-006, FR-007, FR-008, SC-006) {sonnet/high}
+- [X] T011 [US3] Write tests for the comparison in tests/unit/test_eval_compare.py (FR-006, FR-007, FR-008, SC-006) {sonnet/high}
   - objective: fix the verdict rule of research.md R-05 and every refusal of FR-006
   - plan: fixture series written by the test; tests for: verdict `better`, `worse` and `no difference shown` on constructed differences; `too few cases` for 1 to 7 cases and no row for a subset in neither summary; the default mode prints single, multi, chained, wide, headline, personal and no `all` row; the interval of a constant difference is that constant; the same seed gives byte-identical `--json` output and another seed a different interval; refusals for eval set, eval set hash, corpus hash, provider, models, judge prompt version, `n_runs`, case ids, equal modes in the default mode, different commits in the default mode and different modes in `--not-worse`; `--not-worse` accepts two series of different commits and planner prompt versions; unreadable and invalid files exit 1; `--not-worse 0.03` prints `all` first and decides on `all` only (D-035): accepted with exit 0 when a small subset alone is below the margin, rejected with exit 1 when `all` is below it, rejected when `all` has fewer than 8 cases; `random.choices` is not used (source text check)
   - tests: `uv run pytest tests/unit/test_eval_compare.py -q` fails because scripts/eval_compare.py does not exist
-- [ ] T012 [US3] Implement scripts/eval_compare.py (FR-006, FR-007, FR-008, NFR-001) {opus/high}
+- [~] T012 [US3] Implement scripts/eval_compare.py (FR-006, FR-007, FR-008, NFR-001) {opus/high}
   - objective: two series in, one verdict per subset out, the same output for the same input
   - plan: standard library only, no import from hrbot; load and validate two series.json files; per subset the paired per-case differences, 10,000 resamples with `random.Random(seed)` and `int(rng.random() * n)`, nearest-rank 2.5 and 97.5 percentiles; table on stdout with the rows of plan.md § Comparison output; `--json OUT`, `--seed`, `--not-worse MARGIN` decided on the `all` row only, last line `accepted` or `rejected`; exit 1 on any refusal or a rejected candidate
   - tests: `uv run pytest -q` passes; `uv run ruff check --no-cache . && uv run mypy` exit 0

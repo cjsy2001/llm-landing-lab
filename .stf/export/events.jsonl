@@ -328,3 +328,6 @@
 {"at":"2026-12-23T21:42:05Z","id":328,"kind":"task","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T002 done (1 artefact(s) hashed)"}
 {"at":"2026-12-23T21:42:26Z","id":329,"kind":"task","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T003: pending → in_progress"}
 {"at":"2026-12-23T21:45:34Z","id":330,"kind":"task","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T003 done (7 artefact(s) hashed)"}
+{"at":"2026-12-23T21:45:44Z","id":331,"kind":"checkpoint","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"Phase 2: Foundational: complete (2/2 done; tests passed via `uv run pytest -q (730 passed); uv run ruff check --no-cache .; uv run mypy; make eval MODE=rag LIMIT=10`; commit 30772076fdcc)"}
+{"at":"2026-12-23T21:45:50Z","id":332,"kind":"task","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T004: pending → in_progress"}
+{"at":"2026-12-23T21:48:07Z","id":333,"kind":"task","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T004 done (1 artefact(s) hashed)"}

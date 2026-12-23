@@ -28,7 +28,7 @@
 
 ## Phase 3: US1 Hard set
 
-- [ ] T004 [US1] Write tests for the v2 eval set rules in the existing tests of scripts/check_data.py (FR-003) {sonnet/medium}
+- [X] T004 [US1] Write tests for the v2 eval set rules in the existing tests of scripts/check_data.py (FR-003) {sonnet/medium}
   - objective: the data check rejects a broken hard case before any case is written
   - plan: find the test file that covers check_data.py (or create tests/unit/test_check_data.py); cases on temp files: a source not in the corpus, a `chained` case with one source, a `wide` case with two sources, a `personal` case with no source, a repeated id, a repeated question, an unknown kind, a wide or personal case whose `hops` is not its number of sources, a v1 line that differs from v1.jsonl, fewer than 8 test cases of a kind, fewer than 30 hard test cases
   - tests: `uv run pytest tests/unit -q -k check_data` fails on the new tests only

@@ -2454,5 +2454,13 @@
     "recorded_at": "2026-12-23T21:45:34Z",
     "seq": 2,
     "sha256": "3a411b94e5606320cfe8ac3436b5ab151515f5af7d1d067f107163619c847bc8"
+  },
+  {
+    "bytes": 10682,
+    "local_id": "T004",
+    "path": "tests/unit/test_check_data.py",
+    "recorded_at": "2026-12-23T21:48:07Z",
+    "seq": 2,
+    "sha256": "05da52a501f169967bb4d7da3e1a8ea906db8408fb5f7aaacf68871a84c46e3f"
   }
 ]

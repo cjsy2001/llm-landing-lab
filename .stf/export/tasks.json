@@ -1146,26 +1146,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T21:48:07Z",
     "effort": "medium",
     "execution_plan": "find the test file that covers check_data.py (or create tests/unit/test_check_data.py); cases on temp files: a source not in the corpus, a `chained` case with one source, a `wide` case with two sources, a `personal` case with no source, a repeated id, a repeated question, an unknown kind, a wide or personal case whose `hops` is not its number of sources, a v1 line that differs from v1.jsonl, fewer than 8 test cases of a kind, fewer than 30 hard test cases",
     "local_id": "T004",
     "model_tier": "sonnet",
     "objective": "the data check rejects a broken hard case before any case is written",
     "ordinal": 4,
-    "output": null,
+    "output": "New file tests/unit/test_check_data.py (no existing test file covered check_data.py): 18 test functions, 33 cases, on temp files. They pin check_eval_v2(summary, eval_set=EVAL_V2) -> list[str]: passes on a valid generated set (v1 lines + 12 chained, 10 wide, 10 personal) and when v2.jsonl is absent; fails with a message naming the case or rule for a changed or missing v1 line (byte comparison), unknown or missing kind, a source not in the corpus or under _planted, too few sources per kind, wrong hops (chained not 2 or 3; wide/personal not the number of sources), a bad or repeated id, a repeated question (also against v1), fewer than 8 test cases of a kind (dev cases do not count), fewer than 30 hard test cases; and main() fails on a broken set. Re-run by the orchestrator: `uv run pytest tests/unit -q -k check_data` → 33 failed, 533 deselected (AttributeError: no check_eval_v2 / no EVAL_V2); `uv run pytest -q` → 33 failed, 730 passed, and no failure outside test_check_data.py; `uv run ruff check --no-cache tests/unit` → All checks passed. Written by a sonnet subagent, verified here.",
     "parallel": 0,
     "phase": "Phase 3: US1 Hard set",
     "requirements": [
       "FR-003"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": "US1",
-    "tests_command": "`uv run pytest tests/unit -q -k check_data` fails on the new tests only",
+    "tests_command": "uv run pytest tests/unit -q -k check_data",
     "title": "Write tests for the v2 eval set rules in the existing tests of scripts/check_data.py",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-23T21:48:07Z"
   },
   {
     "blocked_reason": null,

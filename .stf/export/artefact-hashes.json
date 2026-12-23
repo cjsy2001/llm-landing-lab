@@ -2526,5 +2526,53 @@
     "recorded_at": "2026-12-23T22:01:17Z",
     "seq": 2,
     "sha256": "d39481c4e26785b6bd3763bdc92edba1e848e14d6a06126c733b335d47f9dbed"
+  },
+  {
+    "bytes": 9021,
+    "local_id": "T009",
+    "path": "Makefile",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "cff648e7ff594546982f9173ffff67d48c78b3fa07be2a71d0760c4e3f2e85b0"
+  },
+  {
+    "bytes": 8025,
+    "local_id": "T009",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "c22bb1584b8e31cf2d6d57d1f82e1dade0eea6d93fbafea601befa020066ae47"
+  },
+  {
+    "bytes": 12178,
+    "local_id": "T009",
+    "path": "src/hrbot/cli.py",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "248d5f582c6a73ff7295222083596755f29b1b62bd3c6729b288b181dd98c7c8"
+  },
+  {
+    "bytes": 6318,
+    "local_id": "T009",
+    "path": "src/hrbot/eval/report.py",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "76cba6cfc4a72b235d114db2b0be7dd4f7901019dc306fec7410bff1b32d9fa1"
+  },
+  {
+    "bytes": 17894,
+    "local_id": "T009",
+    "path": "src/hrbot/eval/runner.py",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "d4c190cf60059bd35d8099cf815305dc74e61d42acfc1e17e4c6cf50439e3ae3"
+  },
+  {
+    "bytes": 5013,
+    "local_id": "T009",
+    "path": "src/hrbot/eval/series.py",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "7d28fed6a64066de1d38b9a9ae9580a7dd83053a4301b2200f99b15131fd225a"
   }
 ]

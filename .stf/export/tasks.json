@@ -1264,14 +1264,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T22:10:08Z",
     "effort": "high",
     "execution_plan": "series.py with standard library imports only; cli.py: `--runs N` (no default) requires `--series NAME` (letters, digits, hyphen); output under `eval/reports/series/NAME` or `eval/reports/stub/series/NAME`; run files `run-NN.json` and `.md`; after each run the summary is rewritten; Makefile target `eval-series` that fails without `RUNS` and `SERIES`",
     "local_id": "T009",
     "model_tier": "sonnet",
     "objective": "one command runs a mode N times and writes the runs and the summary",
     "ordinal": 9,
-    "output": null,
+    "output": "New src/hrbot/eval/series.py (stdlib only: IDENTITY_FIELDS, SeriesError, check_run, summarize_series, render_series_markdown); report.py gains series_dir, run_stem, write_run, write_series; runner.py gains run_series (resume, --fresh, azure refusal); cli.py gains --runs, --series, --fresh; Makefile gains eval-series. Implemented by a Sonnet subagent; re-run by the orchestrator: `uv run pytest tests/unit/test_series.py -q` 45 passed (45 failed before, T008); `uv run pytest -q` 816 passed; `ruff check --no-cache .` clean; mypy clean (46 files); no test file changed. `make eval-series MODE=rag RUNS=2 SERIES=t009 EVAL_SET=eval/sets/v2.jsonl LIMIT=10` exit 0 and `jq -e '.n_runs == 2'` true; rerun keeps both runs; FRESH=1 reruns; missing RUNS exits 2; a series run writes no latest-* file (G-02); after commit f724ac8 the stale stub series is refused on git_sha and FRESH=1 restarts it (G-01, T009 part); --fresh with PROVIDER=azure exits 1; `make eval MODE=rag LIMIT=10` exit 0; spec 001 files unchanged against 508f5bb. Choices recorded as V-014 in verification.md.",
     "parallel": 0,
     "phase": "Phase 4: US2 Series of runs",
     "requirements": [
@@ -1279,13 +1279,13 @@
       "FR-005",
       "NFR-002"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": "US2",
-    "tests_command": "`uv run pytest -q` passes; `make eval-series MODE=rag RUNS=2 SERIES=t009 EVAL_SET=eval/sets/v2.jsonl LIMIT=10` exits 0 and `eval/reports/stub/series/t009/series.json` has `n_runs` 2",
+    "tests_command": "uv run pytest -q",
     "title": "Implement src/hrbot/eval/series.py and the --runs and --series options",
-    "updated_at": "2026-12-23T15:55:00Z"
+    "updated_at": "2026-12-23T22:10:08Z"
   },
   {
     "blocked_reason": null,
@@ -1304,11 +1304,11 @@
     ],
     "run_key": null,
     "seq": 2,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US2",
     "tests_command": "`bash scripts/check_workflows.sh` exits 0; the two commands of the step exit 0 locally",
     "title": "Add the stub series step to the smoke-eval job in .github/workflows/ci.yml",
-    "updated_at": "2026-12-23T15:55:00Z"
+    "updated_at": "2026-12-23T22:10:08Z"
   },
   {
     "blocked_reason": null,

@@ -416,5 +416,49 @@
     "tradeoffs": "plan.md and tasks.md would state the rule themselves. Costs a full lifecycle round for one paragraph, after the gate passed at 88/100 with 0 High.",
     "updated_at": "2026-12-07T15:05:30Z",
     "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-23T15:50:50Z",
+    "local_id": "ALT-039",
+    "option": "3 runs per mode",
+    "rationale": "The owner chose 5 runs on 2026-12-23.",
+    "seq": 2,
+    "summary": "Cheapest series; the spread estimate is rough.",
+    "tradeoffs": null,
+    "updated_at": "2026-12-23T15:51:00Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-23T15:50:52Z",
+    "local_id": "ALT-040",
+    "option": "10 runs per mode",
+    "rationale": "The owner chose 5 runs on 2026-12-23.",
+    "seq": 2,
+    "summary": "Tightest spread estimate; about 20 Azure eval runs.",
+    "tradeoffs": null,
+    "updated_at": "2026-12-23T15:51:00Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-23T15:50:54Z",
+    "local_id": "ALT-041",
+    "option": "Keep improving the agent until the verdict is \"better\"",
+    "rationale": "The owner chose to stop and state the verdict on 2026-12-23.",
+    "seq": 2,
+    "summary": "Spec 002 would also change the agent loop or prompts until agentic beats rag.",
+    "tradeoffs": "Open-ended scope and a risk of tuning to the test set.",
+    "updated_at": "2026-12-23T15:51:03Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-23T15:50:55Z",
+    "local_id": "ALT-042",
+    "option": "\"Not worse\" margin 0.02 or 0.05",
+    "rationale": "The owner chose 0.03 on 2026-12-23.",
+    "seq": 2,
+    "summary": "0.02 is stricter and rejects harmless changes more often; 0.05 lets a real drop of up to 0.05 pass.",
+    "tradeoffs": null,
+    "updated_at": "2026-12-23T15:51:04Z",
+    "verdict": "rejected"
   }
 ]

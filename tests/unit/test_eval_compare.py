@@ -31,7 +31,11 @@ Refusals: return 1, write a message to stderr, write nothing to stdout and no `-
   are refused; the message holds the word `mode`), and `git_sha` must be equal (`git_sha` in
   the message). The planner and answer prompt versions may differ.
 - `--not-worse`: the two modes must be equal (`mode` in the message). `git_sha` and the
-  planner and answer prompt versions may differ.
+  planner and answer prompt versions may differ. A and B must be two files: one file given
+  twice, also through a link or another spelling of its path, is refused (`same file` in the
+  message).
+- Default mode: a `git_sha` of `unknown` (a series written without git) is refused, since it
+  shows no common commit (`git_sha` in the message). `--not-worse` allows it.
 
 Subsets, picked from `cases` by kind: `single`, `multi`, `chained`, `wide`, `personal` are the
 kind of that name, `headline` is chained and wide, `all` is every case. Rows, in this order:
@@ -586,6 +590,37 @@ def test_default_mode_refuses_two_commits(run: Run, tmp_path: Path) -> None:
     result = run(*write(tmp_path, a, b | {"git_sha": "b" * 40}))
     assert_refused(result)
     assert names(result.err, "git_sha"), result.err
+
+
+def test_default_mode_refuses_an_unknown_commit(run: Run, tmp_path: Path) -> None:
+    """Two series written without git both say `unknown`, which proves no common commit."""
+    a, b = pair(MIXED)
+    result = run(*write(tmp_path, a | {"git_sha": "unknown"}, b | {"git_sha": "unknown"}))
+    assert_refused(result)
+    assert names(result.err, "git_sha"), result.err
+
+
+def test_not_worse_allows_an_unknown_commit(run: Run, tmp_path: Path) -> None:
+    a, b = pair(MIXED, ("agentic", "agentic"))
+    paths = write(tmp_path, a | {"git_sha": "unknown"}, b | {"git_sha": "unknown"})
+    result = run(*paths, "--not-worse", str(MARGIN))
+    assert result.code == 0, result.err
+    assert result.last_line == "accepted"
+
+
+@pytest.mark.parametrize("spelling", ["same", "dotted", "link"])
+def test_not_worse_refuses_one_file_given_twice(run: Run, tmp_path: Path, spelling: str) -> None:
+    """A baseline compared with itself is always `accepted`, so a mistyped path must not pass."""
+    path, _ = write(tmp_path, *pair(MIXED, ("agentic", "agentic")))
+    other = path
+    if spelling == "dotted":
+        other = path.parent / "." / path.name
+    elif spelling == "link":
+        other = tmp_path / "link.json"
+        other.symlink_to(path)
+    result = run(path, other, "--not-worse", str(MARGIN))
+    assert_refused(result)
+    assert "same file" in result.err, result.err
 
 
 @pytest.mark.parametrize("modes", [("rag", "agentic"), ("agentic", "rag")], ids=["up", "down"])

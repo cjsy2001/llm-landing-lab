@@ -30,6 +30,7 @@ from typing import Any
 DEFAULT_SEED = 20261223
 RESAMPLES = 10_000
 MIN_CASES = 8
+UNKNOWN_COMMIT = "unknown"  # what the eval writes as `git_sha` when git is not there
 LOW_RANK, HIGH_RANK = 250, 9750  # nearest rank: 2.5% and 97.5% of RESAMPLES
 
 KINDS = ("single", "multi", "chained", "wide", "personal")
@@ -142,6 +143,18 @@ def check_comparable(a: dict[str, Any], b: dict[str, Any], *, not_worse: bool) -
         )
     if a["git_sha"] != b["git_sha"]:
         raise CompareError(f"git_sha differs: {a['git_sha']!r} in A, {b['git_sha']!r} in B")
+    if a["git_sha"] == UNKNOWN_COMMIT:
+        raise CompareError(
+            f"git_sha is {UNKNOWN_COMMIT!r} in both series, so they show no common commit"
+        )
+
+
+def same_file(a: Path, b: Path) -> bool:
+    """True when both paths lead to one existing file, whatever their spelling."""
+    try:
+        return a.samefile(b)
+    except OSError:  # a missing file is reported when it is loaded
+        return False
 
 
 def bootstrap_interval(differences: list[float], seed: int) -> tuple[float, float]:
@@ -257,6 +270,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
+        if args.not_worse is not None and same_file(args.a, args.b):
+            # A series compared with itself is always accepted: fail closed on a mistyped path.
+            raise CompareError(
+                f"--not-worse needs two series, but A and B are the same file: {args.a}"
+            )
         result = compare(load(args.a), load(args.b), args.seed, args.not_worse)
         table = render(result)
         # Written before the table is printed, so a failed write leaves stdout empty.

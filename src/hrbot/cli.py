@@ -1,6 +1,7 @@
 """The `hrbot` command: `hrbot ingest`, `hrbot eval` and `hrbot domain-check`."""
 
 import argparse
+import hashlib
 import sqlite3
 import sys
 from collections.abc import Sequence
@@ -57,7 +58,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--set", dest="eval_set", type=Path, default=DEFAULT_EVAL_SET, help="eval set (JSON lines)"
     )
     eval_parser.add_argument(
-        "--subset", choices=SUBSETS, default=None, help="only single-hop or only multi-hop cases"
+        "--subset",
+        choices=SUBSETS,
+        default=None,
+        help="only the cases of one kind; headline is chained and wide",
     )
     eval_parser.add_argument(
         "--limit",
@@ -128,11 +132,13 @@ def _eval(
     try:
         cases = select_cases(load_cases(eval_set), subset=subset, limit=limit)
         total = len(cases)
+        eval_set_sha256 = hashlib.sha256(eval_set.read_bytes()).hexdigest()
         report = run_eval(
             cases,
             mode=mode,
             settings=settings,
             eval_set=eval_set.stem,
+            eval_set_sha256=eval_set_sha256,
             on_case=lambda n, _total, r: print(
                 f"eval: {n}/{total} {r.id} hit={str(r.retrieval_hit).lower()} "
                 f"correctness={r.correctness:.2f} latency_ms={r.latency_ms}"

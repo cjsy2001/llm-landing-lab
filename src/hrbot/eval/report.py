@@ -27,6 +27,7 @@ def build_report(
     eval_set: str,
     temperature: float | str,
     results: Sequence[CaseResult],
+    eval_set_sha256: str | None = None,
 ) -> dict[str, Any]:
     """The report as a JSON-serialisable dict. `cases` lists the `test` cases, in input order."""
     summary = summarize(results)
@@ -39,12 +40,15 @@ def build_report(
         "provider": provider,
         "corpus_hash": corpus_hash,
         "eval_set": eval_set,
+        "eval_set_sha256": eval_set_sha256,
         "params": {"temperature": temperature},
         "counts": summary.counts,
         "metrics": summary.metrics,
         "cases": [
             {
                 "id": r.id,
+                "kind": r.case_kind,
+                "full_coverage": r.full_coverage,
                 "retrieval_hit": r.retrieval_hit,
                 "groundedness": r.groundedness,
                 "correctness": r.correctness,
@@ -91,12 +95,14 @@ def render_markdown(report: Mapping[str, Any]) -> str:
         "|---|---|---|---|---|---|",
     ]
     for name in SUBSETS:
+        if name not in report["counts"]:  # a subset without cases that is not always reported
+            continue
         row = report["metrics"].get(name) or {}
         cells = [
             _fmt(row[key]) if key in row else "-"
             for key in ("retrieval_hit_rate", "groundedness", "correctness", "p95_latency_ms")
         ]
-        lines.append(f"| {name} | {report['counts'].get(name, 0)} | " + " | ".join(cells) + " |")
+        lines.append(f"| {name} | {report['counts'][name]} | " + " | ".join(cells) + " |")
     lines += [
         "",
         "| case | retrieval hit | groundedness | correctness | latency ms | refused |",

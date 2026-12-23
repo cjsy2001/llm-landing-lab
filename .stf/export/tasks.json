@@ -1120,14 +1120,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T21:45:34Z",
     "effort": "high",
     "execution_plan": "`EvalCase.kind`; `--subset` choices in cli.py; one retrieval of the question for coverage in both modes (reuse the rag retrieval function; no chat call); `summarize` with the new subsets and `full_source_coverage`; `eval_set_sha256` at the top level of the report; Markdown report rows; in check_eval.py the new keys are optional and `--max-full-coverage X` is checked on `--subset`",
     "local_id": "T003",
     "model_tier": "sonnet",
     "objective": "every new report carries `eval_set_sha256`, `kind` and `full_coverage` per case and the new subsets, and old reports stay valid (NFR-005)",
     "ordinal": 3,
-    "output": null,
+    "output": "Implemented EvalCase.kind (line key or derived from hops; unknown kind is an EvalError), SUBSETS single/multi/chained/wide/personal/headline with select_cases by kind, metrics.full_coverage, CaseResult.kind/full_coverage, summarize with the new subsets and full_source_coverage (single = kind single only, G-07), one coverage retrieval of the question per case in both modes with no chat call, eval_set_sha256 (SHA-256 of the set file's bytes) at the top level of the report, per-case kind and full_coverage, Markdown rows for the new subsets, and in check_eval.py optional new keys plus --max-full-coverage on --subset (fails closed). Choices beyond the plan are recorded as V-004..V-008 in verification.md, incl. a fix so a limit of 0 is applied instead of ignored. Written by a sonnet subagent; no test file changed. Re-run by the orchestrator: `uv run pytest -q` → 730 passed (was 31 failed, 699 passed after T002); `uv run ruff check --no-cache .` → All checks passed; `uv run mypy` → no issues in 45 files; `check_eval.py --schema-only eval/reports/latest-rag.json` → schema ok, exit 0; `make eval MODE=rag LIMIT=10` and MODE=agentic exit 0 (cases=10); `gen_results.py --check` → current; `git diff --stat 508f5bb -- eval/sets/v1.jsonl eval/reports/latest-*.json` empty.",
     "parallel": 0,
     "phase": "Phase 2: Foundational",
     "requirements": [
@@ -1136,13 +1136,13 @@
       "FR-005",
       "FR-011"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run pytest -q` passes; `uv run python scripts/check_eval.py --schema-only eval/reports/latest-rag.json` exits 0; `make eval MODE=rag LIMIT=10` exits 0",
+    "tests_command": "uv run pytest -q && uv run python scripts/check_eval.py --schema-only eval/reports/latest-rag.json && make eval MODE=rag LIMIT=10",
     "title": "Implement kinds, subsets and full-source coverage in src/hrbot/eval/runner.py, metrics.py, report.py and scripts/check_eval.py",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-23T21:45:34Z"
   },
   {
     "blocked_reason": null,

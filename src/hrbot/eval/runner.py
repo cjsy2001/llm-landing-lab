@@ -23,15 +23,24 @@ from hrbot.agent.planner import PLANNER_PROMPT_VERSION
 from hrbot.api.principal import Principal
 from hrbot.config import Settings
 from hrbot.eval.judge import JUDGE_PROMPT_VERSION, JudgeParseError, score_answer
-from hrbot.eval.metrics import CaseResult, retrieval_hit
+from hrbot.eval.metrics import (
+    HEADLINE_KINDS,
+    KINDS,
+    CaseResult,
+    full_coverage,
+    kind_from_hops,
+    retrieval_hit,
+)
 from hrbot.eval.report import build_report, make_run_id
 from hrbot.index.store import SearchHit, SqliteVectorStore
 from hrbot.providers import get_provider
+from hrbot.providers.errors import GuardrailRefusal
 from hrbot.rag import pipeline
 from hrbot.rag.answer import PROMPT_VERSION
+from hrbot.rag.retrieve import retrieve
 
 MODES = ("rag", "agentic")
-SUBSETS = ("single", "multi")
+SUBSETS = (*KINDS, "headline")  # the values of `--subset`
 SPLITS = ("test", "dev")
 
 
@@ -49,6 +58,11 @@ class EvalCase:
     expected_sources: tuple[str, ...]
     hops: int
     split: str
+    kind: str = ""  # one of `KINDS`; left empty, it follows from `hops`
+
+    def __post_init__(self) -> None:
+        if not self.kind:
+            object.__setattr__(self, "kind", kind_from_hops(self.hops))
 
 
 @dataclass(frozen=True)
@@ -93,6 +107,9 @@ def parse_case(line: str, where: str) -> EvalCase:
     split = row.get("split")
     if split not in SPLITS:
         raise EvalError(f"{where}: 'split' must be one of {', '.join(SPLITS)}")
+    kind = row.get("kind", kind_from_hops(hops))
+    if not isinstance(kind, str) or kind not in KINDS:
+        raise EvalError(f"{where}: 'kind' must be one of {', '.join(KINDS)}")
     return EvalCase(
         id=_text(row, "id", where),
         question=_text(row, "question", where),
@@ -100,6 +117,7 @@ def parse_case(line: str, where: str) -> EvalCase:
         expected_sources=tuple(sources),
         hops=hops,
         split=split,
+        kind=kind,
     )
 
 
@@ -125,14 +143,14 @@ def select_cases(
 ) -> list[EvalCase]:
     """The `test` cases to run, in file order.
 
-    `dev` cases are never run (they only tune thresholds). `subset` filters by hops, and `limit`
-    then keeps the first N of what is left, so `--limit 10` always means 10 scored cases.
+    `dev` cases are never run (they only tune thresholds). `subset` filters by kind (`headline`
+    is `chained` and `wide`), and `limit` then keeps the first N of what is left, so `--limit 10`
+    always means 10 scored cases.
     """
     chosen = [c for c in cases if c.split == "test"]
-    if subset == "single":
-        chosen = [c for c in chosen if c.hops == 1]
-    elif subset == "multi":
-        chosen = [c for c in chosen if c.hops > 1]
+    if subset is not None:
+        kinds = HEADLINE_KINDS if subset == "headline" else (subset,)
+        chosen = [c for c in chosen if c.kind in kinds]
     if limit is not None:
         chosen = chosen[:limit]
     return chosen
@@ -165,6 +183,7 @@ def run_eval(
     eval_set: str,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     on_case: Callable[[int, int, CaseResult], None] | None = None,
+    eval_set_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Run `cases` and return the report. Raises `EvalError` (a failed judge names the case)."""
     if mode not in MODES:
@@ -208,6 +227,20 @@ def run_eval(
                     case.question, store=store, provider=provider, settings=settings, gate=gate
                 )
             latency_ms = max(0, int((time.perf_counter() - started) * 1000))
+            # Coverage describes the question, not the mode (research.md R-02): one retrieval of
+            # the question itself, after the timed part and with no chat call.
+            covered: bool | None
+            try:
+                first_hits = retrieve(
+                    case.question,
+                    store=store,
+                    provider=provider,
+                    threshold=settings.relevance_threshold,
+                )
+            except GuardrailRefusal:
+                covered = None  # the question could not be embedded, so nothing was measured
+            else:
+                covered = full_coverage(case.expected_sources, first_hits)
             asked = Asked(
                 hits=result.hits,
                 text=result.text,
@@ -235,6 +268,8 @@ def run_eval(
                 latency_ms=latency_ms,
                 refused=asked.refused,
                 refusal_code=asked.refusal_code,
+                kind=case.kind,
+                full_coverage=covered,
             )
             results.append(scored)
             if on_case is not None:
@@ -259,4 +294,5 @@ def run_eval(
         eval_set=eval_set,
         temperature=settings.temperature_label,
         results=results,
+        eval_set_sha256=eval_set_sha256,
     )

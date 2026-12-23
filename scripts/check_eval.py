@@ -2,14 +2,20 @@
 """Gate an eval report (FR-009) or a domain report (FR-010): the schema first, then the
 thresholds that were asked for.
 
-    python scripts/check_eval.py [--schema-only] [--min-hit X] [--subset all|single|multi]
-        [--compare OTHER [--metric correctness]] [--max-p95-ms N] [--max-refused N] REPORT
+    python scripts/check_eval.py [--schema-only] [--min-hit X] [--subset NAME]
+        [--compare OTHER [--metric correctness]] [--max-p95-ms N] [--max-refused N]
+        [--max-full-coverage X] REPORT
+
+NAME is all, single, multi, chained, wide, personal or headline.
 
     python scripts/check_eval.py --domain DOMAIN_REPORT [--max-on-topic-refused N]
         [--max-off-topic-answered N] [--min-off-topic-refused X]
 
 Standard library only, so the CI gate has no import surprises. The schemas are the ones in
 specs/001-llm-landing-lab/data-model.md (EvalReport, DomainReport), duplicated here on purpose.
+The additions of specs/002-eval-rigor/research.md (R-06) are optional, so older reports stay valid:
+`eval_set_sha256`, `kind` and `full_coverage` per case, `full_source_coverage` and the subsets
+chained, wide, personal and headline.
 
 The domain limits (plan.md § Guardrails): at most N on-topic questions refused, at most N
 off-topic questions answered, and at least the share X of the off-topic questions refused.
@@ -27,7 +33,10 @@ import sys
 from pathlib import Path
 from typing import Any
 
-SUBSETS = ("all", "single", "multi")
+REQUIRED_SUBSETS = ("all", "single", "multi")
+OPTIONAL_SUBSETS = ("chained", "wide", "personal", "headline")
+SUBSETS = REQUIRED_SUBSETS + OPTIONAL_SUBSETS
+KINDS = ("single", "multi", "chained", "wide", "personal")
 METRIC_KEYS = ("retrieval_hit_rate", "groundedness", "correctness", "p95_latency_ms")
 TOP_LEVEL = (
     "run_id",
@@ -68,7 +77,15 @@ DOMAIN_TOP_LEVEL = (
 DOMAIN_CASE_KEYS = ("id", "label", "keyword", "similarity", "outcome")
 DOMAIN_LABELS = ("on_topic", "off_topic")
 DOMAIN_OUTCOMES = ("refused", "idk", "answered")
-EVAL_ONLY_OPTIONS = ("schema_only", "min_hit", "compare", "metric", "max_p95_ms", "max_refused")
+EVAL_ONLY_OPTIONS = (
+    "schema_only",
+    "min_hit",
+    "compare",
+    "metric",
+    "max_p95_ms",
+    "max_refused",
+    "max_full_coverage",
+)
 COMPARE_METRICS = ("correctness",)
 DOMAIN_ONLY_OPTIONS = ("max_on_topic_refused", "max_off_topic_answered", "min_off_topic_refused")
 
@@ -236,7 +253,12 @@ def schema_problem(data: Any) -> str | None:
     counts, metrics = data["counts"], data["metrics"]
     if not isinstance(counts, dict) or not isinstance(metrics, dict):
         return "'counts' and 'metrics' must be objects"
+    digest = data.get("eval_set_sha256")
+    if not (digest is None or _text(digest)):
+        return "'eval_set_sha256' must be a non-empty string or null"
     for name in SUBSETS:
+        if name in OPTIONAL_SUBSETS and name not in counts and name not in metrics:
+            continue
         count, row = counts.get(name), metrics.get(name)
         if isinstance(count, bool) or not isinstance(count, int) or count < 0:
             return f"'counts.{name}' must be a non-negative integer"
@@ -246,6 +268,10 @@ def schema_problem(data: Any) -> str | None:
             return f"'counts.{name}' and 'metrics.{name}' disagree about an empty subset"
         if row and not all(_number(row.get(k)) for k in METRIC_KEYS):
             return f"'metrics.{name}' needs numeric {', '.join(METRIC_KEYS)}"
+        if "full_source_coverage" in row:
+            coverage = row["full_source_coverage"]
+            if not _number(coverage) or not 0 <= coverage <= 1:
+                return f"'metrics.{name}.full_source_coverage' must be a number in [0, 1]"
     cases = data["cases"]
     if not isinstance(cases, list):
         return "'cases' must be a list"
@@ -266,6 +292,10 @@ def _case_problem(case: Any) -> str | None:
             return f"missing key {key!r}"
     if not _text(case["id"]):
         return "'id' must be a non-empty string"
+    if "kind" in case and case["kind"] not in KINDS:
+        return f"'kind' must be one of {', '.join(KINDS)}"
+    if not isinstance(case.get("full_coverage"), bool | None):
+        return "'full_coverage' must be a boolean or null"
     if not isinstance(case["retrieval_hit"], bool) or not isinstance(case["refused"], bool):
         return "'retrieval_hit' and 'refused' must be booleans"
     for key in ("groundedness", "correctness"):
@@ -281,7 +311,7 @@ def _case_problem(case: Any) -> str | None:
 
 def subset_metrics(report: dict[str, Any], subset: str) -> dict[str, float]:
     """The metrics of one subset; a subset without cases has none, which fails the check."""
-    row: dict[str, float] = report["metrics"][subset]
+    row: dict[str, float] = report["metrics"].get(subset, {})
     if not row:
         raise CheckError(f"the report has no cases in the {subset!r} subset, so it has no metrics")
     return row
@@ -301,6 +331,16 @@ def run_checks(args: argparse.Namespace) -> list[str]:
         if not p95 <= args.max_p95_ms:
             raise CheckError(f"p95_latency_ms[{args.subset}] {p95} is above {args.max_p95_ms}")
         passed.append(f"p95_latency_ms[{args.subset}] {p95} <= {args.max_p95_ms}")
+    if args.max_full_coverage is not None:
+        row = subset_metrics(report, args.subset)
+        if "full_source_coverage" not in row:
+            raise CheckError(f"the report has no full_source_coverage[{args.subset}]")
+        coverage = row["full_source_coverage"]
+        if not coverage <= args.max_full_coverage:
+            raise CheckError(
+                f"full_source_coverage[{args.subset}] {coverage} is above {args.max_full_coverage}"
+            )
+        passed.append(f"full_source_coverage[{args.subset}] {coverage} <= {args.max_full_coverage}")
     if args.max_refused is not None:
         refused = sum(1 for case in report["cases"] if case["refused"])
         if refused > args.max_refused:
@@ -328,7 +368,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--schema-only", action="store_true", help="check the schema, no threshold")
     parser.add_argument("--min-hit", type=float, help="minimum retrieval_hit_rate of --subset")
     parser.add_argument(
-        "--subset", choices=SUBSETS, default="all", help="for --min-hit, --max-p95-ms"
+        "--subset",
+        choices=SUBSETS,
+        default="all",
+        help="for --min-hit, --max-p95-ms, --max-full-coverage",
     )
     parser.add_argument(
         "--compare", type=Path, help="OTHER: REPORT's multi correctness must beat it"
@@ -340,6 +383,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--max-p95-ms", type=float, help="maximum p95_latency_ms of --subset")
     parser.add_argument("--max-refused", type=int, help="maximum number of refused cases")
+    parser.add_argument(
+        "--max-full-coverage", type=float, help="maximum full_source_coverage of --subset"
+    )
     parser.add_argument("--domain", type=Path, help="DOMAIN_REPORT: check a domain report instead")
     parser.add_argument(
         "--max-on-topic-refused", type=int, help="--domain: maximum refused on-topic questions"
@@ -352,7 +398,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
-        given = {name for name, value in vars(args).items() if value not in (None, False)}
+        # By identity: a limit of 0 equals False, and it is still a given option.
+        given = {
+            name for name, value in vars(args).items() if value is not None and value is not False
+        }
         if args.domain is not None:
             mixed = sorted(given & {"report", *EVAL_ONLY_OPTIONS})
             if mixed:

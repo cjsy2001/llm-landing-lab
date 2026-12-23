@@ -484,5 +484,50 @@
     "supersedes": [],
     "title": "SC-004 is recorded as passing on one pair of reports, with the reversed repeat run stated",
     "updated_at": "2026-12-22T19:06:17Z"
+  },
+  {
+    "consequences": "New docs and records use `<sfx>`. If the owner wants the name gone entirely, the route is teardown and a new resource group name (which changes the suffix), not a history rewrite.",
+    "corrects": [],
+    "created_at": "2026-12-22T22:15:12Z",
+    "local_id": "D-028",
+    "rationale": "Review finding F1 (T040). The names are not credentials: the OpenAI account has `local_auth_enabled = false` (infra/platform/main.tf), so access needs an Entra role, and the suffix is the first 6 hex characters of a SHA-1 of the resource group id, which does not reveal the subscription id. Removing them from history needs a force-push to a protected public branch and would break every recorded commit sha in the plane; the plane export is written only by the stf server and a task record is not edited by hand. Residual: anyone can learn the account's host name; requests without an Entra token with a role on it are refused.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 1,
+    "statement": "The names of the lab's Azure OpenAI account and Terraform state storage account are written as `oai-llmlab-<sfx>` and `stllmlabtf<sfx>` in specs/001-llm-landing-lab/verification.md from now on. The copies in git history and in the T043 task record of the plane export are accepted and are not rewritten.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Azure resource names in the public repo: redact going forward, accept what history holds",
+    "updated_at": "2026-12-22T22:15:12Z"
+  },
+  {
+    "consequences": "Residual, accepted: after a balance call, a policy claim the model adds without a `[n]` marker is not removed. The prompt forbids it (rule 3) and the judge's groundedness score measures it (1.0 and 0.999 on the two Azure agentic runs of 2026-12-22).",
+    "corrects": [],
+    "created_at": "2026-12-22T22:15:17Z",
+    "local_id": "D-029",
+    "rationale": "Review finding F2 (T040, Low). A leave balance comes from server-side data bound to the caller's identity, not from a document, so there is no passage to cite; requiring a citation would turn every balance-only answer into \"I don't know\". The tool call, its arguments and its redacted result are in the response trace, so the source of the figure is visible. A stricter check (the answer must repeat a figure from the tool result) was considered and not taken: it breaks on number formats in other languages and still lets an extra uncited sentence through.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 1,
+    "statement": "In `mode=agentic` an answer is kept when it has at least one valid `[n]` passage marker or when a data tool (the leave-balance tool) returned a result in that request. The rule in src/hrbot/agent/loop.py stays as implemented in T033.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Agentic answers grounded only by the leave-balance tool are kept without a passage citation",
+    "updated_at": "2026-12-22T22:15:17Z"
+  },
+  {
+    "consequences": "L59 and L60 (plan.md tuning rule and bootstrap usage line) stay open for the next plan reopen, whenever one is needed for another reason.",
+    "corrects": [],
+    "created_at": "2026-12-22T22:15:22Z",
+    "local_id": "D-030",
+    "rationale": "Review finding F7 (T040). Editing research.md or plan.md changes hashed lifecycle artefacts and needs `stf_reopen_phase` to plan, then the tasks phase and a new analyze pass in a fresh session, for two lines that the code and lockfile already state correctly. A decision record is the lighter durable correction.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 1,
+    "statement": "Two statements in the frozen lifecycle documents are out of date and are corrected by this record: (1) research.md R-13 names pypdf 7.0.0; the project pins pypdf 7.2.0 since PR #10 (advisory GHSA-vxwm-8m4v-3m2w), as pyproject.toml and uv.lock show. (2) plan.md § Evaluation lists the options of scripts/check_eval.py without `--metric`; the script accepts `--metric correctness` together with `--compare` since T034, as its usage text and tests/unit/test_eval.py show. research.md and plan.md are not edited.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Corrections to frozen spec documents are recorded here, without a plan reopen",
+    "updated_at": "2026-12-22T22:15:22Z"
   }
 ]

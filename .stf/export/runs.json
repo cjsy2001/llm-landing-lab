@@ -320,13 +320,13 @@
     "summary": "Second analyze pass on spec 002 passed: health 90, 0 High, 1 Medium (G-01), 6 Low (G-02..G-07); F-01..F-15 closed; spec is done, implementation may start"
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-23T22:23:49Z",
     "kind": "implement",
     "run_key": "implement-002-20261223-1",
     "seq": 2,
     "session_id": "3ce940d6-129c-45b3-bdb2-377f85be4ebf",
     "started_at": "2026-12-23T21:38:55Z",
-    "status": "open",
-    "summary": "Implement spec 002 eval-rigor, starting at Phase 1: Setup (T001), then Phase 2"
+    "status": "completed",
+    "summary": "Phases 1-5 of spec 002 done (T001-T013, 13/22): v2 hard set, coverage metric, series of runs, comparison script, offline doc proof; 927 tests pass, make doccheck 13 of 13; local commits on feat/002-eval-rigor-offline, nothing pushed; stopped before T022, which needs the owner and Azure."
   }
 ]

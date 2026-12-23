@@ -536,7 +536,25 @@
     "prompt_sha256": "49c77ac2125aa65e1c31f12da2127e6ea717ddd53a9919ec123052fe2f4a6b90",
     "seq": 2,
     "skill": "stf:implement",
-    "status": "picked_up",
-    "updated_at": "2026-12-23T21:38:39Z"
+    "status": "done",
+    "updated_at": "2026-12-23T22:24:02Z"
+  },
+  {
+    "archived_reason": null,
+    "continues": "H-030",
+    "created_at": "2026-12-23T22:24:02Z",
+    "effort": "high",
+    "emitted_session": "3ce940d6-129c-45b3-bdb2-377f85be4ebf",
+    "fresh_session": 0,
+    "invocation": "/stf:implement 2",
+    "local_id": "H-031",
+    "model_tier": "opus",
+    "picked_up_at": null,
+    "prompt": "## Position\n\nSpec 002 eval-rigor, implementation at 13 of 22 tasks. Every claim below is a claim until its probe confirms it.\n\n- Phases 1 to 5 (T001-T013) are done and checkpointed as complete; the next task is T022 (Phase 6). Run implement-002-20261223-1 is closed. Probe: `stf_next_task 2`; `stf_verify 2` (clean at close: 6 verified, 7 superseded, 0 absent).\n- The work is on local branch `feat/002-eval-rigor-offline`, 18 commits ahead of `main`, built on `fix/002-analyze-findings`. Head at close: 89f1c10 plus one commit of `.stf/export`. Nothing is pushed and there is no pull request. The owner has not yet said whether `fix/002-analyze-findings` is merged first, nor confirmed the branch name. Probe: `git log --oneline main..HEAD`; `git status --short`; `git branch -vv`.\n- Checks at close: `uv run pytest -q` 927 passed; `uv run ruff check --no-cache .` and `uv run mypy` clean; `make doccheck` 13 of 13 commands, also a second time after a commit; `bash scripts/check_workflows.sh` ok. The new CI step (stub series in smoke-eval) has not run in GitHub Actions. Probe: run them again.\n- No Azure OpenAI call has been made for spec 002. eval/sets/v1.jsonl and eval/reports/latest-*.json are unchanged since 508f5bb. Probe: `git diff --stat 508f5bb -- eval/sets/v1.jsonl eval/reports/latest-rag.json eval/reports/latest-agentic.json` is empty; `ls eval/reports/series` shows only `.gitkeep`.\n- What exists: eval/sets/v2.jsonl (50 v1 lines + HC-001..HC-032: 12 chained, 10 wide, 10 personal), `hrbot eval --coverage-only`, `hrbot eval --runs N --series NAME [--fresh]` and `make eval-series`, scripts/eval_compare.py, docs/05-eval-rigor.md (started; T018 completes it). Stub coverage shares: chained 0.2500, wide 0.1000 (information only; the Azure shares are T022's).\n- Facts and choices are in specs/002-eval-rigor/verification.md (V-001..V-015). Findings: G-01, G-02, G-04, G-06, G-07 verified; G-03 (T019) and G-05 (T020) pending. To read before T022: V-011 (the Azure series run with `PROVIDER=azure` and without `ENV=azure`, or the personal figures do not hold), V-012 (repeat the HR-keyword check for any rewritten case), V-013 (HC-003, HC-008, HC-012 to look at again), V-004 (one more embedding call per case than R-07 counts).\n- Two gaps of scripts/eval_compare.py left for the owner to decide (V-015): two series whose `git_sha` is `unknown` pass the same-commit check; `--not-worse` with the same file as A and B prints `accepted`. A fix needs a test first.\n- Status pages: hub, spec 002 and spec 003 pages were updated after the analyze pass; check at pickup whether they were refreshed at the end of the last session. The dashboard and the spec 001 page were not.\n\nRules: `main` is protected; local commits are fine on a branch, and every push, PR, merge and tag push needs the owner's explicit go; the Azure deployment stays up; ids, tenant and host names are never committed. T022, T014 and T020 have `owner:` steps: the owner confirms the subscription with `az account show --query name -o tsv` (the name goes to no file) and is told the cost bound of research.md R-07 before any series. Do not start an Azure call without the owner in the session.\n\n## Next step\n\n/stf:implement 2\n\nFirst ask the owner: push `feat/002-eval-rigor-offline` and open the pull request for Phases 1 to 5 now (the plan was one pull request after Phase 5), or continue on a new branch first. Then T022 (opus/high) with the owner present, then T014 on a clean tree.",
+    "prompt_sha256": "b12a5aaaa2e24bd0d595b55a8120b2180dc0e3b2f08ae88d0cbf5c55563fc622",
+    "seq": 2,
+    "skill": "stf:implement",
+    "status": "sent",
+    "updated_at": "2026-12-23T22:24:02Z"
   }
 ]

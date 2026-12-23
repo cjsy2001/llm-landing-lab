@@ -2590,5 +2590,21 @@
     "recorded_at": "2026-12-23T22:17:56Z",
     "seq": 2,
     "sha256": "68b165405913e4b270f7f894ae1347e3ae8e9eeec9449d3c02257511598d16e1"
+  },
+  {
+    "bytes": 11914,
+    "local_id": "T012",
+    "path": "scripts/eval_compare.py",
+    "recorded_at": "2026-12-23T22:21:24Z",
+    "seq": 2,
+    "sha256": "8d0d6d067a42fc217f1ac39330a620274454bf5576714b90c7e58ab7614e2454"
+  },
+  {
+    "bytes": 9188,
+    "local_id": "T012",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T22:21:24Z",
+    "seq": 2,
+    "sha256": "f0c0d42fcf11638baf4b9d42f9ebea4323810504922b2d58ef35fea7bf33c704"
   }
 ]

@@ -1338,14 +1338,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T22:21:24Z",
     "effort": "high",
     "execution_plan": "standard library only, no import from hrbot; load and validate two series.json files; per subset the paired per-case differences, 10,000 resamples with `random.Random(seed)` and `int(rng.random() * n)`, nearest-rank 2.5 and 97.5 percentiles; table on stdout with the rows of plan.md § Comparison output; `--json OUT`, `--seed`, `--not-worse MARGIN` decided on the `all` row only, last line `accepted` or `rejected`; exit 1 on any refusal or a rejected candidate",
     "local_id": "T012",
     "model_tier": "opus",
     "objective": "two series in, one verdict per subset out, the same output for the same input",
     "ordinal": 12,
-    "output": null,
+    "output": "New scripts/eval_compare.py (276 lines, standard library only, no hrbot import, no random.choices), implemented by an Opus subagent against the T011 contract. Re-run by the orchestrator: `uv run pytest tests/unit/test_eval_compare.py -q` 111 passed (111 failed before); `uv run pytest -q` 927 passed; `ruff check --no-cache .` and `ruff format --check` clean; `uv run mypy` clean (46 files) and `uv run mypy scripts/eval_compare.py` clean; no test changed. Smoke: two stub series (rag, agentic, 2 runs, v2 set) compared twice with --json, `cmp` exit 0; a swapped pair exits 1. On the stub both modes score the same in every row, so better/worse are covered by the unit tests only. G-06 (params not compared between series, shown in header and JSON) and the open choices are in verification.md (G-06, V-015), with two gaps left for the owner: `unknown` git_sha passes the same-commit check; --not-worse with the same file twice is accepted.",
     "parallel": 0,
     "phase": "Phase 5: US3 Verdict",
     "requirements": [
@@ -1354,13 +1354,13 @@
       "FR-008",
       "NFR-001"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "in_progress",
+    "status": "done",
     "story": "US3",
-    "tests_command": "`uv run pytest -q` passes; `uv run ruff check --no-cache . && uv run mypy` exit 0",
+    "tests_command": "uv run pytest -q && uv run ruff check --no-cache . && uv run mypy",
     "title": "Implement scripts/eval_compare.py",
-    "updated_at": "2026-12-23T22:17:57Z"
+    "updated_at": "2026-12-23T22:21:24Z"
   },
   {
     "blocked_reason": null,
@@ -1380,11 +1380,11 @@
     ],
     "run_key": null,
     "seq": 2,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US3",
     "tests_command": "`make doccheck` exits 0; `cmp` of the two JSON outputs exits 0",
     "title": "Prove the comparison end to end on two stub series, in a new docs/05-eval-rigor.md and docs/doctest.yaml",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-23T22:21:26Z"
   },
   {
     "blocked_reason": null,

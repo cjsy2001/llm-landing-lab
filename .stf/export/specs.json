@@ -65,5 +65,18 @@
     "summary": "Make the lab's rag-versus-agentic comparison repeatable: a harder multi-hop eval set where one retrieval pass is not enough, several runs per mode with a stated spread, and a gate that decides from the runs together instead of one pair of reports (follow-up to D-027 of spec 001).",
     "title": "Eval Rigor: a comparison of rag and agentic that survives a rerun",
     "updated_at": "2026-12-23T15:55:03Z"
+  },
+  {
+    "artefacts": {},
+    "created_at": "2026-12-23T16:02:10Z",
+    "gate": null,
+    "health": null,
+    "moved": null,
+    "phase": "specify",
+    "seq": 3,
+    "slug": "ask-ui",
+    "summary": "A browser page for the HR assistant of spec 001: Entra sign-in, a question box, the answer with its citations and refusal messages, the rag/agentic switch and the step trace. Covers browser sign-in and its app registration, where the page is hosted, safe rendering of answers and passages, and a content security policy. Starts after spec 002 (eval rigor).",
+    "title": "Ask UI: a web page for employees to ask the HR assistant",
+    "updated_at": "2026-12-23T16:02:10Z"
   }
 ]

@@ -602,5 +602,44 @@
     "supersedes": [],
     "title": "Verdict by seeded paired bootstrap over cases; hard set defined by full-source coverage",
     "updated_at": "2026-12-23T15:53:50Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-23T16:48:06Z",
+    "local_id": "D-035",
+    "rationale": "The owner's choice on 2026-12-23, after analysis finding F-01. `all` has 72 cases; subsets of 10 to 25 cases give intervals too wide for a 0.03 margin, so a rule on every subset would reject almost any candidate.",
+    "rejects": [
+      "ALT-043",
+      "ALT-044"
+    ],
+    "resolves": [
+      "OQ-007"
+    ],
+    "seq": 2,
+    "statement": "In \"not worse\" mode a candidate is accepted when the lower end of the 95 % interval of (candidate minus baseline) per-case mean correctness on the `all` subset is above minus the margin (0.03, D-033). The other subsets are printed for information and do not change the outcome or the exit code.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "\"Not worse\" is decided on the `all` subset",
+    "updated_at": "2026-12-23T16:48:06Z"
+  },
+  {
+    "consequences": "`wide` is the kind most likely to need new corpus documents (research.md R-03 fallback, at most 6).",
+    "corrects": [],
+    "created_at": "2026-12-23T16:48:09Z",
+    "local_id": "D-036",
+    "rationale": "The owner's choice on 2026-12-23, after analysis finding F-06. A verdict on `wide` is then never reported on cases that one retrieval pass already covers.",
+    "rejects": [
+      "ALT-045"
+    ],
+    "resolves": [
+      "OQ-008"
+    ],
+    "seq": 2,
+    "statement": "On the Azure index, full-source coverage is at most 0.50 on the `chained` cases and at most 0.50 on the `wide` cases, each checked by its own `check_eval.py` call. The `headline` subset is still chained plus wide (D-034).",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "SC-001 holds for `chained` and for `wide` each",
+    "updated_at": "2026-12-23T16:48:09Z"
   }
 ]

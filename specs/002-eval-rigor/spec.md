@@ -59,15 +59,22 @@ the verdict is "no difference shown". An honest null result is a valid outcome o
   report of the existing schema, plus one series summary (JSON and Markdown).
 - **FR-005** The series summary MUST record, per subset and metric, the mean over runs, the minimum, the
   maximum and the standard deviation between runs, the per-case mean, and the identity of the series: mode,
-  provider, model ids, prompt versions, corpus hash, eval set version, commit and N.
-- **FR-006** The comparison MUST refuse two series that differ in eval set version, corpus hash, provider,
-  judge prompt version or the set of case ids, and MUST fail closed on an unreadable or invalid summary.
+  provider, model ids, prompt versions, corpus hash, eval set version and content hash, commit and N. Every
+  run of a series MUST have the same identity; a series MUST NOT span two commits.
+- **FR-006** The comparison MUST refuse two series that differ in eval set version or content hash, corpus
+  hash, provider, model ids, judge prompt version, N or the set of case ids, and MUST fail closed on an
+  unreadable or invalid summary. When it compares the two modes it MUST also refuse two series of different
+  commits; in "not worse" mode the commits may differ, because the candidate is a code change.
 - **FR-007** The comparison MUST compute, per subset, the paired difference of per-case mean correctness
   (agentic minus rag) with a 95 % interval from a seeded resampling of cases, and MUST print one verdict per
-  subset: `better` (the interval is above 0), `worse` (below 0) or `no difference shown` (it contains 0).
+  subset: `better` (the interval is above 0), `worse` (below 0), `no difference shown` (it contains 0) or
+  `too few cases` (the subset has fewer than 8 cases; no interval). The subsets of this comparison are
+  `single`, `multi`, `chained`, `wide`, `headline` and `personal`; `all` is not one of them, because it
+  would mix `personal` cases into a comparison of retrieval strategies (FR-011).
 - **FR-008** The comparison MUST have a "not worse" mode for two series of the same mode: the candidate is
-  accepted when the lower end of the interval of (candidate minus baseline) is above minus a margin given
-  on the command line. The lab's margin is 0.03.
+  accepted when the lower end of the interval of (candidate minus baseline) on the `all` subset is above
+  minus a margin given on the command line. The lab's margin is 0.03. The other subsets are printed for
+  information and do not change the outcome (D-035).
 - **FR-009** The results chapter MUST be generated from the committed series summaries and MUST state the
   verdict per subset, N, the spread between runs, the full-source coverage and the rule; `make doccheck`
   MUST fail when the chapter differs from what the generator writes.
@@ -92,8 +99,9 @@ the verdict is "no difference shown". An honest null result is a valid outcome o
 
 ## Success Criteria
 
-- **SC-001** On the Azure index, full-source coverage of `mode=rag` on the `chained` and `wide` cases is at
-  most 0.50, shown by the report and checked by `scripts/check_eval.py`.
+- **SC-001** On the Azure index, full-source coverage of `mode=rag` is at most 0.50 on the `chained` cases
+  and at most 0.50 on the `wide` cases, each shown by the report and checked by its own call of
+  `scripts/check_eval.py` (D-036).
 - **SC-002** The `hard` subset has at least 30 `test` cases, at least 8 of each kind; `scripts/check_data.py`
   exits 0.
 - **SC-003** Running the comparison twice on the committed series gives byte-identical output (`cmp` exits 0).
@@ -101,7 +109,7 @@ the verdict is "no difference shown". An honest null result is a valid outcome o
   comparison command exits 0 and prints one verdict per subset.
 - **SC-005** `make doccheck` exits 0, and exits 1 when the verdict word in `docs/04-results.md` is changed
   by hand.
-- **SC-006** The unit tests for the comparison cover the three verdicts, the "not worse" mode and every
+- **SC-006** The unit tests for the comparison cover the four verdict words, the "not worse" mode and every
   refusal of FR-006; `uv run pytest -q` passes.
 - **SC-007** Planner prompt v2 has a recorded outcome (accepted or rejected) from the "not worse" mode.
 
@@ -116,7 +124,7 @@ the verdict is "no difference shown". An honest null result is a valid outcome o
 
 - Changing the agent loop, retrieval or prompts to make agentic win. Only planner prompt v2 is evaluated.
 - A new judge, human labelling, or a second model.
-- Growing the corpus beyond what the new cases need (see A-002).
+- Growing the corpus beyond what the new cases need (see A-001).
 - Latency comparisons beyond the existing p95 figures.
 
 ## Assumptions
@@ -127,8 +135,9 @@ the verdict is "no difference shown". An honest null result is a valid outcome o
   30 to 70 cases; the plan cites a source for the method.
 - **A-003** Run-to-run variation of the judge is part of the measured spread; each run is judged once.
 - **A-004** The Azure deployment of spec 001 is still up and the owner's login can call it.
-- **A-005** The cost of one Azure run of about 70 cases is of the order of cents, as in spec 001; the plan
-  replaces this with a figure from the reports' token counts.
+- **A-005** The cost of one Azure run of about 70 cases is of the order of cents, as in spec 001. The plan
+  gives an estimate from the prices and the token counts of the traces in the docs; reports do not record
+  tokens, so it stays an estimate (A-007 in research.md).
 - **A-006** `personal` cases use the mock employees of spec 001 and the caller identity the eval already sets.
 
 ## Open Questions
@@ -136,6 +145,8 @@ the verdict is "no difference shown". An honest null result is a valid outcome o
 - **Q-001** Resolved: an Azure series has 5 runs per mode (see Clarifications).
 - **Q-002** Resolved: the spec ends with the verdict the data gives, stated in the results chapter.
 - **Q-003** Resolved: the "not worse" margin is 0.03 of mean correctness.
+- **Q-004** Resolved: "not worse" is decided on the `all` subset (D-035).
+- **Q-005** Resolved: SC-001 holds for `chained` and for `wide` each (D-036).
 
 ## Clarifications
 
@@ -145,3 +156,12 @@ the verdict is "no difference shown". An honest null result is a valid outcome o
 - Q: If the verdict is "no difference shown" or "worse", does the spec end there or must work on the agent
   continue? → A: Stop and state it; improving the agent would be a later spec (source: user)
 - Q: What margin makes a prompt change "not worse"? → A: 0.03 of mean correctness (source: user)
+
+### Session 2026-12-23, after the analysis
+
+The analyze pass of 2026-12-23 failed (health 66, 1 High; `analysis/cross-artifact-analysis-2026-12-23.md`)
+and the spec was reopened to clarify. FR-005, FR-006, FR-007, FR-008, SC-001, SC-006, A-005 and the A-001
+reference under Out of Scope were changed for findings F-01, F-05, F-06, F-07, F-08 and F-09.
+
+- Q: Which subset decides the "not worse" rule: `all`, `headline` or every subset? → A: `all` (source: user)
+- Q: Does SC-001 hold for `chained` and `wide` each, or for the two together? → A: each (source: user)

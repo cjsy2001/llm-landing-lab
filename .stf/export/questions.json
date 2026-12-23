@@ -70,5 +70,29 @@
     "spec_ref": "Q-003",
     "status": "resolved",
     "updated_at": "2026-12-23T15:51:04Z"
+  },
+  {
+    "context": "Analysis finding F-01 (High), specs/002-eval-rigor/analysis/cross-artifact-analysis-2026-12-23.md",
+    "created_at": "2026-12-23T16:47:54Z",
+    "local_id": "OQ-007",
+    "question": "Which subset decides the \"not worse\" rule of FR-008: all, headline, or every subset?",
+    "resolution": "In \"not worse\" mode a candidate is accepted when the lower end of the 95 % interval of (candidate minus baseline) per-case mean correctness on the `all` subset is above minus the margin (0.03, D-033). The other subsets are printed for information and do not change the outcome or the exit code.",
+    "resolved_by": "D-035",
+    "seq": 2,
+    "spec_ref": "Q-004",
+    "status": "resolved",
+    "updated_at": "2026-12-23T16:48:06Z"
+  },
+  {
+    "context": "Analysis finding F-06 (Low), specs/002-eval-rigor/analysis/cross-artifact-analysis-2026-12-23.md",
+    "created_at": "2026-12-23T16:47:55Z",
+    "local_id": "OQ-008",
+    "question": "Does SC-001 (full-source coverage at most 0.50) hold for chained and wide each, or for the two together?",
+    "resolution": "On the Azure index, full-source coverage is at most 0.50 on the `chained` cases and at most 0.50 on the `wide` cases, each checked by its own `check_eval.py` call. The `headline` subset is still chained plus wide (D-034).",
+    "resolved_by": "D-036",
+    "seq": 2,
+    "spec_ref": "Q-005",
+    "status": "resolved",
+    "updated_at": "2026-12-23T16:48:09Z"
   }
 ]

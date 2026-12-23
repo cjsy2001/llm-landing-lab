@@ -37,25 +37,25 @@
   {
     "artefacts": {
       "clarify": {
-        "specs/002-eval-rigor/spec.md": "8d57cee302be8a371414f6fc14039d21394b2a76a580ad102f3f18e215c542c4"
+        "specs/002-eval-rigor/spec.md": "2f0dac629630332ebc4b98c70823e7fc81e80d6e424851fea8976438436fa0bc"
       },
       "plan": {
-        "specs/002-eval-rigor/plan.md": "f22ad8278568b0f54d3e0b5f7dd64b647d14bf6efbf0c8d554041261238f6526",
-        "specs/002-eval-rigor/research.md": "289097b3552d31a3bc6f8e8ebcf2f6909411a3fdee4c3160391ee22e83389a25"
+        "specs/002-eval-rigor/plan.md": "7e2a0f373cfbe68cf723c226906cbfd0fa3689304d824fb62dfb06893a72fbc2",
+        "specs/002-eval-rigor/research.md": "e5094a24925f6edf27b7a4b7959d9269f460e79a77b61be29ae5db72b85775cf"
       },
       "specify": {
         "specs/002-eval-rigor/spec.md": "6356a47ffe37a6bd3d405e7354c773ccef67c89784238fa344467388dffe7bad"
       },
       "tasks": {
-        "specs/002-eval-rigor/tasks.md": "29a09aaa6ed2a7574bb1ff3ec48b6ae5e796d9c2f64721f2246569b0e9fd0a75"
+        "specs/002-eval-rigor/tasks.md": "c974825a8505160546ae7d177e9a7a0ac640c18647c683ec5222cf2f940094f7"
       }
     },
     "created_at": "2026-12-23T15:48:48Z",
     "gate": {
       "reason": "analyze needs fresh eyes",
-      "runKey": "lifecycle-002-20261223-1",
-      "sessionId": "69379b47-739d-4de5-90b9-45af4ff06a59",
-      "setAt": "2026-12-23T15:55:03Z"
+      "runKey": "lifecycle-002-20261223-2",
+      "sessionId": "6e7fea0c-631c-4ecf-8c45-c5a6e236d87b",
+      "setAt": "2026-12-23T16:50:15Z"
     },
     "health": null,
     "moved": null,
@@ -64,7 +64,7 @@
     "slug": "eval-rigor",
     "summary": "Make the lab's rag-versus-agentic comparison repeatable: a harder multi-hop eval set where one retrieval pass is not enough, several runs per mode with a stated spread, and a gate that decides from the runs together instead of one pair of reports (follow-up to D-027 of spec 001).",
     "title": "Eval Rigor: a comparison of rag and agentic that survives a rerun",
-    "updated_at": "2026-12-23T15:55:03Z"
+    "updated_at": "2026-12-23T16:50:15Z"
   },
   {
     "artefacts": {},

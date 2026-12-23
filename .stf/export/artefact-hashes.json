@@ -2470,5 +2470,29 @@
     "recorded_at": "2026-12-23T21:49:35Z",
     "seq": 2,
     "sha256": "42779340332e9a41f81efe7e5b616254268aa8d28157a330ad7170acf6642787"
+  },
+  {
+    "bytes": 8863,
+    "local_id": "T006",
+    "path": "src/hrbot/cli.py",
+    "recorded_at": "2026-12-23T21:50:34Z",
+    "seq": 2,
+    "sha256": "7a5dbc7e20b30fb68e17d039f1d2ece1271f1cf0d0d7d20ac67d49c55f724e62"
+  },
+  {
+    "bytes": 13322,
+    "local_id": "T006",
+    "path": "src/hrbot/eval/runner.py",
+    "recorded_at": "2026-12-23T21:50:34Z",
+    "seq": 2,
+    "sha256": "5caaa7cca92f3467a122114c301bd1bbb18955dbcd9f52b5453c885da2cfc4ba"
+  },
+  {
+    "bytes": 44633,
+    "local_id": "T006",
+    "path": "tests/unit/test_eval.py",
+    "recorded_at": "2026-12-23T21:50:34Z",
+    "seq": 2,
+    "sha256": "7c3c8955f458d8d1f869eecf463377d1cb3df2db9de0d885661a038bc93ee754"
   }
 ]

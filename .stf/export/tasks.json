@@ -1193,26 +1193,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T21:50:34Z",
     "effort": "medium",
     "execution_plan": "test first in tests/unit/test_eval.py; `hrbot eval --coverage-only --set F [--subset S]` embeds each question, retrieves once, prints `id kind full_coverage` per case and the share per subset, writes no report, exits 0",
     "local_id": "T006",
     "model_tier": "sonnet",
     "objective": "coverage of a whole set can be measured without a chat or judge call, so cases can be written against it (research.md R-03)",
     "ordinal": 6,
-    "output": null,
+    "output": "`hrbot eval --coverage-only --mode rag --set F [--subset S] [--limit N]`: one retrieval per selected test case through runner.measure_coverage (now shared with run_eval), no chat or judge call, no report file; prints `coverage: <id> <kind> <true|false|null>` per case and `coverage: subset=<name> cases=N covered=M full_source_coverage=X` per subset with cases (n/a when a case was not measured); an unusable set exits 1. New in runner.py: measure_coverage, run_coverage, coverage_by_subset, SubsetCoverage; cli._coverage. Tests first, written by a sonnet subagent: 8 new test items failed before the implementation (8 failed, 117 passed) and no existing test changed (0 removed lines). Re-run by the orchestrator on the combined tree: `uv run pytest -q` → 771 passed; `uv run ruff check --no-cache .` → All checks passed; `uv run mypy` → no issues in 45 files; `uv run hrbot eval --coverage-only --mode rag --set eval/sets/v1.jsonl` on the stub index, exit 0: all 40 cases 0.8750, single 25 cases 1.0000, multi 15 cases covered=10 0.6667; `git status --short eval/` empty.",
     "parallel": 0,
     "phase": "Phase 3: US1 Hard set",
     "requirements": [
       "FR-002"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "in_progress",
+    "status": "done",
     "story": "US1",
-    "tests_command": "`uv run pytest tests/unit/test_eval.py -q` passes; `uv run hrbot eval --coverage-only --mode rag --set eval/sets/v1.jsonl` prints a share for `multi`",
+    "tests_command": "uv run pytest tests/unit/test_eval.py -q && uv run hrbot eval --coverage-only --mode rag --set eval/sets/v1.jsonl",
     "title": "Add a coverage-only eval run to src/hrbot/cli.py and src/hrbot/eval/runner.py",
-    "updated_at": "2026-12-23T21:48:30Z"
+    "updated_at": "2026-12-23T21:50:34Z"
   },
   {
     "blocked_reason": null,

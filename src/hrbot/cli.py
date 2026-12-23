@@ -11,7 +11,17 @@ from hrbot import __version__
 from hrbot.config import Settings
 from hrbot.eval.domain import load_domain_cases, run_domain_check, write_domain_report
 from hrbot.eval.report import default_out_dir, write_report
-from hrbot.eval.runner import MODES, SUBSETS, EvalError, load_cases, run_eval, select_cases
+from hrbot.eval.runner import (
+    MODES,
+    SUBSETS,
+    EvalCase,
+    EvalError,
+    coverage_by_subset,
+    load_cases,
+    run_coverage,
+    run_eval,
+    select_cases,
+)
 from hrbot.index.store import ProviderMismatchError, SqliteVectorStore
 from hrbot.ingest.pipeline import ingest
 from hrbot.providers import ProviderError, get_provider
@@ -75,6 +85,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=None,
         help="report directory (default: eval/reports for azure, eval/reports/stub for the stub)",
     )
+    eval_parser.add_argument(
+        "--coverage-only",
+        action="store_true",
+        help="only measure full-source coverage: no chat or judge call and no report "
+        "(--mode and --out have no effect)",
+    )
     domain_parser = commands.add_parser(
         "domain-check",
         help="run the test half of the domain set through the pipeline and write the report",
@@ -96,6 +112,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "ingest":
         return _ingest(args.corpus, args.index)
     if args.command == "eval":
+        if args.coverage_only:
+            return _coverage(args.eval_set, args.subset, args.limit)
         return _eval(args.mode, args.eval_set, args.subset, args.limit, args.out)
     if args.command == "domain-check":
         return _domain_check(args.domain_set, args.out)
@@ -155,6 +173,28 @@ def _eval(
         f"groundedness={overall['groundedness']:.4f} correctness={overall['correctness']:.4f} "
         f"p95_latency_ms={overall['p95_latency_ms']} report={path}"
     )
+    return 0
+
+
+def _coverage(eval_set: Path, subset: str | None, limit: int | None) -> int:
+    settings = Settings()  # read now, not cached: the environment decides the provider and index
+
+    def print_case(case: EvalCase, covered: bool | None) -> None:
+        value = "null" if covered is None else str(covered).lower()
+        print(f"coverage: {case.id} {case.kind} {value}")
+
+    try:
+        cases = select_cases(load_cases(eval_set), subset=subset, limit=limit)
+        results = run_coverage(cases, settings=settings, on_case=print_case)
+    except (EvalError, ProviderError, ProviderMismatchError, sqlite3.Error, OSError) as error:
+        print(f"eval: {error}", file=sys.stderr)
+        return 1
+    for row in coverage_by_subset(results):
+        share = "n/a" if row.share is None else f"{row.share:.4f}"
+        print(
+            f"coverage: subset={row.subset} cases={row.cases} covered={row.covered} "
+            f"full_source_coverage={share}"
+        )
     return 0
 
 

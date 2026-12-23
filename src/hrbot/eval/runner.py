@@ -5,6 +5,8 @@ calls the guarded pipeline (`hrbot.rag.pipeline.run`) directly, so an eval quest
 guardrails as an API request and a refusal shows in the report. `latency_ms` is the time from the
 question to the final answer, judge call excluded. `TEMPERATURE` (`Settings.chat_temperature`)
 goes to both the answer call and the judge call.
+
+`run_coverage` measures only `full_coverage`: one embedding per case, no chat or judge call.
 """
 
 import json
@@ -32,8 +34,9 @@ from hrbot.eval.metrics import (
     retrieval_hit,
 )
 from hrbot.eval.report import build_report, make_run_id
-from hrbot.index.store import SearchHit, SqliteVectorStore
+from hrbot.index.store import SearchHit, SqliteVectorStore, VectorStore
 from hrbot.providers import get_provider
+from hrbot.providers.base import EmbeddingProvider
 from hrbot.providers.errors import GuardrailRefusal
 from hrbot.rag import pipeline
 from hrbot.rag.answer import PROMPT_VERSION
@@ -175,6 +178,90 @@ def git_sha() -> str:
     return sha if done.returncode == 0 and sha else "unknown"
 
 
+def _provider_with_index(settings: Settings) -> pipeline.Provider:
+    """The provider of a run; the index it searches must exist."""
+    provider = get_provider(settings)  # a ProviderError surfaces to the caller
+    if not settings.index_path.is_file():
+        raise EvalError(
+            f"no index at {settings.index_path}; "
+            "run `make ingest` (or `hrbot ingest data/corpus`) first"
+        )
+    return provider
+
+
+def _open_index(settings: Settings, provider: pipeline.Provider) -> SqliteVectorStore:
+    return SqliteVectorStore(
+        settings.index_path,
+        provider_id=provider.provider_id,
+        model_id=provider.embedding_model,
+        dimension=provider.dimension,
+        read_only=True,
+    )
+
+
+def measure_coverage(
+    case: EvalCase, *, store: VectorStore, provider: EmbeddingProvider, settings: Settings
+) -> bool | None:
+    """Whether one retrieval of the question itself returns every expected source.
+
+    None when the question could not be embedded, so nothing was measured.
+    """
+    try:
+        hits = retrieve(
+            case.question,
+            store=store,
+            provider=provider,
+            threshold=settings.relevance_threshold,
+        )
+    except GuardrailRefusal:
+        return None
+    return full_coverage(case.expected_sources, hits)
+
+
+def run_coverage(
+    cases: Sequence[EvalCase],
+    *,
+    settings: Settings,
+    on_case: Callable[[EvalCase, bool | None], None] | None = None,
+) -> list[tuple[EvalCase, bool | None]]:
+    """`measure_coverage` of every case: no chat call, no judge call, no report."""
+    if not cases:
+        raise EvalError("no cases to run")
+    provider = _provider_with_index(settings)
+    results: list[tuple[EvalCase, bool | None]] = []
+    with _open_index(settings, provider) as store:
+        for case in cases:
+            covered = measure_coverage(case, store=store, provider=provider, settings=settings)
+            results.append((case, covered))
+            if on_case is not None:
+                on_case(case, covered)
+    return results
+
+
+@dataclass(frozen=True)
+class SubsetCoverage:
+    """Full-source coverage of one subset. `share` is None when a case was not measured."""
+
+    subset: str
+    cases: int
+    covered: int
+    share: float | None
+
+
+def coverage_by_subset(results: Sequence[tuple[EvalCase, bool | None]]) -> list[SubsetCoverage]:
+    """`all`, then each subset of `SUBSETS`, leaving out the ones without a case."""
+    summary = []
+    for name in ("all", *SUBSETS):
+        kinds = KINDS if name == "all" else HEADLINE_KINDS if name == "headline" else (name,)
+        values = [covered for case, covered in results if case.kind in kinds]
+        if not values:
+            continue
+        covered_count = sum(value is True for value in values)
+        share = None if None in values else covered_count / len(values)
+        summary.append(SubsetCoverage(name, len(values), covered_count, share))
+    return summary
+
+
 def run_eval(
     cases: Sequence[EvalCase],
     *,
@@ -190,22 +277,11 @@ def run_eval(
         raise EvalError(f"--mode must be one of {', '.join(MODES)}")
     if not cases:
         raise EvalError("no cases to run")
-    provider = get_provider(settings)  # a ProviderError surfaces to the caller
-    if not settings.index_path.is_file():
-        raise EvalError(
-            f"no index at {settings.index_path}; "
-            "run `make ingest` (or `hrbot ingest data/corpus`) first"
-        )
+    provider = _provider_with_index(settings)
     temperature = settings.chat_temperature
     principal = Principal(settings.demo_principal_id)
     results: list[CaseResult] = []
-    with SqliteVectorStore(
-        settings.index_path,
-        provider_id=provider.provider_id,
-        model_id=provider.embedding_model,
-        dimension=provider.dimension,
-        read_only=True,
-    ) as store:
+    with _open_index(settings, provider) as store:
         corpus_hash = store.corpus_hash()
         gate = pipeline.make_gate(store, settings)
         for number, case in enumerate(cases, start=1):
@@ -229,18 +305,7 @@ def run_eval(
             latency_ms = max(0, int((time.perf_counter() - started) * 1000))
             # Coverage describes the question, not the mode (research.md R-02): one retrieval of
             # the question itself, after the timed part and with no chat call.
-            covered: bool | None
-            try:
-                first_hits = retrieve(
-                    case.question,
-                    store=store,
-                    provider=provider,
-                    threshold=settings.relevance_threshold,
-                )
-            except GuardrailRefusal:
-                covered = None  # the question could not be embedded, so nothing was measured
-            else:
-                covered = full_coverage(case.expected_sources, first_hits)
+            covered = measure_coverage(case, store=store, provider=provider, settings=settings)
             asked = Asked(
                 hits=result.hits,
                 text=result.text,

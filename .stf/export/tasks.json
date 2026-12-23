@@ -1216,27 +1216,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T21:57:21Z",
     "effort": "high",
     "execution_plan": "read every document under data/corpus (not `_planted`) and data/mock_hr/employees.json; write each case with question, expected_answer, expected_sources (all needed documents), hops, split `test`, kind; personal cases are for employee E-1001; check every expected answer against the quoted source lines and keep a table of case id, sources and the quoted facts in verification.md; measure with `--coverage-only` on the stub index and rewrite cases until the stub share is at most 0.50 for chained and for wide, each; record the two shares in verification.md; the stub share is an aid for writing, and SC-001 on the Azure index is T022's; if that needs new documents, stop and report (research.md R-03 fallback)",
     "local_id": "T007",
     "model_tier": "opus",
     "objective": "12 chained, 10 wide and 10 personal cases whose answers are fully determined by the corpus and the mock employee data",
     "ordinal": 7,
-    "output": null,
+    "output": "eval/sets/v2.jsonl: the 50 v1 lines byte for byte, then HC-001..HC-032, all split test: 12 chained, 10 wide, 10 personal (employee E-1001). Evidence table (case id, sources, verbatim quotes, bridging terms, arithmetic of the personal cases) in the new specs/002-eval-rigor/hard-cases.md; 97 quotes checked verbatim against the sources by the authoring agent, 0 misses. Written by an opus subagent; reviewed by the orchestrator, who set hops of HC-009 from 2 to 3 (three sources). Facts V-009..V-013 and G-04 recorded in verification.md (incl.: personal figures hold only without ENV=azure; ten questions reworded to hold an HR keyword; three cases flagged for T022). No document was added. Re-run by the orchestrator after the edit: `uv run python scripts/check_data.py` → ok, hard_cases=32, exit 0; `cmp <(head -n 50 eval/sets/v2.jsonl) eval/sets/v1.jsonl` → exit 0; `--coverage-only --subset chained` → cases=12 covered=3 full_source_coverage=0.2500; `--subset wide` → cases=10 covered=1 0.1000 (both at most 0.50, stub index); personal 0.8000 (information); `uv run pytest -q` → 771 passed.",
     "parallel": 0,
     "phase": "Phase 3: US1 Hard set",
     "requirements": [
       "FR-001",
       "SC-002"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": "US1",
-    "tests_command": "`uv run python scripts/check_data.py` exits 0; `uv run hrbot eval --coverage-only --mode rag --set eval/sets/v2.jsonl --subset chained` and the same with `--subset wide` each print a share of at most 0.50 on the stub index",
+    "tests_command": "uv run python scripts/check_data.py && uv run hrbot eval --coverage-only --mode rag --set eval/sets/v2.jsonl --subset chained && uv run hrbot eval --coverage-only --mode rag --set eval/sets/v2.jsonl --subset wide",
     "title": "Write the 32 hard cases in eval/sets/v2.jsonl",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-23T21:57:21Z"
   },
   {
     "blocked_reason": null,

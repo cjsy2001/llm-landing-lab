@@ -2494,5 +2494,29 @@
     "recorded_at": "2026-12-23T21:50:34Z",
     "seq": 2,
     "sha256": "7c3c8955f458d8d1f869eecf463377d1cb3df2db9de0d885661a038bc93ee754"
+  },
+  {
+    "bytes": 33304,
+    "local_id": "T007",
+    "path": "eval/sets/v2.jsonl",
+    "recorded_at": "2026-12-23T21:57:21Z",
+    "seq": 2,
+    "sha256": "c6d5d52945d53a42c3cfc958f721cb9ecd25d269caf909ce4c56005f5fc29f87"
+  },
+  {
+    "bytes": 14709,
+    "local_id": "T007",
+    "path": "specs/002-eval-rigor/hard-cases.md",
+    "recorded_at": "2026-12-23T21:57:21Z",
+    "seq": 2,
+    "sha256": "86f41807f2612aef746aa523ea29ddc409264bb4bbcba9e973f2672a4358a25e"
+  },
+  {
+    "bytes": 6572,
+    "local_id": "T007",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T21:57:21Z",
+    "seq": 2,
+    "sha256": "f6a9b76548dfc7c7c4e684a292e2ee5db009c5d5b9b17477ca73edc77a70dd8e"
   }
 ]

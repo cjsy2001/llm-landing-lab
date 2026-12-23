@@ -1364,27 +1364,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T22:23:20Z",
     "effort": "medium",
     "execution_plan": "create docs/05-eval-rigor.md with a title, two sentences on what a series and the comparison are, and the three commands in a code block (T018 writes the rest of the chapter); doctest entries with that chapter: `eval-series-stub-rag` and `eval-series-stub-agentic` (2 runs, limit 10, v2 set) and `eval-compare-stub` on the two stub summaries; each `run` is verbatim in the chapter (research.md R-06); link the chapter from README.md so the link check passes; run the comparison twice with `--json` to two scratch files and `cmp` them",
     "local_id": "T013",
     "model_tier": "sonnet",
     "objective": "a reader can run two series and the comparison offline in three commands",
     "ordinal": 13,
-    "output": null,
+    "output": "New docs/05-eval-rigor.md (title, what a series and the comparison are, the three offline commands; T018 writes the rest); three entries in docs/doctest.yaml (eval-series-stub-rag, eval-series-stub-agentic, eval-compare-stub), each `run` verbatim in the chapter, the series commands with FRESH=1 (G-01); README.md links the chapter. Done by the orchestrator (task tier sonnet/medium, session tier higher). Observed: `make doccheck` exit 0, `doccheck: ok commands=13 of 13 links=34`, results chapter current; a second `make doccheck` after commit 7a48abc exit 0 with the earlier stub series still in place; the comparison run twice with --json to two scratch files, `cmp` exit 0; `uv run pytest -q` 927 passed. With LIMIT=10 the series hold ten `single` cases, so the comparison prints one row, `no difference shown` (the stub scores both modes the same). G-01 marked verified in verification.md.",
     "parallel": 0,
     "phase": "Phase 5: US3 Verdict",
     "requirements": [
       "SC-003",
       "NFR-003"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "in_progress",
+    "status": "done",
     "story": "US3",
-    "tests_command": "`make doccheck` exits 0; `cmp` of the two JSON outputs exits 0",
+    "tests_command": "make doccheck",
     "title": "Prove the comparison end to end on two stub series, in a new docs/05-eval-rigor.md and docs/doctest.yaml",
-    "updated_at": "2026-12-23T22:21:26Z"
+    "updated_at": "2026-12-23T22:23:20Z"
   },
   {
     "blocked_reason": null,

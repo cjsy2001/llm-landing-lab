@@ -70,7 +70,7 @@
   - objective: two series in, one verdict per subset out, the same output for the same input
   - plan: standard library only, no import from hrbot; load and validate two series.json files; per subset the paired per-case differences, 10,000 resamples with `random.Random(seed)` and `int(rng.random() * n)`, nearest-rank 2.5 and 97.5 percentiles; table on stdout with the rows of plan.md § Comparison output; `--json OUT`, `--seed`, `--not-worse MARGIN` decided on the `all` row only, last line `accepted` or `rejected`; exit 1 on any refusal or a rejected candidate
   - tests: `uv run pytest -q` passes; `uv run ruff check --no-cache . && uv run mypy` exit 0
-- [~] T013 [US3] Prove the comparison end to end on two stub series, in a new docs/05-eval-rigor.md and docs/doctest.yaml (SC-003, NFR-003) {sonnet/medium}
+- [X] T013 [US3] Prove the comparison end to end on two stub series, in a new docs/05-eval-rigor.md and docs/doctest.yaml (SC-003, NFR-003) {sonnet/medium}
   - objective: a reader can run two series and the comparison offline in three commands
   - plan: create docs/05-eval-rigor.md with a title, two sentences on what a series and the comparison are, and the three commands in a code block (T018 writes the rest of the chapter); doctest entries with that chapter: `eval-series-stub-rag` and `eval-series-stub-agentic` (2 runs, limit 10, v2 set) and `eval-compare-stub` on the two stub summaries; each `run` is verbatim in the chapter (research.md R-06); link the chapter from README.md so the link check passes; run the comparison twice with `--json` to two scratch files and `cmp` them
   - tests: `make doccheck` exits 0; `cmp` of the two JSON outputs exits 0

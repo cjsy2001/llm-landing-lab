@@ -2606,5 +2606,37 @@
     "recorded_at": "2026-12-23T22:21:24Z",
     "seq": 2,
     "sha256": "f0c0d42fcf11638baf4b9d42f9ebea4323810504922b2d58ef35fea7bf33c704"
+  },
+  {
+    "bytes": 6490,
+    "local_id": "T013",
+    "path": "README.md",
+    "recorded_at": "2026-12-23T22:23:20Z",
+    "seq": 2,
+    "sha256": "7e83703e66a707dfee002494a7ff6341049b0021f43ed56e663b4ccd91c21446"
+  },
+  {
+    "bytes": 1499,
+    "local_id": "T013",
+    "path": "docs/05-eval-rigor.md",
+    "recorded_at": "2026-12-23T22:23:20Z",
+    "seq": 2,
+    "sha256": "4a52521cd3768bebac4879aeec7a0c781f9e26e10f7472d74d7bd2666fa62625"
+  },
+  {
+    "bytes": 3289,
+    "local_id": "T013",
+    "path": "docs/doctest.yaml",
+    "recorded_at": "2026-12-23T22:23:20Z",
+    "seq": 2,
+    "sha256": "583852a51cee771811ec8f4a6b5078e61959dd177b5b1b6842e2b7292ff21c60"
+  },
+  {
+    "bytes": 9307,
+    "local_id": "T013",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T22:23:20Z",
+    "seq": 2,
+    "sha256": "f66bb1429ebfa09cbe5984f98c47cff025f5449175bc3dc44e0ea934b2095541"
   }
 ]

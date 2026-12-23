@@ -1169,27 +1169,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T21:49:35Z",
     "effort": "medium",
     "execution_plan": "`check_eval_v2`: the first 50 lines equal v1.jsonl byte for byte; hard cases have `kind` in chained, wide, personal; sources at least 2 (chained), 3 (wide), 1 (personal), all in the corpus and not under `_planted`; `hops` 2 or 3 for chained and equal to the number of sources for wide and personal (research.md R-03); ids `HC-NNN` unique; questions unique across the file; at least 30 hard `test` cases and 8 per kind",
     "local_id": "T005",
     "model_tier": "sonnet",
     "objective": "`check_data.py` validates eval/sets/v2.jsonl when the file exists and keeps every v1 check",
     "ordinal": 5,
-    "output": null,
+    "output": "scripts/check_data.py only: EVAL_V2, check_v1_prefix (the v1 lines of v2.jsonl equal v1.jsonl byte for byte; only the first differing line is reported), check_hard_case (kind in chained/wide/personal; sources at least 2/3/1, in the corpus and not under _planted; hops 2 or 3 for chained and the number of sources for wide and personal; id HC-NNN; exactly the v1 keys plus kind) and check_eval_v2 (unique ids, questions unique across the file incl. v1, at least 30 hard test cases and 8 per kind); run_checks calls it and it returns [] when v2.jsonl is absent; the question/answer/split rules are shared with v1; the summary prints hard_cases=N when v2.jsonl exists. Written by a sonnet subagent. Re-run by the orchestrator: `uv run pytest tests/unit -q -k check_data` → 33 passed (was 33 failed after T004); `uv run python scripts/check_data.py` → check_data: ok, exit 0; `uv run ruff check --no-cache scripts tests/unit/test_check_data.py` → All checks passed; no test file of this task changed.",
     "parallel": 0,
     "phase": "Phase 3: US1 Hard set",
     "requirements": [
       "FR-003",
       "SC-002"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": "US1",
-    "tests_command": "`uv run pytest tests/unit -q -k check_data` passes; `uv run python scripts/check_data.py` exits 0",
+    "tests_command": "uv run pytest tests/unit -q -k check_data && uv run python scripts/check_data.py",
     "title": "Implement the v2 checks in scripts/check_data.py",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-23T21:49:35Z"
   },
   {
     "blocked_reason": null,
@@ -1208,11 +1208,11 @@
     ],
     "run_key": null,
     "seq": 2,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US1",
     "tests_command": "`uv run pytest tests/unit/test_eval.py -q` passes; `uv run hrbot eval --coverage-only --mode rag --set eval/sets/v1.jsonl` prints a share for `multi`",
     "title": "Add a coverage-only eval run to src/hrbot/cli.py and src/hrbot/eval/runner.py",
-    "updated_at": "2026-12-23T15:55:00Z"
+    "updated_at": "2026-12-23T21:48:30Z"
   },
   {
     "blocked_reason": null,

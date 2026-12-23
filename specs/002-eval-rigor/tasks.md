@@ -32,11 +32,11 @@
   - objective: the data check rejects a broken hard case before any case is written
   - plan: find the test file that covers check_data.py (or create tests/unit/test_check_data.py); cases on temp files: a source not in the corpus, a `chained` case with one source, a `wide` case with two sources, a `personal` case with no source, a repeated id, a repeated question, an unknown kind, a wide or personal case whose `hops` is not its number of sources, a v1 line that differs from v1.jsonl, fewer than 8 test cases of a kind, fewer than 30 hard test cases
   - tests: `uv run pytest tests/unit -q -k check_data` fails on the new tests only
-- [ ] T005 [US1] Implement the v2 checks in scripts/check_data.py (FR-003, SC-002) {sonnet/medium}
+- [X] T005 [US1] Implement the v2 checks in scripts/check_data.py (FR-003, SC-002) {sonnet/medium}
   - objective: `check_data.py` validates eval/sets/v2.jsonl when the file exists and keeps every v1 check
   - plan: `check_eval_v2`: the first 50 lines equal v1.jsonl byte for byte; hard cases have `kind` in chained, wide, personal; sources at least 2 (chained), 3 (wide), 1 (personal), all in the corpus and not under `_planted`; `hops` 2 or 3 for chained and equal to the number of sources for wide and personal (research.md R-03); ids `HC-NNN` unique; questions unique across the file; at least 30 hard `test` cases and 8 per kind
   - tests: `uv run pytest tests/unit -q -k check_data` passes; `uv run python scripts/check_data.py` exits 0
-- [ ] T006 [US1] Add a coverage-only eval run to src/hrbot/cli.py and src/hrbot/eval/runner.py (FR-002) {sonnet/medium}
+- [~] T006 [US1] Add a coverage-only eval run to src/hrbot/cli.py and src/hrbot/eval/runner.py (FR-002) {sonnet/medium}
   - objective: coverage of a whole set can be measured without a chat or judge call, so cases can be written against it (research.md R-03)
   - plan: test first in tests/unit/test_eval.py; `hrbot eval --coverage-only --set F [--subset S]` embeds each question, retrieves once, prints `id kind full_coverage` per case and the share per subset, writes no report, exits 0
   - tests: `uv run pytest tests/unit/test_eval.py -q` passes; `uv run hrbot eval --coverage-only --mode rag --set eval/sets/v1.jsonl` prints a share for `multi`

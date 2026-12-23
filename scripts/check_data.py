@@ -28,6 +28,7 @@ CORPUS = REPO_ROOT / "data" / "corpus"
 PLANTED_DIRNAME = "_planted"
 MOCK_HR = REPO_ROOT / "data" / "mock_hr" / "employees.json"
 EVAL_V1 = REPO_ROOT / "eval" / "sets" / "v1.jsonl"
+EVAL_V2 = REPO_ROOT / "eval" / "sets" / "v2.jsonl"
 DOMAIN_V1 = REPO_ROOT / "eval" / "sets" / "domain-v1.jsonl"
 HR_KEYWORDS_V1 = REPO_ROOT / "src" / "hrbot" / "guardrails" / "hr_keywords_v1.txt"
 
@@ -49,6 +50,14 @@ LEAVE_KEYS = {"vacation", "sick", "parental"}
 EVAL_KEYS = {"id", "question", "expected_answer", "expected_sources", "hops", "split"}
 EMPLOYEE_ID_RE = re.compile(r"^E-\d{4}$")
 EVAL_ID_RE = re.compile(r"^EC-\d{3}$")
+
+# Spec 002, research.md R-03: v2.jsonl is v1.jsonl unchanged, followed by the hard cases.
+HARD_KEYS = EVAL_KEYS | {"kind"}
+HARD_ID_RE = re.compile(r"^HC-\d{3}$")
+HARD_MIN_SOURCES = {"chained": 2, "wide": 3, "personal": 1}
+CHAINED_HOPS = (2, 3)
+MIN_HARD_TEST = 30
+MIN_HARD_TEST_PER_KIND = 8
 
 # data-model.md § DomainCase: 12 off_topic and 12 on_topic, 6 of each dev and 6 test.
 DOMAIN_KEYS = {"id", "question", "label", "split"}
@@ -257,6 +266,18 @@ def check_expected_source(where: str, source: Any) -> list[str]:
     return failures
 
 
+def check_case_text_and_split(where: str, case: dict[str, Any]) -> list[str]:
+    """The rules every eval case shares, whatever its set."""
+    failures = [
+        f"{where}: {key} must be a non-empty string"
+        for key in ("question", "expected_answer")
+        if not isinstance(case[key], str) or not case[key].strip()
+    ]
+    if case["split"] not in ("dev", "test"):
+        failures.append(f"{where}: split {case['split']!r} must be 'dev' or 'test'")
+    return failures
+
+
 def check_eval_case(path: Path, number: int, case: Any) -> list[str]:
     where = f"{_rel(path)}:{number}"
     if not isinstance(case, dict):
@@ -266,15 +287,11 @@ def check_eval_case(path: Path, number: int, case: Any) -> list[str]:
     failures: list[str] = []
     if not isinstance(case["id"], str) or not EVAL_ID_RE.match(case["id"]):
         failures.append(f"{where}: id {case['id']!r} does not match EC-NNN")
-    for key in ("question", "expected_answer"):
-        if not isinstance(case[key], str) or not case[key].strip():
-            failures.append(f"{where}: {key} must be a non-empty string")
+    failures.extend(check_case_text_and_split(where, case))
     hops = case["hops"]
     hops_ok = isinstance(hops, int) and not isinstance(hops, bool) and hops >= 1
     if not hops_ok:
         failures.append(f"{where}: hops {hops!r} must be an integer >= 1")
-    if case["split"] not in ("dev", "test"):
-        failures.append(f"{where}: split {case['split']!r} must be 'dev' or 'test'")
     sources = case["expected_sources"]
     if not isinstance(sources, list) or not sources:
         failures.append(f"{where}: expected_sources must be a non-empty list")
@@ -328,6 +345,106 @@ def check_eval_v1(summary: Summary) -> list[str]:
             f"{_rel(EVAL_V1)}: dev cases are {len(dev_single)} single-hop and "
             f"{len(dev_multi)} multi-hop, need {EXPECTED_DEV_SINGLE} and {EXPECTED_DEV_MULTI}"
         )
+    return failures
+
+
+# --------------------------------------------------------------------------- eval set v2
+
+
+def check_v1_prefix(eval_set: Path, v1_lines: list[bytes]) -> list[str]:
+    """The first lines of ``eval_set`` are those of v1.jsonl, byte for byte (first difference)."""
+    try:
+        lines = eval_set.read_bytes().splitlines(keepends=True)
+    except OSError as exc:
+        return [f"{_rel(eval_set)}: cannot read ({exc})"]
+    for index, expected in enumerate(v1_lines):
+        if index >= len(lines) or lines[index] != expected:
+            return [
+                f"{_rel(eval_set)}:{index + 1}: differs from line {index + 1} of "
+                f"{_rel(EVAL_V1)}; the first {len(v1_lines)} lines must be copied byte for byte"
+            ]
+    return []
+
+
+def check_hard_case(path: Path, number: int, case: Any) -> list[str]:
+    where = f"{_rel(path)}:{number}"
+    if not isinstance(case, dict):
+        return [f"{where}: line is not a JSON object"]
+    where = f"{where}: {case.get('id')}"
+    if set(case) != HARD_KEYS:
+        return [f"{where}: keys are {sorted(case)}, need {sorted(HARD_KEYS)}"]
+    failures: list[str] = []
+    if not isinstance(case["id"], str) or not HARD_ID_RE.match(case["id"]):
+        failures.append(f"{where}: id {case['id']!r} does not match HC-NNN")
+    failures.extend(check_case_text_and_split(where, case))
+    kind = case["kind"]
+    if not isinstance(kind, str) or kind not in HARD_MIN_SOURCES:
+        failures.append(f"{where}: kind {kind!r} must be one of {tuple(HARD_MIN_SOURCES)}")
+        return failures
+    sources = case["expected_sources"]
+    if not isinstance(sources, list) or not sources:
+        failures.append(f"{where}: expected_sources must be a non-empty list")
+        return failures
+    for source in sources:
+        failures.extend(check_expected_source(where, source))
+    if all(isinstance(s, str) for s in sources) and len(set(sources)) != len(sources):
+        failures.append(f"{where}: expected_sources has duplicates")
+    if len(sources) < HARD_MIN_SOURCES[kind]:
+        failures.append(
+            f"{where}: a {kind} case needs >= {HARD_MIN_SOURCES[kind]} expected sources"
+        )
+    hops = case["hops"]
+    hops_is_int = isinstance(hops, int) and not isinstance(hops, bool)
+    if kind == "chained":
+        if not hops_is_int or hops not in CHAINED_HOPS:
+            failures.append(f"{where}: hops {hops!r} of a chained case must be 2 or 3")
+    elif not hops_is_int or hops != len(sources):
+        failures.append(
+            f"{where}: hops {hops!r} of a {kind} case must equal its number of expected "
+            f"sources ({len(sources)})"
+        )
+    return failures
+
+
+def check_eval_v2(summary: Summary, eval_set: Path = EVAL_V2) -> list[str]:
+    """The v2 set, if there is one: the v1 lines, then the hard cases."""
+    if not eval_set.exists():
+        return []
+    try:
+        v1_lines = EVAL_V1.read_bytes().splitlines(keepends=True)
+    except OSError as exc:
+        return [f"{_rel(EVAL_V1)}: cannot read ({exc})"]
+    failures = check_v1_prefix(eval_set, v1_lines)
+    rows, parse_failures = read_jsonl(eval_set)
+    failures.extend(parse_failures)
+    hard_rows = [(number, case) for number, case in rows if number > len(v1_lines)]
+    summary.extra["hard_cases"] = len(hard_rows)
+    for number, case in hard_rows:
+        failures.extend(check_hard_case(eval_set, number, case))
+
+    hard = [c for _, c in hard_rows if isinstance(c, dict)]
+    ids = [c.get("id") for c in hard]
+    duplicates = sorted({str(i) for i in ids if ids.count(i) > 1})
+    if duplicates:
+        failures.append(f"{_rel(eval_set)}: duplicate ids {duplicates}")
+    # Questions are unique across the whole file, the v1 lines included.
+    questions = [
+        c["question"] for _, c in rows if isinstance(c, dict) and isinstance(c.get("question"), str)
+    ]
+    repeated = sorted({q for q in questions if questions.count(q) > 1})
+    if repeated:
+        failures.append(f"{_rel(eval_set)}: duplicate questions {repeated}")
+
+    test = [c for c in hard if c.get("split") == "test"]
+    if len(test) < MIN_HARD_TEST:
+        failures.append(f"{_rel(eval_set)}: {len(test)} hard test cases, need >= {MIN_HARD_TEST}")
+    for kind in HARD_MIN_SOURCES:
+        count = sum(1 for c in test if c.get("kind") == kind)
+        if count < MIN_HARD_TEST_PER_KIND:
+            failures.append(
+                f"{_rel(eval_set)}: {count} test cases of kind {kind!r}, "
+                f"need >= {MIN_HARD_TEST_PER_KIND}"
+            )
     return failures
 
 
@@ -482,6 +599,7 @@ def run_checks(
     failures.extend(check_corpus(summary))
     failures.extend(check_employees(summary))
     failures.extend(check_eval_v1(summary))
+    failures.extend(check_eval_v2(summary, EVAL_V2))
     failures.extend(check_domain_set(summary, domain_set, keywords_file))
     failures.extend(check_personal_data(summary))
     return failures, summary
@@ -498,10 +616,11 @@ def main(argv: list[str] | None = None) -> int:
             print(f"check_data: FAIL {line}")
         print(f"check_data: {len(failures)} failure(s)")
         return 1
+    hard = f"hard_cases={summary.extra['hard_cases']}, " if "hard_cases" in summary.extra else ""
     print(
         f"check_data: ok (md={summary.md}, pdf={summary.pdf}, planted={summary.planted}, "
         f"employees={summary.employees}, single_hop={summary.single}, multi_hop={summary.multi}, "
-        f"dev={summary.dev}, domain_cases={summary.extra.get('domain_cases', 0)}, "
+        f"dev={summary.dev}, {hard}domain_cases={summary.extra.get('domain_cases', 0)}, "
         f"keywords={summary.extra.get('keywords', 0)}, scanned_files={summary.scanned})"
     )
     return 0

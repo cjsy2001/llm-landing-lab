@@ -2462,5 +2462,13 @@
     "recorded_at": "2026-12-23T21:48:07Z",
     "seq": 2,
     "sha256": "05da52a501f169967bb4d7da3e1a8ea906db8408fb5f7aaacf68871a84c46e3f"
+  },
+  {
+    "bytes": 26510,
+    "local_id": "T005",
+    "path": "scripts/check_data.py",
+    "recorded_at": "2026-12-23T21:49:35Z",
+    "seq": 2,
+    "sha256": "42779340332e9a41f81efe7e5b616254268aa8d28157a330ad7170acf6642787"
   }
 ]

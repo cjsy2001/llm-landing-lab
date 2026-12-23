@@ -1289,26 +1289,26 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T22:10:30Z",
     "effort": "low",
     "execution_plan": "after the existing eval step: `uv run hrbot eval --mode rag --set eval/sets/v2.jsonl --runs 2 --series ci --limit 10`, then a `jq -e '.n_runs == 2'` on the summary; no new action",
     "local_id": "T010",
     "model_tier": "haiku",
     "objective": "CI proves the series command and the summary schema on the stub, with no Azure call",
     "ordinal": 10,
-    "output": null,
+    "output": "Added one step to the smoke-eval job after the baseline check: `uv run hrbot eval --mode rag --set eval/sets/v2.jsonl --runs 2 --series ci --limit 10`, then `jq -e '.n_runs == 2' eval/reports/stub/series/ci/series.json`. No new action, no Azure call. Checked locally: `bash scripts/check_workflows.sh` prints `check_workflows: ok`, exit 0; the series command exit 0 (n_runs=2, cases=10); the jq check prints true, exit 0. The step has not run in GitHub Actions: nothing is pushed.",
     "parallel": 0,
     "phase": "Phase 4: US2 Series of runs",
     "requirements": [
       "NFR-003"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "in_progress",
+    "status": "done",
     "story": "US2",
-    "tests_command": "`bash scripts/check_workflows.sh` exits 0; the two commands of the step exit 0 locally",
+    "tests_command": "bash scripts/check_workflows.sh",
     "title": "Add the stub series step to the smoke-eval job in .github/workflows/ci.yml",
-    "updated_at": "2026-12-23T22:10:08Z"
+    "updated_at": "2026-12-23T22:10:30Z"
   },
   {
     "blocked_reason": null,

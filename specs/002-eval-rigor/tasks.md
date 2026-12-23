@@ -55,7 +55,7 @@
   - objective: one command runs a mode N times and writes the runs and the summary
   - plan: series.py with standard library imports only; cli.py: `--runs N` (no default) requires `--series NAME` (letters, digits, hyphen); output under `eval/reports/series/NAME` or `eval/reports/stub/series/NAME`; run files `run-NN.json` and `.md`; after each run the summary is rewritten; Makefile target `eval-series` that fails without `RUNS` and `SERIES`
   - tests: `uv run pytest -q` passes; `make eval-series MODE=rag RUNS=2 SERIES=t009 EVAL_SET=eval/sets/v2.jsonl LIMIT=10` exits 0 and `eval/reports/stub/series/t009/series.json` has `n_runs` 2
-- [~] T010 [US2] Add the stub series step to the smoke-eval job in .github/workflows/ci.yml (NFR-003) {haiku/low}
+- [X] T010 [US2] Add the stub series step to the smoke-eval job in .github/workflows/ci.yml (NFR-003) {haiku/low}
   - objective: CI proves the series command and the summary schema on the stub, with no Azure call
   - plan: after the existing eval step: `uv run hrbot eval --mode rag --set eval/sets/v2.jsonl --runs 2 --series ci --limit 10`, then a `jq -e '.n_runs == 2'` on the summary; no new action
   - tests: `bash scripts/check_workflows.sh` exits 0; the two commands of the step exit 0 locally

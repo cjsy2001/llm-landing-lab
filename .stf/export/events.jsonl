@@ -337,3 +337,6 @@
 {"at":"2026-12-23T21:50:34Z","id":337,"kind":"task","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T006 done (3 artefact(s) hashed)"}
 {"at":"2026-12-23T21:50:59Z","id":338,"kind":"task","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T007: pending → in_progress"}
 {"at":"2026-12-23T21:57:21Z","id":339,"kind":"task","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T007 done (3 artefact(s) hashed)"}
+{"at":"2026-12-23T21:57:32Z","id":340,"kind":"checkpoint","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"Phase 3: US1 Hard set: complete (4/4 done; tests passed via `uv run pytest -q (771 passed); uv run python scripts/check_data.py; uv run ruff check --no-cache .; uv run mypy; hrbot eval --coverage-only on v2 (chained 0.25, wide 0.10)`; commit d0a84e3aaffb)"}
+{"at":"2026-12-23T21:57:37Z","id":341,"kind":"task","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T008: pending → in_progress"}
+{"at":"2026-12-23T22:01:17Z","id":342,"kind":"task","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T008 done (1 artefact(s) hashed)"}

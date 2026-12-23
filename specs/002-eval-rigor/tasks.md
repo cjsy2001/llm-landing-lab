@@ -47,7 +47,7 @@
 
 ## Phase 4: US2 Series of runs
 
-- [ ] T008 [US2] Write tests for the series summary in tests/unit/test_series.py (FR-004, FR-005) {sonnet/medium}
+- [X] T008 [US2] Write tests for the series summary in tests/unit/test_series.py (FR-004, FR-005) {sonnet/medium}
   - objective: fix the summary of plan.md § Series identity and layout
   - plan: fixture run reports written by the test; tests for: mean, min, max and sample standard deviation per subset and metric; stdev 0 for one run; per-case means; identity fields copied; runs that differ in any identity field (mode, provider, models, prompt versions, corpus hash, eval set, eval set hash, git sha, params) or in case ids are refused, one test per field; a subset with no case is left out of `subsets`; the summary has only the listed keys; Markdown has one row per subset; resume keeps a matching run file and refuses a non-matching one, including one of another commit
   - tests: `uv run pytest tests/unit/test_series.py -q` fails because `hrbot.eval.series` does not exist

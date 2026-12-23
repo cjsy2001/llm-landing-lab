@@ -2518,5 +2518,13 @@
     "recorded_at": "2026-12-23T21:57:21Z",
     "seq": 2,
     "sha256": "f6a9b76548dfc7c7c4e684a292e2ee5db009c5d5b9b17477ca73edc77a70dd8e"
+  },
+  {
+    "bytes": 21450,
+    "local_id": "T008",
+    "path": "tests/unit/test_series.py",
+    "recorded_at": "2026-12-23T22:01:17Z",
+    "seq": 2,
+    "sha256": "d39481c4e26785b6bd3763bdc92edba1e848e14d6a06126c733b335d47f9dbed"
   }
 ]

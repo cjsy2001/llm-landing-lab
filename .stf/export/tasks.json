@@ -1240,27 +1240,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-23T22:01:17Z",
     "effort": "medium",
     "execution_plan": "fixture run reports written by the test; tests for: mean, min, max and sample standard deviation per subset and metric; stdev 0 for one run; per-case means; identity fields copied; runs that differ in any identity field (mode, provider, models, prompt versions, corpus hash, eval set, eval set hash, git sha, params) or in case ids are refused, one test per field; a subset with no case is left out of `subsets`; the summary has only the listed keys; Markdown has one row per subset; resume keeps a matching run file and refuses a non-matching one, including one of another commit",
     "local_id": "T008",
     "model_tier": "sonnet",
     "objective": "fix the summary of plan.md § Series identity and layout",
     "ordinal": 8,
-    "output": null,
+    "output": "New file tests/unit/test_series.py, 45 test items. Summary (hrbot.eval.series, standard library imports only): IDENTITY_FIELDS, summarize_series returns exactly the listed keys, identity copied, runs and case_ids listed, mean/min/max/sample stdev per subset and metric, stdev 0 for one run, per-case means, a subset with no case and a metric the runs lack are left out, one refusal test per identity field (9) and for case ids, zero runs refused, Markdown with one row per subset, series_dir by provider. CLI (--runs N --series NAME [--fresh] [--out]): run-NN.json/.md plus series.json/.md and no latest-* (G-02); wrong use of the options writes nothing; resume keeps a matching run and refuses a run of another git_sha, eval_set_sha256 or case ids without changing a file; --fresh replaces a stale stub series and is refused for azure before any provider call or deletion (G-01). Written by a sonnet subagent. Re-run by the orchestrator: `uv run pytest tests/unit/test_series.py -q` → 45 failed (hrbot.eval.series, report.series_dir and the options do not exist); `uv run pytest -q` → 45 failed, 771 passed, no failure outside test_series.py; `uv run ruff check --no-cache tests/unit/test_series.py` → All checks passed.",
     "parallel": 0,
     "phase": "Phase 4: US2 Series of runs",
     "requirements": [
       "FR-004",
       "FR-005"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261223-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": "US2",
-    "tests_command": "`uv run pytest tests/unit/test_series.py -q` fails because `hrbot.eval.series` does not exist",
+    "tests_command": "uv run pytest tests/unit/test_series.py -q",
     "title": "Write tests for the series summary in tests/unit/test_series.py",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-23T22:01:17Z"
   },
   {
     "blocked_reason": null,

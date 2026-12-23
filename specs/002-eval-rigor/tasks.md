@@ -10,7 +10,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create specs/002-eval-rigor/verification.md and the series folder, and let git track the series in .gitignore (SC-004, NFR-005) {haiku/low}
+- [X] T001 Create specs/002-eval-rigor/verification.md and the series folder, and let git track the series in .gitignore (SC-004, NFR-005) {haiku/low}
   - objective: a place for facts found during the tasks, and a report layout (plan.md § Series identity and layout) whose Azure series can be committed
   - plan: write verification.md with an empty table (id, task, status, date, source, result); add the line `!eval/reports/series/` to .gitignore after the two `latest-*` exceptions (research.md R-06); add `eval/reports/series/.gitkeep`; write the three check-ignore results to verification.md
   - tests: `test -f specs/002-eval-rigor/verification.md && test -f eval/reports/series/.gitkeep` exits 0; `git check-ignore -q eval/reports/series/.gitkeep` exits 1 and `git check-ignore -q eval/reports/series/rag/series.json` exits 1 (not ignored); `git check-ignore -q eval/reports/stub/series/ci/series.json` exits 0 (still ignored)

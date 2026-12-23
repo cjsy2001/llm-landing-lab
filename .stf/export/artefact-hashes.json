@@ -2366,5 +2366,29 @@
     "recorded_at": "2026-12-08T20:17:51Z",
     "seq": 1,
     "sha256": "edab0037d61d691ec14f8b37079b993ac86b093c119916d8034c66a52fd8f929"
+  },
+  {
+    "bytes": 559,
+    "local_id": "T001",
+    "path": ".gitignore",
+    "recorded_at": "2026-12-23T21:39:28Z",
+    "seq": 2,
+    "sha256": "a98de3bb1969138adf1bcff4d8239580f898b07e52851b9aef2ca0b4bb2ad87e"
+  },
+  {
+    "bytes": 0,
+    "local_id": "T001",
+    "path": "eval/reports/series/.gitkeep",
+    "recorded_at": "2026-12-23T21:39:28Z",
+    "seq": 2,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "bytes": 1660,
+    "local_id": "T001",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T21:39:28Z",
+    "seq": 2,
+    "sha256": "65857d15a4bc91ed85e5b10a7c58528b951b8a294eb70dbf2aae01b54d11e5b6"
   }
 ]

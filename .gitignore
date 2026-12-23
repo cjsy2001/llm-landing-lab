@@ -33,5 +33,6 @@ data/index/
 eval/reports/*
 !eval/reports/latest-*.json
 !eval/reports/latest-*.md
+!eval/reports/series/
 *.tfplan
 plan.json

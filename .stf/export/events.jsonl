@@ -321,3 +321,5 @@
 {"at":"2026-12-23T21:24:23Z","id":321,"kind":"handoff","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"H-030 emitted → stf:implement: /stf:implement 2 (fable/high)"}
 {"at":"2026-12-23T21:38:39Z","id":322,"kind":"handoff","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"H-030 picked up"}
 {"at":"2026-12-23T21:38:55Z","id":323,"kind":"run","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"run opened: implement-002-20261223-1"}
+{"at":"2026-12-23T21:39:02Z","id":324,"kind":"task","run_key":null,"seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T001: pending → in_progress"}
+{"at":"2026-12-23T21:39:28Z","id":325,"kind":"task","run_key":"implement-002-20261223-1","seq":2,"session_id":"3ce940d6-129c-45b3-bdb2-377f85be4ebf","summary":"T001 done (3 artefact(s) hashed)"}

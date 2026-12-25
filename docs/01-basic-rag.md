@@ -343,5 +343,5 @@ of `eval/sets/v1.jsonl`.
 
 The stage 2 code adds guardrails in front of the same retrieve-then-answer path, so these are not the numbers
 of the stage 1 code alone. What the numbers mean, what the latency leaves out and why two runs differ is in
-[02-hardening.md](02-hardening.md#eval). The measured numbers of all stages are collected in the results
-chapter of stage 3.
+[02-hardening.md](02-hardening.md#eval). The later comparison of rag and the agent loop is in
+[04-results.md](04-results.md).

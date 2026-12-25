@@ -160,7 +160,7 @@ jobs:
       - run: uv sync --locked
       # Every command in docs/doctest.yaml, then every relative link in README.md and docs/ (SC-011).
       - run: uv run python scripts/doccheck.py
-      # docs/04-results.md must be what the committed reports generate (FR-019).
+      # docs/04-results.md must be what the committed series and their comparison generate (FR-019).
       - run: uv run python scripts/gen_results.py --check
 
   ci-gate:

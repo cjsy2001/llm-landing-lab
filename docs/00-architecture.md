@@ -13,7 +13,8 @@ The assistant answers questions about a synthetic HR corpus. It cites the passag
 All three stages are built. This chapter describes the core that stage 1 laid down and that the later stages
 keep: the four verbs, the request path, the provider interface and the settings. What stages 2 and 3 put on
 top is listed in [What stages 2 and 3 add](#what-stages-2-and-3-add) and explained in their chapters. The
-measured numbers are in [04-results.md](04-results.md).
+comparison of the two modes is in [04-results.md](04-results.md), and how it is made is in
+[05-eval-rigor.md](05-eval-rigor.md).
 
 ## Perceive, reason, remember, act
 

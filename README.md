@@ -4,7 +4,9 @@ A hands-on path from demo to production LLM app: an HR assistant built on the pe
 
 **Status:** all three stages are built. Stages 1 and 3 run on your machine with an offline stub provider.
 Stage 2 adds the Azure deployment. The spec, plan and tasks are in
-[`specs/001-llm-landing-lab/`](specs/001-llm-landing-lab/).
+[`specs/001-llm-landing-lab/`](specs/001-llm-landing-lab/). A second spec,
+[`specs/002-eval-rigor/`](specs/002-eval-rigor/), checks the difference between the two modes with repeated
+runs.
 
 ## Quickstart
 
@@ -29,25 +31,35 @@ the chapters.
 ## Stages and chapters
 
 Each stage is a git tag. `git checkout <tag>` gives the code of that stage, and its chapter says what was
-measured at that tag.
+measured at that tag. The eval work of spec 002 has no tag.
 
 | Stage | Tag | What it adds | Chapter |
 |---|---|---|---|
 | 1 | `stage-1` | Basic RAG: ingest, retrieve, a cited answer, conversation memory, a request trace | [01-basic-rag.md](docs/01-basic-rag.md) |
 | 2 | `stage-2` | Hardening: Azure OpenAI, login, guardrails, an eval harness, CI gates, the Azure deployment | [02-hardening.md](docs/02-hardening.md) |
 | 3 | `stage-3` | Agentic RAG: a tool-calling loop with multi-hop retrieval and a leave-balance tool | [03-agentic.md](docs/03-agentic.md) |
+| Eval rigor | none | Harder questions, a series of runs per mode, a comparison with a verdict per kind of question | [05-eval-rigor.md](docs/05-eval-rigor.md) |
 
-Start with [00-architecture.md](docs/00-architecture.md). The measured numbers of both modes are in
-[04-results.md](docs/04-results.md), which is generated from the eval reports. How to run a mode several
-times and compare two such series is in [05-eval-rigor.md](docs/05-eval-rigor.md).
+Start with [00-architecture.md](docs/00-architecture.md). Whether agentic answers more correctly than rag
+is in [04-results.md](docs/04-results.md). That chapter is generated from two series of runs, one per mode,
+and their comparison. Latency and groundedness are in the series summaries
+([rag](eval/reports/series/rag/series.md), [agentic](eval/reports/series/agentic/series.md)). How the series
+and the comparison work is in [05-eval-rigor.md](docs/05-eval-rigor.md).
 
 ## Checks
 
 ```
 make test        # the pytest suites
 make lint        # ruff and mypy
-make doccheck    # run every documented command and check every relative link
+make doccheck    # run documented commands, check relative links and the generated results chapter
 make scan        # gitleaks, OSV-Scanner, hadolint and Trivy (needs docker)
+```
+
+The eval has its own checks. They need no Azure:
+
+```
+make eval-series MODE=rag RUNS=2 SERIES=try FRESH=1     # run one mode twice with the stub and summarise
+uv run python scripts/eval_compare.py eval/reports/series/rag/series.json eval/reports/series/agentic/series.json   # verdicts from the committed series
 ```
 
 ## Deploy to Azure

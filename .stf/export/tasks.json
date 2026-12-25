@@ -1509,27 +1509,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-25T22:20:30Z",
     "effort": "high",
     "execution_plan": "05 chapter (started by T013, its three offline commands stay verbatim): problem with numbers from D-027, coverage, the three kinds with one example each, series, the rule with its limits (research.md R-05 \"What the interval covers\"), commands, expected output, cost; 03: the caveat section points to 04 and 05; README stage table and checks; doctest: remove `eval-compare-multi`, add `eval-compare-modes`, `eval-coverage-chained` and `eval-coverage-wide`, all with chapter docs/05-eval-rigor.md",
     "local_id": "T018",
     "model_tier": "sonnet",
     "objective": "a reader sees why one pair of reports was not enough, how the hard set and the rule work, and how to rerun it",
     "ordinal": 19,
-    "output": null,
+    "output": "Written by a sonnet/high subagent, read in full and re-checked by the orchestrator. docs/05-eval-rigor.md completed: the problem with the D-027 numbers, full-source coverage (chained 0.500, wide 0.300), the three hard kinds with HC-002, HC-013 and HC-023 as examples, what a series is, the rule and its limits, decision D-037, the three offline stub commands of T013 kept verbatim, three offline checks of the committed series, the Azure commands with placeholders only, expected output and cost (R-07 estimate, upper bound $10). docs/03-agentic.md: the single-pair numbers are history on v1, a part \"Where the claim is now\" points to 04 and 05, the --compare gate and its output are removed. README.md: spec 002 row, wording about 04, two eval checks. docs/00-architecture.md and docs/01-basic-rag.md: one sentence each about what 04 holds. docs/doctest.yaml: eval-compare-multi removed; eval-compare-modes, eval-coverage-chained, eval-coverage-wide added with chapter docs/05-eval-rigor.md. ci.yml: one comment line. Checks run by the orchestrator: `make doccheck` exit 0 (commands=15 of 15, links=54, results chapter current); `grep -c \"eval-compare-multi\" docs/doctest.yaml` 0; `grep -c \"D-037\" docs/05-eval-rigor.md` 2; `uv run pytest -q` 992 passed; `bash scripts/check_workflows.sh` ok; no real host name, subscription or id in docs or README (grep); the quoted series summary line equals the line in the run log of T014; the README stub command exits 0.",
     "parallel": 0,
     "phase": "Phase 6: US4 Results a reader can check",
     "requirements": [
       "FR-009",
       "FR-010"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261225-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": "US4",
-    "tests_command": "`make doccheck` exits 0; `grep -c \"eval-compare-multi\" docs/doctest.yaml` prints 0",
+    "tests_command": "make doccheck && grep -c \"eval-compare-multi\" docs/doctest.yaml",
     "title": "Complete docs/05-eval-rigor.md and replace the single-pair claim in docs/03-agentic.md, README.md and docs/doctest.yaml",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-25T22:20:30Z"
   },
   {
     "blocked_reason": null,

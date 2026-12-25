@@ -97,7 +97,7 @@
   - objective: docs/04-results.md states the verdict the data gives and how it was reached
   - plan: inputs `--rag`, `--agentic` (series.json) and `--compare` (compare-modes.json) with the committed paths as defaults; standard library only; keep `--out` and `--check`; regenerate the chapter; Makefile and ci.yml call it unchanged
   - tests: `uv run pytest -q` passes; `uv run python scripts/gen_results.py --check` exits 0; with the verdict word changed in a copy, `--check --out <copy>` exits 1
-- [ ] T018 [US4] Complete docs/05-eval-rigor.md and replace the single-pair claim in docs/03-agentic.md, README.md and docs/doctest.yaml (FR-009, FR-010) {sonnet/high}
+- [X] T018 [US4] Complete docs/05-eval-rigor.md and replace the single-pair claim in docs/03-agentic.md, README.md and docs/doctest.yaml (FR-009, FR-010) {sonnet/high}
   - objective: a reader sees why one pair of reports was not enough, how the hard set and the rule work, and how to rerun it
   - plan: 05 chapter (started by T013, its three offline commands stay verbatim): problem with numbers from D-027, coverage, the three kinds with one example each, series, the rule with its limits (research.md R-05 "What the interval covers"), commands, expected output, cost; 03: the caveat section points to 04 and 05; README stage table and checks; doctest: remove `eval-compare-multi`, add `eval-compare-modes`, `eval-coverage-chained` and `eval-coverage-wide`, all with chapter docs/05-eval-rigor.md
   - tests: `make doccheck` exits 0; `grep -c "eval-compare-multi" docs/doctest.yaml` prints 0

@@ -366,3 +366,6 @@
 {"at":"2026-12-25T22:08:15Z","id":366,"kind":"task","run_key":"implement-002-20261225-1","seq":2,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"T016 done (1 artefact(s) hashed)"}
 {"at":"2026-12-25T22:08:16Z","id":367,"kind":"task","run_key":null,"seq":2,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"T017: pending → in_progress"}
 {"at":"2026-12-25T22:14:21Z","id":368,"kind":"task","run_key":"implement-002-20261225-1","seq":2,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"T017 done (3 artefact(s) hashed)"}
+{"at":"2026-12-25T22:14:40Z","id":369,"kind":"decision","run_key":null,"seq":1,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-037: The series comparison of spec 002 replaces the single-pair gate as the check of the rag-versus-agentic claim (corrects D-027)"}
+{"at":"2026-12-25T22:14:45Z","id":370,"kind":"task","run_key":null,"seq":2,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"T018: pending → in_progress"}
+{"at":"2026-12-25T22:20:30Z","id":371,"kind":"task","run_key":"implement-002-20261225-1","seq":2,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"T018 done (7 artefact(s) hashed)"}

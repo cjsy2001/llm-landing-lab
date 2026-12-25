@@ -2872,6 +2872,62 @@
     "sha256": "9dada31028f0726ba77ce0f2cc04f4a5f1662b6c6be12123bdf3a7acd55aa57b"
   },
   {
+    "bytes": 6674,
+    "local_id": "T018",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-25T22:20:30Z",
+    "seq": 2,
+    "sha256": "e9cf5befb8136867ea5e345c8d55babfad2d3f055a141fdef049df4745613ace"
+  },
+  {
+    "bytes": 7340,
+    "local_id": "T018",
+    "path": "README.md",
+    "recorded_at": "2026-12-25T22:20:30Z",
+    "seq": 2,
+    "sha256": "3c5ab7594b157784f46b6ac4a51253cad8e8b4315442dd3532ef217852ce2e0d"
+  },
+  {
+    "bytes": 8070,
+    "local_id": "T018",
+    "path": "docs/00-architecture.md",
+    "recorded_at": "2026-12-25T22:20:30Z",
+    "seq": 2,
+    "sha256": "47765b967bea6e9f694bc88dcc7e27c0eb944417ea04c3baac6fa2d2e6162ff5"
+  },
+  {
+    "bytes": 17830,
+    "local_id": "T018",
+    "path": "docs/01-basic-rag.md",
+    "recorded_at": "2026-12-25T22:20:30Z",
+    "seq": 2,
+    "sha256": "88f451c148f817acb1f7ed5af4fdbae914ddb232ef001e2f1a80c9ef38bf4572"
+  },
+  {
+    "bytes": 12666,
+    "local_id": "T018",
+    "path": "docs/03-agentic.md",
+    "recorded_at": "2026-12-25T22:20:30Z",
+    "seq": 2,
+    "sha256": "effef97068482953ad8cc73a8955e44a0135f4c65d1c347982cc2e9e0bb95a3b"
+  },
+  {
+    "bytes": 14135,
+    "local_id": "T018",
+    "path": "docs/05-eval-rigor.md",
+    "recorded_at": "2026-12-25T22:20:30Z",
+    "seq": 2,
+    "sha256": "ba4a82f5311a18e93485b94d76c68819a0e36d8c1559ae10c3680d057be79169"
+  },
+  {
+    "bytes": 3829,
+    "local_id": "T018",
+    "path": "docs/doctest.yaml",
+    "recorded_at": "2026-12-25T22:20:30Z",
+    "seq": 2,
+    "sha256": "68b5cd754140450df5c3216d7bd0b7a25b81c9429502e2f8afc93dc10767c263"
+  },
+  {
     "bytes": 10836,
     "local_id": "T022",
     "path": "specs/002-eval-rigor/verification.md",

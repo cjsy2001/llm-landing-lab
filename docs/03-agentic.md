@@ -161,41 +161,48 @@ same commit and the same corpus hash, on the 40 `test` cases of `eval/sets/v1.js
 The full reports are [`eval/reports/latest-agentic.md`](../eval/reports/latest-agentic.md) and
 [`eval/reports/latest-rag.md`](../eval/reports/latest-rag.md).
 
-The comparison between the modes rests on **15 multi-hop test cases**: 14 that need two documents and 1 that
-needs three. Read the result with that number in mind:
+These numbers are **one run of each mode**, on eval set `v1`. They are kept here as history. They are not
+the evidence for a claim about the two modes. The multi-hop rows rest on **15 test cases**: 14 that need two
+documents and 1 that needs three.
 
-- **In the committed reports agentic scores higher on multi-hop correctness: 0.940 against 0.917.** The
-  gate below passes on them.
-- **A second run reversed the order, so the two modes are not told apart by this eval.** Both evals were
-  run again right away, on the same commit and corpus. That time rag scored 0.937 on the multi-hop cases
-  and agentic 0.903, and the gate would have failed. The second pair of reports is not committed. The gap
-  between the modes (0.02 to 0.03) is no larger than the change of one mode between two runs.
+- **In the committed reports agentic scores higher on multi-hop correctness: 0.940 against 0.917.**
+- **A second run reversed the order.** Both evals were run again right away, on the same commit and corpus.
+  That time rag scored 0.937 on the multi-hop cases and agentic 0.903. The second pair of reports is not
+  committed. On the `v1` set, one run of each mode could not tell the two modes apart: the gap between them
+  (0.02 to 0.03) was no larger than the change of one mode between two runs.
 - **In the committed reports the difference comes from 2 of the 15 cases.** EC-034 went from 0.55 to 0.80
   and EC-040 from 0.90 to 1.00. The other 13 cases have the same score in both modes.
-- **Single-pass RAG already finds the documents.** Its retrieval hit rate on the multi-hop cases is 1.000.
-  This corpus has 33 short documents, and five passages are enough to cover two of them. The loop has little
-  left to gain here. A larger corpus, or questions whose second search depends on the result of the first,
-  would test it harder.
+- **The hit rate is high in both modes.** It counts a case when at least one expected document is found, so
+  it does not show that all were. This corpus has 33 short documents, and the questions of `v1` leave the
+  loop little to gain.
 - **Why the scores move.** The model's temperature cannot be set, so the answers and the judge's scores
   differ between runs. With 15 cases, one case that moves by 0.3 moves the subset's score by 0.02.
 - **Agentic is slower in the typical case.** The median latency of a multi-hop case is 3131 ms against
   1532 ms, and of a single-hop case 2914 ms against 1567 ms. The p95 values in the table are set by one or
   two slow calls per run and do not show this.
-- **The eval set has no question about the caller's own balance.** The leave-balance tool is covered by unit
-  tests and by the trace above, not by these numbers.
+- **Eval set `v1` has no question about the caller's own balance.** For these numbers, the leave-balance tool
+  is covered by unit tests and by the trace above only.
 - The notes of [stage 2](02-hardening.md#eval) still hold: latency is measured in process, the temperature
   is the model's default, and the judge is the same model as the one that answers.
 
-The gates on the two reports are commands:
+### Where the claim is now
+
+A later spec replaced the check on one pair of reports (decision D-037). It compares two series of 5 Azure
+runs of each mode on eval set `v2`, which adds harder cases and cases about the caller's balance to the
+cases of `v1`. The verdicts are in [04-results.md](04-results.md): on the 15 multi-hop cases of `v1` there
+is no difference shown, and on the harder `chained` and `wide` cases agentic is better. How the series and
+the rule work, and what they do not show, is in [05-eval-rigor.md](05-eval-rigor.md).
+
+### Gates
+
+The gates on the two committed reports of this chapter are commands:
 
 ```
-uv run python scripts/check_eval.py --compare eval/reports/latest-rag.json eval/reports/latest-agentic.json --subset multi --metric correctness
 uv run python scripts/check_eval.py --max-p95-ms 25000 eval/reports/latest-agentic.json
 uv run python scripts/check_eval.py --subset single --min-hit 0.80 --max-refused 0 --max-p95-ms 8000 eval/reports/latest-rag.json
 ```
 
-The first one passes only when the agentic report's multi-hop correctness is strictly above the rag report's.
-As the second run shows, a pass on one pair of reports is not proof that the loop is better on this set.
+They check latency, hit rate and refusals. They do not compare the two modes.
 
 ## Commands
 
@@ -233,9 +240,9 @@ The local request returns a trace with four steps: a model call, a search, the `
 and a model call. The stub extracts sentences from the passages, so its answer text does not state the
 balance; the tool result is in the trace.
 
-The compare gate:
+The p95 gate on the committed agentic report:
 
 ```
 check_eval: schema ok (eval/reports/latest-agentic.json)
-check_eval: multi correctness 0.94 > 0.9166666666666666
+check_eval: p95_latency_ms[all] 5501 <= 25000.0
 ```

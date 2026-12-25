@@ -101,7 +101,7 @@
   - objective: a reader sees why one pair of reports was not enough, how the hard set and the rule work, and how to rerun it
   - plan: 05 chapter (started by T013, its three offline commands stay verbatim): problem with numbers from D-027, coverage, the three kinds with one example each, series, the rule with its limits (research.md R-05 "What the interval covers"), commands, expected output, cost; 03: the caveat section points to 04 and 05; README stage table and checks; doctest: remove `eval-compare-multi`, add `eval-compare-modes`, `eval-coverage-chained` and `eval-coverage-wide`, all with chapter docs/05-eval-rigor.md
   - tests: `make doccheck` exits 0; `grep -c "eval-compare-multi" docs/doctest.yaml` prints 0
-- [ ] T019 [US4] Record the decision that replaces how SC-004 of spec 001 is checked (FR-010) {sonnet/low}
+- [X] T019 [US4] Record the decision that replaces how SC-004 of spec 001 is checked (FR-010) {sonnet/low}
   - objective: the plane says which check stands for the rag-versus-agentic claim from now on
   - plan: `stf_capture_decision` on spec 001 with `corrects: ["D-027"]`: the series comparison of spec 002 replaces the single-pair gate, with the verdict of T015 quoted; no edit to the frozen files of spec 001
   - tests: `stf_verify` is clean and the decision id is named in docs/05-eval-rigor.md

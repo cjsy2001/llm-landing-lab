@@ -2928,6 +2928,14 @@
     "sha256": "68b5cd754140450df5c3216d7bd0b7a25b81c9429502e2f8afc93dc10767c263"
   },
   {
+    "bytes": 11195,
+    "local_id": "T019",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-25T22:20:46Z",
+    "seq": 2,
+    "sha256": "12a6ddceb8b3b9fded1793b4546aa385c04a45cd160a841a159c05c4ea4028c7"
+  },
+  {
     "bytes": 10836,
     "local_id": "T022",
     "path": "specs/002-eval-rigor/verification.md",

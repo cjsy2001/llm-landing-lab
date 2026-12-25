@@ -93,7 +93,7 @@
   - objective: the chapter is a pure function of the two summaries and the comparison
   - plan: replace the report-pair fixtures with series and comparison fixtures; tests for: verdict word per subset in the text; N, spread, coverage per kind and the rule are stated; the prompt versions of each series are printed; `personal` has its own row and is not called a retrieval result; a "no difference shown" fixture produces a sentence that says so; `--check` exits 1 on a changed verdict word; unreadable input exits 1
   - tests: `uv run pytest tests/unit/test_gen_results.py -q` fails on the new tests only
-- [~] T017 [US4] Rewrite scripts/gen_results.py for series input and regenerate docs/04-results.md (FR-009, SC-005) {sonnet/high}
+- [X] T017 [US4] Rewrite scripts/gen_results.py for series input and regenerate docs/04-results.md (FR-009, SC-005) {sonnet/high}
   - objective: docs/04-results.md states the verdict the data gives and how it was reached
   - plan: inputs `--rag`, `--agentic` (series.json) and `--compare` (compare-modes.json) with the committed paths as defaults; standard library only; keep `--out` and `--check`; regenerate the chapter; Makefile and ci.yml call it unchanged
   - tests: `uv run pytest -q` passes; `uv run python scripts/gen_results.py --check` exits 0; with the verdict word changed in a copy, `--check --out <copy>` exits 1

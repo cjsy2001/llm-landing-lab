@@ -1485,27 +1485,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-25T22:14:21Z",
     "effort": "high",
     "execution_plan": "inputs `--rag`, `--agentic` (series.json) and `--compare` (compare-modes.json) with the committed paths as defaults; standard library only; keep `--out` and `--check`; regenerate the chapter; Makefile and ci.yml call it unchanged",
     "local_id": "T017",
     "model_tier": "sonnet",
     "objective": "docs/04-results.md states the verdict the data gives and how it was reached",
     "ordinal": 18,
-    "output": null,
+    "output": "scripts/gen_results.py rewritten by a sonnet/high subagent for --rag, --agentic (series.json) and --compare (compare-modes.json) with the committed paths as defaults, --out and --check kept, standard library only (argparse, json, math, sys, textwrap, pathlib, typing). Added test first (36 cases in tests/unit/test_gen_results.py): the generator refuses a comparison that does not belong to the two series, two series that do not share their identity, and rows the chapter cannot state. docs/04-results.md regenerated: verdict per subset from the comparison, N=5, spread, rag full-source coverage per kind, prompt versions, the rule, and what the data does not show. Re-run by the orchestrator: `uv run pytest -q` 992 passed; `uv run ruff check --no-cache .` clean; `uv run mypy` clean; `uv run python scripts/gen_results.py --check` exit 0; a copy with `better` changed to `worse`: `--check --out <copy>` exit 1; `make doccheck` exit 0 (13 of 13 commands, links=35) with Makefile and ci.yml unchanged; no file under eval/reports/series changed. Left for T018: wording in README.md, docs/00-architecture.md, docs/03-agentic.md, docs/05-eval-rigor.md and a comment in ci.yml that still describe the report pair.",
     "parallel": 0,
     "phase": "Phase 6: US4 Results a reader can check",
     "requirements": [
       "FR-009",
       "SC-005"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261225-1",
     "seq": 2,
-    "status": "in_progress",
+    "status": "done",
     "story": "US4",
-    "tests_command": "`uv run pytest -q` passes; `uv run python scripts/gen_results.py --check` exits 0; with the verdict word changed in a copy, `--check --out <copy>` exits 1",
+    "tests_command": "uv run pytest -q && uv run python scripts/gen_results.py --check",
     "title": "Rewrite scripts/gen_results.py for series input and regenerate docs/04-results.md",
-    "updated_at": "2026-12-25T22:08:16Z"
+    "updated_at": "2026-12-25T22:14:21Z"
   },
   {
     "blocked_reason": null,

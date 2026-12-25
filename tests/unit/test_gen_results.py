@@ -45,6 +45,18 @@ or with its paragraph or list item. A sentence names a subset by writing it in b
 - `personal` is not a retrieval result: a sentence that names it says so with `not` and
   `retrieval`, every sentence that names it and holds `retrieval` also holds `not` or `no`, and
   a sentence that names it gives the reason with the word `balance` (mode rag has no such tool).
+
+The inputs must belong together, else exit 1, nothing written, and a message on stderr that names
+what disagrees (and, when the comparison is at fault, holds its file name):
+
+- `a` of the comparison holds what the rag series holds, and `b` what the agentic series holds, in
+  `name`, `mode`, `provider`, `models`, `prompt_versions`, `corpus_hash`, `eval_set`,
+  `eval_set_sha256`, `git_sha`, `params` and `n_runs`; per row, `n` is the number of cases of the
+  subset in the series, and `mean_a` and `mean_b` are its mean correctness in the two series (so
+  that a comparison made before a series was run again is not used);
+- the two series share `git_sha`, `corpus_hash`, `eval_set`, `eval_set_sha256`, `provider`,
+  `models` and `n_runs`, the rows are the six subsets, and each verdict fits its interval (the
+  chapter says these things in words).
 """
 
 import json
@@ -403,6 +415,97 @@ def test_a_series_of_the_wrong_mode_fails_closed(tmp_path: Path) -> None:
     assert result.returncode == 1, result.stderr
     assert "mode" in result.stderr
     assert not out.exists()
+
+
+def refused(tmp_path: Path, option: str, payload: Mapping[str, Any]) -> str:
+    """Generate with one input replaced; the run must fail and write nothing. Returns stderr."""
+    paths = inputs(tmp_path)
+    write(paths[option], payload)
+    out = tmp_path / "out.md"
+    result = run(*arguments(paths, out))
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert not out.exists()
+    return result.stderr
+
+
+@pytest.mark.parametrize("side", ["a", "b"])
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("git_sha", "b" * 40),
+        ("n_runs", N_RUNS + 1),
+        ("mode", "other"),
+        ("name", "other"),
+        ("provider", "other"),
+        ("models", {"chat": "other"}),
+        ("prompt_versions", {"answer": "other"}),
+        ("corpus_hash", "d" * 64),
+        ("eval_set", "v8"),
+        ("eval_set_sha256", "f" * 64),
+        ("params", {"temperature": "0"}),
+    ],
+)
+def test_a_comparison_of_other_series_fails_closed(
+    tmp_path: Path, side: str, field: str, value: object
+) -> None:
+    payload = comparison(VERDICTS)
+    payload[side] = payload[side] | {field: value}
+    message = refused(tmp_path, "--compare", payload)
+    assert "comparison.json" in message
+    assert f"{side}.{field}" in message
+
+
+@pytest.mark.parametrize("field", ["n", "mean_a", "mean_b"])
+def test_rows_that_are_not_those_of_the_series_fail_closed(tmp_path: Path, field: str) -> None:
+    payload = comparison(VERDICTS)
+    payload["rows"][2][field] += 1
+    message = refused(tmp_path, "--compare", payload)
+    assert "comparison.json" in message
+    assert f"chained: {field}" in message
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("git_sha", "b" * 40), ("n_runs", N_RUNS + 1), ("corpus_hash", "d" * 64)],
+)
+def test_two_series_that_do_not_share_their_identity_fail_closed(
+    tmp_path: Path, field: str, value: object
+) -> None:
+    # The comparison agrees with each series, so only the two series disagree.
+    other = series("agentic") | {field: value}
+    payload = comparison(VERDICTS)
+    payload["b"] = payload["b"] | {field: value}
+    paths = inputs(tmp_path)
+    write(paths["--agentic"], other)
+    write(paths["--compare"], payload)
+    out = tmp_path / "out.md"
+    result = run(*arguments(paths, out))
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert field in result.stderr
+    assert not out.exists()
+
+
+@pytest.mark.parametrize(
+    ("row", "changes", "named"),
+    [
+        (2, {"verdict": "worse"}, "chained"),  # the interval is above 0
+        (0, {"verdict": "better"}, "single"),  # the interval is below 0
+        (1, {"interval": [0.1, 0.2]}, "multi"),  # no difference, but 0 is outside
+        (3, {"interval": [0.1, 0.2]}, "wide"),  # too few cases has no interval
+        (2, {"interval": None}, "chained"),
+        (0, {"verdict": "too few cases", "interval": None}, "single"),  # 9 cases
+        (2, {"verdict": "much better"}, "chained"),
+        (2, {"subset": "other"}, "rows"),
+    ],
+)
+def test_rows_that_the_chapter_cannot_state_fail_closed(
+    tmp_path: Path, row: int, changes: dict[str, object], named: str
+) -> None:
+    payload = comparison(VERDICTS)
+    payload["rows"][row] |= changes
+    message = refused(tmp_path, "--compare", payload)
+    assert "comparison.json" in message
+    assert named in message
 
 
 def test_the_committed_chapter_is_current_and_comes_from_the_committed_series() -> None:

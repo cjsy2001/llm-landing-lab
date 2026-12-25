@@ -2848,6 +2848,30 @@
     "sha256": "258ee6a3ae35d5c14356bb7db6b41bdec375e78e6f95a9930ea22bb9aab25d14"
   },
   {
+    "bytes": 7606,
+    "local_id": "T017",
+    "path": "docs/04-results.md",
+    "recorded_at": "2026-12-25T22:14:21Z",
+    "seq": 2,
+    "sha256": "d8a660826918539a9cef70ebb4f76c5c437f1f3b12bc0b87cc849f2b84772ecb"
+  },
+  {
+    "bytes": 21772,
+    "local_id": "T017",
+    "path": "scripts/gen_results.py",
+    "recorded_at": "2026-12-25T22:14:21Z",
+    "seq": 2,
+    "sha256": "9f038dded9268750df6a7d22a8aea80ce67c6968b9a46545e0af83536b594118"
+  },
+  {
+    "bytes": 20561,
+    "local_id": "T017",
+    "path": "tests/unit/test_gen_results.py",
+    "recorded_at": "2026-12-25T22:14:21Z",
+    "seq": 2,
+    "sha256": "9dada31028f0726ba77ce0f2cc04f4a5f1662b6c6be12123bdf3a7acd55aa57b"
+  },
+  {
     "bytes": 10836,
     "local_id": "T022",
     "path": "specs/002-eval-rigor/verification.md",

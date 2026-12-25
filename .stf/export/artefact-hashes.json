@@ -2832,6 +2832,14 @@
     "sha256": "3d020be3d3f376144248e768eb36550ac5977d98a7a85dccba1cffd8b1a705b5"
   },
   {
+    "bytes": 2908,
+    "local_id": "T015",
+    "path": "eval/reports/series/compare-modes.json",
+    "recorded_at": "2026-12-25T22:04:41Z",
+    "seq": 2,
+    "sha256": "fd1b156280a1864729b03dccd4f15e81103d16705b9909a13b5efdd7a475a66c"
+  },
+  {
     "bytes": 10836,
     "local_id": "T022",
     "path": "specs/002-eval-rigor/verification.md",

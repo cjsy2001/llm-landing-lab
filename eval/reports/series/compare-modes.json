@@ -1,0 +1,126 @@
+{
+  "seed": 20261223,
+  "resamples": 10000,
+  "margin": null,
+  "outcome": null,
+  "a": {
+    "name": "rag",
+    "mode": "rag",
+    "provider": "azure",
+    "corpus_hash": "4e5264e119884b8c7bf4ad854e0e89a74de35b64e1e81ec5be10c8b4bb43bc26",
+    "eval_set": "v2",
+    "eval_set_sha256": "c6d5d52945d53a42c3cfc958f721cb9ecd25d269caf909ce4c56005f5fc29f87",
+    "git_sha": "41baab68f4363612b19155d76cbed623a8c830cd",
+    "models": {
+      "chat": "chat",
+      "embed": "embed",
+      "judge": "chat"
+    },
+    "prompt_versions": {
+      "answer": "v1",
+      "judge": "v1",
+      "planner": null
+    },
+    "params": {
+      "temperature": "default"
+    },
+    "n_runs": 5
+  },
+  "b": {
+    "name": "agentic",
+    "mode": "agentic",
+    "provider": "azure",
+    "corpus_hash": "4e5264e119884b8c7bf4ad854e0e89a74de35b64e1e81ec5be10c8b4bb43bc26",
+    "eval_set": "v2",
+    "eval_set_sha256": "c6d5d52945d53a42c3cfc958f721cb9ecd25d269caf909ce4c56005f5fc29f87",
+    "git_sha": "41baab68f4363612b19155d76cbed623a8c830cd",
+    "models": {
+      "chat": "chat",
+      "embed": "embed",
+      "judge": "chat"
+    },
+    "prompt_versions": {
+      "answer": "v1",
+      "judge": "v1",
+      "planner": "v1"
+    },
+    "params": {
+      "temperature": "default"
+    },
+    "n_runs": 5
+  },
+  "rows": [
+    {
+      "subset": "single",
+      "n": 25,
+      "mean_a": 0.91752,
+      "mean_b": 0.9006399999999999,
+      "difference": -0.016880000000000003,
+      "interval": [
+        -0.06952,
+        0.02840000000000001
+      ],
+      "verdict": "no difference shown"
+    },
+    {
+      "subset": "multi",
+      "n": 15,
+      "mean_a": 0.9241333333333334,
+      "mean_b": 0.9076000000000001,
+      "difference": -0.016533333333333334,
+      "interval": [
+        -0.06839999999999999,
+        0.03266666666666664
+      ],
+      "verdict": "no difference shown"
+    },
+    {
+      "subset": "chained",
+      "n": 12,
+      "mean_a": 0.5365000000000001,
+      "mean_b": 0.7555000000000001,
+      "difference": 0.219,
+      "interval": [
+        0.06550000000000002,
+        0.3961666666666666
+      ],
+      "verdict": "better"
+    },
+    {
+      "subset": "wide",
+      "n": 10,
+      "mean_a": 0.5500666666666667,
+      "mean_b": 0.8855333333333334,
+      "difference": 0.3354666666666667,
+      "interval": [
+        0.1554666666666667,
+        0.5227333333333333
+      ],
+      "verdict": "better"
+    },
+    {
+      "subset": "headline",
+      "n": 22,
+      "mean_a": 0.5426666666666666,
+      "mean_b": 0.8146060606060606,
+      "difference": 0.2719393939393939,
+      "interval": [
+        0.15103030303030304,
+        0.3981515151515152
+      ],
+      "verdict": "better"
+    },
+    {
+      "subset": "personal",
+      "n": 10,
+      "mean_a": 0.2084,
+      "mean_b": 0.554,
+      "difference": 0.3456,
+      "interval": [
+        0.15899999999999997,
+        0.5216
+      ],
+      "verdict": "better"
+    }
+  ]
+}

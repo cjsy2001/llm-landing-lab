@@ -1437,27 +1437,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-25T22:04:41Z",
     "effort": "medium",
     "execution_plan": "`uv run python scripts/eval_compare.py eval/reports/series/rag/series.json eval/reports/series/agentic/series.json --json eval/reports/series/compare-modes.json`; run it a second time to a scratch file and `cmp`; no rerun of a series to change a verdict",
     "local_id": "T015",
     "model_tier": "sonnet",
     "objective": "the verdict per subset, computed once by the rule written before the runs (D-032)",
     "ordinal": 16,
-    "output": null,
+    "output": "`uv run python scripts/eval_compare.py eval/reports/series/rag/series.json eval/reports/series/agentic/series.json --json eval/reports/series/compare-modes.json` exit 0, run once on the series of T014 (both at commit 41baab6, 5 runs, seed 20261223, 10000 resamples). Verdicts, correctness agentic minus rag with the 95% interval: single -0.017 (-0.070 to +0.028) no difference shown; multi -0.017 (-0.068 to +0.033) no difference shown; chained +0.219 (+0.066 to +0.396) better; wide +0.335 (+0.155 to +0.523) better; headline +0.272 (+0.151 to +0.398) better; personal +0.346 (+0.159 to +0.522) better. A second run to a scratch file: `cmp` exit 0. No series was rerun. The file is not gitignored.",
     "parallel": 0,
     "phase": "Phase 6: US4 Results a reader can check",
     "requirements": [
       "SC-003",
       "SC-004"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261225-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": "US4",
-    "tests_command": "the command exits 0 and prints a verdict for single, multi, chained, wide, headline and personal; `cmp` exits 0",
+    "tests_command": "uv run python scripts/eval_compare.py eval/reports/series/rag/series.json eval/reports/series/agentic/series.json --json eval/reports/series/compare-modes.json",
     "title": "Compare the two Azure series and commit the comparison",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-25T22:04:41Z"
   },
   {
     "blocked_reason": null,
@@ -1477,11 +1477,11 @@
     ],
     "run_key": null,
     "seq": 2,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US4",
     "tests_command": "`uv run pytest tests/unit/test_gen_results.py -q` fails on the new tests only",
     "title": "Write tests for the new results generator in tests/unit/test_gen_results.py",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-25T22:04:42Z"
   },
   {
     "blocked_reason": null,

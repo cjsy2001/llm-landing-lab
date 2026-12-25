@@ -85,11 +85,11 @@
   - objective: the committed evidence: 5 runs per mode on the v2 set (D-031)
   - plan: after T022, on a clean working tree; owner: `az account show --query name -o tsv` prints the lab subscription's name (R-08) and the owner has been told the cost bound of R-07; `make eval-series PROVIDER=azure MODE=rag RUNS=5 SERIES=rag EVAL_SET=eval/sets/v2.jsonl` and the same for agentic on the same commit; no change to eval/sets/v2.jsonl in this task: if a coverage check fails, stop and reopen T022; no endpoint, tenant or subscription value in any file
   - tests: `uv run python scripts/check_eval.py --subset chained --max-full-coverage 0.50 eval/reports/series/rag/run-01.json` exits 0 and the same with `--subset wide` exits 0; `jq -e '.n_runs == 5' eval/reports/series/rag/series.json` exits 0 and `jq -e '.n_runs == 5' eval/reports/series/agentic/series.json` exits 0; `git check-ignore -q eval/reports/series/rag/series.json` exits 1
-- [ ] T015 [US4] Compare the two Azure series and commit the comparison (SC-003, SC-004) {sonnet/medium}
+- [X] T015 [US4] Compare the two Azure series and commit the comparison (SC-003, SC-004) {sonnet/medium}
   - objective: the verdict per subset, computed once by the rule written before the runs (D-032)
   - plan: `uv run python scripts/eval_compare.py eval/reports/series/rag/series.json eval/reports/series/agentic/series.json --json eval/reports/series/compare-modes.json`; run it a second time to a scratch file and `cmp`; no rerun of a series to change a verdict
   - tests: the command exits 0 and prints a verdict for single, multi, chained, wide, headline and personal; `cmp` exits 0
-- [ ] T016 [US4] Write tests for the new results generator in tests/unit/test_gen_results.py (FR-009, SC-005) {sonnet/medium}
+- [~] T016 [US4] Write tests for the new results generator in tests/unit/test_gen_results.py (FR-009, SC-005) {sonnet/medium}
   - objective: the chapter is a pure function of the two summaries and the comparison
   - plan: replace the report-pair fixtures with series and comparison fixtures; tests for: verdict word per subset in the text; N, spread, coverage per kind and the rule are stated; the prompt versions of each series are printed; `personal` has its own row and is not called a retrieval result; a "no difference shown" fixture produces a sentence that says so; `--check` exits 1 on a changed verdict word; unreadable input exits 1
   - tests: `uv run pytest tests/unit/test_gen_results.py -q` fails on the new tests only

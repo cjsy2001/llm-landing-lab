@@ -1572,11 +1572,11 @@
     ],
     "run_key": null,
     "seq": 2,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US5",
     "tests_command": "the comparison command prints `accepted` or `rejected` with the interval; `uv run pytest -q` passes; `make doccheck` exits 0",
     "title": "Evaluate planner prompt v2 with a \"not worse\" comparison and keep or drop it",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-25T22:21:52Z"
   },
   {
     "blocked_reason": null,

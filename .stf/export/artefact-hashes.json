@@ -2366,5 +2366,277 @@
     "recorded_at": "2026-12-08T20:17:51Z",
     "seq": 1,
     "sha256": "edab0037d61d691ec14f8b37079b993ac86b093c119916d8034c66a52fd8f929"
+  },
+  {
+    "bytes": 559,
+    "local_id": "T001",
+    "path": ".gitignore",
+    "recorded_at": "2026-12-23T21:39:28Z",
+    "seq": 2,
+    "sha256": "a98de3bb1969138adf1bcff4d8239580f898b07e52851b9aef2ca0b4bb2ad87e"
+  },
+  {
+    "bytes": 0,
+    "local_id": "T001",
+    "path": "eval/reports/series/.gitkeep",
+    "recorded_at": "2026-12-23T21:39:28Z",
+    "seq": 2,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "bytes": 1660,
+    "local_id": "T001",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T21:39:28Z",
+    "seq": 2,
+    "sha256": "65857d15a4bc91ed85e5b10a7c58528b951b8a294eb70dbf2aae01b54d11e5b6"
+  },
+  {
+    "bytes": 38016,
+    "local_id": "T002",
+    "path": "tests/unit/test_eval.py",
+    "recorded_at": "2026-12-23T21:42:05Z",
+    "seq": 2,
+    "sha256": "cd638afb492c1f02639ed0643e3abdba052f96105095671eb75eefdbb7464c82"
+  },
+  {
+    "bytes": 8185,
+    "local_id": "T003",
+    "path": "Makefile",
+    "recorded_at": "2026-12-23T21:45:34Z",
+    "seq": 2,
+    "sha256": "8e071a43b927399ac45874758c66f5e3dd50644b590952355323d961cab75a7d"
+  },
+  {
+    "bytes": 18406,
+    "local_id": "T003",
+    "path": "scripts/check_eval.py",
+    "recorded_at": "2026-12-23T21:45:34Z",
+    "seq": 2,
+    "sha256": "becaacb37dd7c9726fd183e4ee26d4b3a783365d9f06dabfdd2fc09be47f57bc"
+  },
+  {
+    "bytes": 3870,
+    "local_id": "T003",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T21:45:34Z",
+    "seq": 2,
+    "sha256": "71a8bab770730bb99ef8db90f9a31d01dc8cc0c1d2467a10acc198529816ca52"
+  },
+  {
+    "bytes": 7478,
+    "local_id": "T003",
+    "path": "src/hrbot/cli.py",
+    "recorded_at": "2026-12-23T21:45:34Z",
+    "seq": 2,
+    "sha256": "c3408198b4319e025e7b2f049399230e4b76fb073f507a33a49f1c9aec446a0f"
+  },
+  {
+    "bytes": 4024,
+    "local_id": "T003",
+    "path": "src/hrbot/eval/metrics.py",
+    "recorded_at": "2026-12-23T21:45:34Z",
+    "seq": 2,
+    "sha256": "ccfc136ba3a04bbbbac7a54103755190091c448a068aada756d9560333144779"
+  },
+  {
+    "bytes": 4929,
+    "local_id": "T003",
+    "path": "src/hrbot/eval/report.py",
+    "recorded_at": "2026-12-23T21:45:34Z",
+    "seq": 2,
+    "sha256": "40b9a1eef05d259491bddd033e60946cd423461d81308131b5b563bef6bfe737"
+  },
+  {
+    "bytes": 11004,
+    "local_id": "T003",
+    "path": "src/hrbot/eval/runner.py",
+    "recorded_at": "2026-12-23T21:45:34Z",
+    "seq": 2,
+    "sha256": "3a411b94e5606320cfe8ac3436b5ab151515f5af7d1d067f107163619c847bc8"
+  },
+  {
+    "bytes": 10682,
+    "local_id": "T004",
+    "path": "tests/unit/test_check_data.py",
+    "recorded_at": "2026-12-23T21:48:07Z",
+    "seq": 2,
+    "sha256": "05da52a501f169967bb4d7da3e1a8ea906db8408fb5f7aaacf68871a84c46e3f"
+  },
+  {
+    "bytes": 26510,
+    "local_id": "T005",
+    "path": "scripts/check_data.py",
+    "recorded_at": "2026-12-23T21:49:35Z",
+    "seq": 2,
+    "sha256": "42779340332e9a41f81efe7e5b616254268aa8d28157a330ad7170acf6642787"
+  },
+  {
+    "bytes": 8863,
+    "local_id": "T006",
+    "path": "src/hrbot/cli.py",
+    "recorded_at": "2026-12-23T21:50:34Z",
+    "seq": 2,
+    "sha256": "7a5dbc7e20b30fb68e17d039f1d2ece1271f1cf0d0d7d20ac67d49c55f724e62"
+  },
+  {
+    "bytes": 13322,
+    "local_id": "T006",
+    "path": "src/hrbot/eval/runner.py",
+    "recorded_at": "2026-12-23T21:50:34Z",
+    "seq": 2,
+    "sha256": "5caaa7cca92f3467a122114c301bd1bbb18955dbcd9f52b5453c885da2cfc4ba"
+  },
+  {
+    "bytes": 44633,
+    "local_id": "T006",
+    "path": "tests/unit/test_eval.py",
+    "recorded_at": "2026-12-23T21:50:34Z",
+    "seq": 2,
+    "sha256": "7c3c8955f458d8d1f869eecf463377d1cb3df2db9de0d885661a038bc93ee754"
+  },
+  {
+    "bytes": 33304,
+    "local_id": "T007",
+    "path": "eval/sets/v2.jsonl",
+    "recorded_at": "2026-12-23T21:57:21Z",
+    "seq": 2,
+    "sha256": "c6d5d52945d53a42c3cfc958f721cb9ecd25d269caf909ce4c56005f5fc29f87"
+  },
+  {
+    "bytes": 14709,
+    "local_id": "T007",
+    "path": "specs/002-eval-rigor/hard-cases.md",
+    "recorded_at": "2026-12-23T21:57:21Z",
+    "seq": 2,
+    "sha256": "86f41807f2612aef746aa523ea29ddc409264bb4bbcba9e973f2672a4358a25e"
+  },
+  {
+    "bytes": 6572,
+    "local_id": "T007",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T21:57:21Z",
+    "seq": 2,
+    "sha256": "f6a9b76548dfc7c7c4e684a292e2ee5db009c5d5b9b17477ca73edc77a70dd8e"
+  },
+  {
+    "bytes": 21450,
+    "local_id": "T008",
+    "path": "tests/unit/test_series.py",
+    "recorded_at": "2026-12-23T22:01:17Z",
+    "seq": 2,
+    "sha256": "d39481c4e26785b6bd3763bdc92edba1e848e14d6a06126c733b335d47f9dbed"
+  },
+  {
+    "bytes": 9021,
+    "local_id": "T009",
+    "path": "Makefile",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "cff648e7ff594546982f9173ffff67d48c78b3fa07be2a71d0760c4e3f2e85b0"
+  },
+  {
+    "bytes": 8025,
+    "local_id": "T009",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "c22bb1584b8e31cf2d6d57d1f82e1dade0eea6d93fbafea601befa020066ae47"
+  },
+  {
+    "bytes": 12178,
+    "local_id": "T009",
+    "path": "src/hrbot/cli.py",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "248d5f582c6a73ff7295222083596755f29b1b62bd3c6729b288b181dd98c7c8"
+  },
+  {
+    "bytes": 6318,
+    "local_id": "T009",
+    "path": "src/hrbot/eval/report.py",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "76cba6cfc4a72b235d114db2b0be7dd4f7901019dc306fec7410bff1b32d9fa1"
+  },
+  {
+    "bytes": 17894,
+    "local_id": "T009",
+    "path": "src/hrbot/eval/runner.py",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "d4c190cf60059bd35d8099cf815305dc74e61d42acfc1e17e4c6cf50439e3ae3"
+  },
+  {
+    "bytes": 5013,
+    "local_id": "T009",
+    "path": "src/hrbot/eval/series.py",
+    "recorded_at": "2026-12-23T22:10:08Z",
+    "seq": 2,
+    "sha256": "7d28fed6a64066de1d38b9a9ae9580a7dd83053a4301b2200f99b15131fd225a"
+  },
+  {
+    "bytes": 6654,
+    "local_id": "T010",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-23T22:10:30Z",
+    "seq": 2,
+    "sha256": "6b84d9335e2a8a5733064e86702c42c027fa09e182678bcc9361658faca23072"
+  },
+  {
+    "bytes": 33327,
+    "local_id": "T011",
+    "path": "tests/unit/test_eval_compare.py",
+    "recorded_at": "2026-12-23T22:17:56Z",
+    "seq": 2,
+    "sha256": "68b165405913e4b270f7f894ae1347e3ae8e9eeec9449d3c02257511598d16e1"
+  },
+  {
+    "bytes": 11914,
+    "local_id": "T012",
+    "path": "scripts/eval_compare.py",
+    "recorded_at": "2026-12-23T22:21:24Z",
+    "seq": 2,
+    "sha256": "8d0d6d067a42fc217f1ac39330a620274454bf5576714b90c7e58ab7614e2454"
+  },
+  {
+    "bytes": 9188,
+    "local_id": "T012",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T22:21:24Z",
+    "seq": 2,
+    "sha256": "f0c0d42fcf11638baf4b9d42f9ebea4323810504922b2d58ef35fea7bf33c704"
+  },
+  {
+    "bytes": 6490,
+    "local_id": "T013",
+    "path": "README.md",
+    "recorded_at": "2026-12-23T22:23:20Z",
+    "seq": 2,
+    "sha256": "7e83703e66a707dfee002494a7ff6341049b0021f43ed56e663b4ccd91c21446"
+  },
+  {
+    "bytes": 1499,
+    "local_id": "T013",
+    "path": "docs/05-eval-rigor.md",
+    "recorded_at": "2026-12-23T22:23:20Z",
+    "seq": 2,
+    "sha256": "4a52521cd3768bebac4879aeec7a0c781f9e26e10f7472d74d7bd2666fa62625"
+  },
+  {
+    "bytes": 3289,
+    "local_id": "T013",
+    "path": "docs/doctest.yaml",
+    "recorded_at": "2026-12-23T22:23:20Z",
+    "seq": 2,
+    "sha256": "583852a51cee771811ec8f4a6b5078e61959dd177b5b1b6842e2b7292ff21c60"
+  },
+  {
+    "bytes": 9307,
+    "local_id": "T013",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-23T22:23:20Z",
+    "seq": 2,
+    "sha256": "f66bb1429ebfa09cbe5984f98c47cff025f5449175bc3dc44e0ea934b2095541"
   }
 ]

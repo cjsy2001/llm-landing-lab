@@ -288,5 +288,45 @@
     "started_at": "2026-12-23T15:48:49Z",
     "status": "completed",
     "summary": "Spec 002 eval-rigor chartered and taken through specify, clarify (D-031, D-032, D-033), plan (D-034) and tasks (21 tasks). Session gate set; analyze is owed in a fresh session."
+  },
+  {
+    "completed_at": "2026-12-23T16:39:03Z",
+    "kind": "analyze",
+    "run_key": "analyze-002-20261223-1",
+    "seq": 2,
+    "session_id": "6e7fea0c-631c-4ecf-8c45-c5a6e236d87b",
+    "started_at": "2026-12-23T16:35:30Z",
+    "status": "completed",
+    "summary": "Analyze of spec 002 failed the gate: health 66, 1 High, 4 Medium, 10 Low. Report written; spec reopened to clarify."
+  },
+  {
+    "completed_at": "2026-12-23T16:50:22Z",
+    "kind": "lifecycle",
+    "run_key": "lifecycle-002-20261223-2",
+    "seq": 2,
+    "session_id": "6e7fea0c-631c-4ecf-8c45-c5a6e236d87b",
+    "started_at": "2026-12-23T16:47:52Z",
+    "status": "completed",
+    "summary": "Spec 002 after the failed analyze: clarify (D-035, D-036), plan and research revised for F-02..F-15, tasks revised with new T022 (22 tasks). Session gate set; analyze is owed in a fresh session."
+  },
+  {
+    "completed_at": "2026-12-23T21:24:13Z",
+    "kind": "analyze",
+    "run_key": "analyze-002-20261223-2",
+    "seq": 2,
+    "session_id": "3ce940d6-129c-45b3-bdb2-377f85be4ebf",
+    "started_at": "2026-12-23T21:21:16Z",
+    "status": "completed",
+    "summary": "Second analyze pass on spec 002 passed: health 90, 0 High, 1 Medium (G-01), 6 Low (G-02..G-07); F-01..F-15 closed; spec is done, implementation may start"
+  },
+  {
+    "completed_at": "2026-12-23T22:23:49Z",
+    "kind": "implement",
+    "run_key": "implement-002-20261223-1",
+    "seq": 2,
+    "session_id": "3ce940d6-129c-45b3-bdb2-377f85be4ebf",
+    "started_at": "2026-12-23T21:38:55Z",
+    "status": "completed",
+    "summary": "Phases 1-5 of spec 002 done (T001-T013, 13/22): v2 hard set, coverage metric, series of runs, comparison script, offline doc proof; 927 tests pass, make doccheck 13 of 13; local commits on feat/002-eval-rigor-offline, nothing pushed; stopped before T022, which needs the owner and Azure."
   }
 ]

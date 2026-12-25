@@ -68,6 +68,7 @@ import pytest
 from hrbot.config import Settings
 from hrbot.index.store import SearchHit
 from hrbot.providers.base import ChatResult, Message, ToolSpec
+from hrbot.providers.errors import GuardrailRefusal
 from hrbot.providers.stub import StubProvider
 
 # isort: split
@@ -672,3 +673,462 @@ def test_checks_combine_and_all_must_pass(report_path: Path) -> None:
         ).returncode
         != 0
     )
+
+
+# --- spec 002: case kinds, hard subsets, full-source coverage (plan.md § Subsets and kinds) ---
+#
+# Names assumed on top of the API above (T003 implements them):
+#
+# - `runner.EvalCase.kind: str`, from the line's `kind` key, else `single` (hops 1) or `multi`.
+# - `metrics.full_coverage(expected_sources, hits) -> bool`.
+# - `CaseResult.kind: str | None = None` (None: derived from `hops`) and
+#   `CaseResult.full_coverage: bool | None = None` (None: not measured).
+# - `summarize`: `all`, `single` and `multi` are always there; `chained`, `wide`, `personal` and
+#   `headline` only when they have a case. A subset's metrics hold `full_source_coverage` only
+#   when its cases have a `full_coverage` value. So a v1-shaped input gives the v1 output.
+# - `build_report(..., eval_set_sha256: str | None = None)`; case entries gain `kind` and
+#   `full_coverage`.
+# - `check_eval.py --max-full-coverage X`, on the subset of `--subset`.
+
+NEW_SUBSETS = ("chained", "wide", "personal", "headline")
+
+
+def eval_line(case_id: str, *, hops: int = 1, split: str = "test", **extra: Any) -> str:
+    sources = [f"doc/{n}.md" for n in range(hops)]
+    row = {
+        "id": case_id,
+        "question": f"question {case_id}?",
+        "expected_answer": "answer",
+        "expected_sources": sources,
+        "hops": hops,
+        "split": split,
+    }
+    return json.dumps(row | extra)
+
+
+def kind_set(tmp_path: Path) -> Path:
+    """One case of each kind, a `personal` case with one hop, and two cases without `kind`."""
+    lines = [
+        eval_line("EC-001"),
+        eval_line("EC-002", hops=2),
+        eval_line("HC-001", hops=2, kind="chained"),
+        eval_line("HC-002", hops=3, kind="wide"),
+        eval_line("HC-003", hops=1, kind="personal"),
+        eval_line("HC-004", hops=2, kind="personal"),
+        eval_line("HC-005", hops=2, kind="multi"),
+        eval_line("HC-006", kind="single"),
+        eval_line("HC-007", hops=2, kind="chained", split="dev"),
+    ]
+    path = tmp_path / "v2.jsonl"
+    path.write_text("\n".join(lines) + "\n", "utf-8")
+    return path
+
+
+def test_case_kind_is_read_from_the_line_or_derived_from_hops(tmp_path: Path) -> None:
+    from hrbot.eval.runner import load_cases
+
+    kinds = {c.id: c.kind for c in load_cases(kind_set(tmp_path))}
+    assert kinds == {
+        "EC-001": "single",
+        "EC-002": "multi",
+        "HC-001": "chained",
+        "HC-002": "wide",
+        "HC-003": "personal",
+        "HC-004": "personal",
+        "HC-005": "multi",
+        "HC-006": "single",
+        "HC-007": "chained",
+    }
+
+
+@pytest.mark.parametrize("kind", ["bogus", "headline", "all", "", 3])
+def test_an_unknown_case_kind_is_an_error(kind: object) -> None:
+    from hrbot.eval.runner import EvalError, parse_case
+
+    with pytest.raises(EvalError, match="kind"):
+        parse_case(eval_line("HC-001", kind=kind), "set:1")
+
+
+@pytest.mark.parametrize(
+    ("subset", "ids"),
+    [
+        ("single", ["EC-001", "HC-006"]),
+        ("multi", ["EC-002", "HC-005"]),
+        ("chained", ["HC-001"]),
+        ("wide", ["HC-002"]),
+        ("personal", ["HC-003", "HC-004"]),
+        ("headline", ["HC-001", "HC-002"]),
+    ],
+)
+def test_select_cases_filters_by_kind(tmp_path: Path, subset: str, ids: list[str]) -> None:
+    from hrbot.eval.runner import SUBSETS, load_cases, select_cases
+
+    assert subset in SUBSETS  # the `--subset` choices of the CLI
+    chosen = select_cases(load_cases(kind_set(tmp_path)), subset=subset)
+    assert [c.id for c in chosen] == ids
+
+
+def test_full_coverage_needs_every_expected_source() -> None:
+    from hrbot.eval.metrics import full_coverage
+
+    hits = [hit("leave/parental.md"), hit("leave/parental.md", 1), hit("leave/sick.md")]
+    assert full_coverage(["leave/parental.md", "leave/sick.md"], hits) is True
+    assert full_coverage(["leave/parental.md"], hits) is True
+    assert full_coverage(["leave/parental.md", "pay/expenses.md"], hits) is False
+    assert full_coverage(["pay/expenses.md"], hits) is False
+    assert full_coverage(["pay/expenses.md"], []) is False
+
+
+def kind_results() -> list[CaseResult]:
+    """One scored case per kind (two `personal`, one with one hop) and a `dev` case."""
+
+    def scored(
+        case_id: str, kind: str, hops: int, covered: bool, c: float, split: str = "test"
+    ) -> CaseResult:
+        return CaseResult(
+            id=case_id,
+            hops=hops,
+            split=split,
+            kind=kind,
+            full_coverage=covered,
+            retrieval_hit=True,
+            groundedness=1.0,
+            correctness=c,
+            latency_ms=100,
+        )
+
+    return [
+        scored("EC-001", "single", 1, True, 1.0),
+        scored("EC-002", "multi", 2, True, 1.0),
+        scored("HC-001", "chained", 2, False, 0.5),
+        scored("HC-002", "chained", 2, True, 1.0),
+        scored("HC-003", "wide", 3, False, 0.0),
+        scored("HC-004", "personal", 1, True, 0.0),
+        scored("HC-005", "personal", 2, False, 0.0),
+        scored("HC-006", "chained", 2, False, 0.0, split="dev"),
+    ]
+
+
+def test_summarize_counts_each_kind_and_headline() -> None:
+    summary = summarize(kind_results())
+    assert summary.counts == {
+        "all": 7,
+        "single": 1,  # not the `personal` case with one hop
+        "multi": 1,  # kind `multi` only, not every case with hops above 1
+        "chained": 2,
+        "wide": 1,
+        "personal": 2,
+        "headline": 3,  # chained and wide, never personal
+    }
+    assert set(summary.metrics) == set(summary.counts)
+
+
+def test_summarize_metrics_of_the_new_subsets() -> None:
+    metrics = summarize(kind_results()).metrics
+    coverage = {name: row["full_source_coverage"] for name, row in metrics.items()}
+    assert coverage == pytest.approx(
+        {
+            "all": 4 / 7,
+            "single": 1.0,
+            "multi": 1.0,
+            "chained": 0.5,
+            "wide": 0.0,
+            "personal": 0.5,
+            "headline": 1 / 3,
+        }
+    )
+    assert metrics["headline"]["correctness"] == pytest.approx(0.5)
+    assert metrics["personal"]["correctness"] == pytest.approx(0.0)
+    assert metrics["single"]["correctness"] == pytest.approx(1.0)
+
+
+def test_report_carries_kind_coverage_and_the_new_subsets(tmp_path: Path) -> None:
+    report = make_report(kind_results())
+    cases = {c["id"]: c for c in report["cases"]}
+    assert (cases["HC-001"]["kind"], cases["HC-001"]["full_coverage"]) == ("chained", False)
+    assert (cases["HC-004"]["kind"], cases["HC-004"]["full_coverage"]) == ("personal", True)
+    assert report["counts"]["headline"] == 3
+    assert report["metrics"]["chained"]["full_source_coverage"] == pytest.approx(0.5)
+    write_report(report, tmp_path)
+    markdown = (tmp_path / "latest-rag.md").read_text("utf-8")
+    for name in NEW_SUBSETS:
+        assert f"| {name} |" in markdown
+
+
+def test_report_derives_the_kind_of_a_result_without_one() -> None:
+    cases = make_report()["cases"]
+    assert [c["kind"] for c in cases] == ["single", "single", "multi", "multi"]
+
+
+@pytest.mark.parametrize("mode", ["rag", "agentic"])
+def test_run_eval_measures_full_coverage_of_the_first_retrieval(
+    corpus_index: Path, monkeypatch: pytest.MonkeyPatch, mode: str
+) -> None:
+    """What the mode passed to the model must not change `full_coverage` (research.md R-02)."""
+    from dataclasses import replace
+
+    from hrbot.eval import runner
+
+    # Whatever the mode returns, it ends up with one passage from a document that does not exist.
+    module = runner.agent_loop if mode == "agentic" else runner.pipeline
+    real_run = module.run
+
+    def run_with_other_passages(*args: Any, **kwargs: Any) -> Any:
+        return replace(real_run(*args, **kwargs), hits=[hit("only/later.md")])
+
+    monkeypatch.setattr(module, "run", run_with_other_passages)
+    question = "How many weeks of parental leave do I get?"
+    sources = {
+        "HC-901": ["leave/parental.md"],
+        "HC-902": ["leave/parental.md", "only/later.md"],
+    }
+    cases = [
+        runner.parse_case(
+            eval_line(case_id, kind="chained", question=question, expected_sources=expected),
+            "set",
+        )
+        for case_id, expected in sources.items()
+    ]
+    settings = Settings(provider="stub", index_path=corpus_index)
+    report = runner.run_eval(cases, mode=mode, settings=settings, eval_set="adhoc")
+    by_id = {c["id"]: c for c in report["cases"]}
+    assert by_id["HC-901"]["kind"] == "chained"
+    assert by_id["HC-901"]["full_coverage"] is True
+    assert by_id["HC-902"]["full_coverage"] is False
+    assert by_id["HC-902"]["retrieval_hit"] is True  # still scored on the mode's passages
+    assert report["metrics"]["chained"]["full_source_coverage"] == pytest.approx(0.5)
+
+
+def test_eval_command_records_the_sha256_of_the_eval_set(
+    corpus_index: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashlib import sha256
+
+    from hrbot.cli import main
+
+    monkeypatch.setenv("PROVIDER", "stub")
+    monkeypatch.setenv("INDEX_PATH", str(corpus_index))
+    eval_set = tmp_path / "v2.jsonl"
+    line = eval_line(
+        "HC-001",
+        kind="chained",
+        question="How many weeks of parental leave do I get?",
+        expected_sources=["leave/parental.md"],
+    )
+    eval_set.write_bytes(line.encode("utf-8") + b"\r\n\n")  # the bytes, not the parsed lines
+    out = tmp_path / "out"
+    argv = ["eval", "--mode", "rag", "--set", str(eval_set), "--subset", "headline"]
+    assert main([*argv, "--out", str(out)]) == 0
+    report = json.loads((out / "latest-rag.json").read_text("utf-8"))
+    assert report["eval_set_sha256"] == sha256(eval_set.read_bytes()).hexdigest()
+
+
+def test_check_eval_still_reads_a_v1_report_and_fails_closed_on_its_coverage() -> None:
+    v1 = REPO / "eval" / "reports" / "latest-rag.json"
+    schema = run_check("--schema-only", v1)
+    assert schema.returncode == 0, schema.stdout + schema.stderr
+    # no `full_source_coverage` in the report, and no such subset
+    assert run_check("--max-full-coverage", "1.0", v1).returncode == 1
+    assert run_check("--subset", "chained", "--max-full-coverage", "1.0", v1).returncode == 1
+
+
+def test_check_eval_passes_a_report_with_the_new_keys(tmp_path: Path) -> None:
+    report = make_report(kind_results()) | {"eval_set_sha256": "a" * 64}
+    result = run_check("--schema-only", saved(tmp_path, "v2.json", report))
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize(
+    ("subset", "limit", "code"),
+    [
+        ("chained", "0.50", 0),  # equal to the limit passes
+        ("chained", "0.60", 0),
+        ("chained", "0.49", 1),
+        ("wide", "0.0", 0),
+        ("headline", "0.34", 0),
+        ("headline", "0.33", 1),
+        ("personal", "0.50", 0),
+        ("all", "0.50", 1),
+    ],
+)
+def test_max_full_coverage(tmp_path: Path, subset: str, limit: str, code: int) -> None:
+    path = saved(tmp_path, "r.json", make_report(kind_results()))
+    result = run_check("--subset", subset, "--max-full-coverage", limit, path)
+    assert result.returncode == code, result.stdout + result.stderr
+
+
+def test_max_full_coverage_fails_closed_without_the_subset_or_the_metric(tmp_path: Path) -> None:
+    report = make_report(kind_results())
+    path = saved(tmp_path, "r.json", report)
+    assert run_check("--subset", "wide", "--max-full-coverage", "1.0", path).returncode == 0
+
+    without_subset = copy.deepcopy(report)
+    del without_subset["counts"]["wide"], without_subset["metrics"]["wide"]
+    path = saved(tmp_path, "no-subset.json", without_subset)
+    assert run_check("--subset", "wide", "--max-full-coverage", "1.0", path).returncode == 1
+
+    without_metric = copy.deepcopy(report)
+    del without_metric["metrics"]["wide"]["full_source_coverage"]
+    path = saved(tmp_path, "no-metric.json", without_metric)
+    assert run_check("--subset", "wide", "--max-full-coverage", "1.0", path).returncode == 1
+
+
+# --- spec 002: `eval --coverage-only` (research.md R-02, R-03) ------------------------------
+#
+# Names assumed: `runner.measure_coverage(case, *, store, provider, settings) -> bool | None`, the
+# one coverage retrieval of both `run_eval` and `runner.run_coverage`.
+
+COVERED_QUESTION = "How many weeks of parental leave do I get?"
+REFUSED_QUESTION = "A question the content filter refuses to embed"
+
+
+def coverage_set(tmp_path: Path) -> Path:
+    """Mixed kinds: a covered case has one real source, an uncovered one also a missing source."""
+    covered = ["leave/parental.md"]
+    uncovered = ["leave/parental.md", "only/later.md"]
+    rows: list[tuple[str, str, list[str]]] = [
+        ("EC-001", "single", covered),
+        ("EC-002", "multi", covered),
+        ("EC-003", "multi", uncovered),
+        ("HC-001", "chained", uncovered),
+        ("HC-002", "wide", covered),
+    ]
+    lines = [
+        eval_line(case_id, kind=kind, question=COVERED_QUESTION, expected_sources=sources)
+        for case_id, kind, sources in rows
+    ]
+    lines.append(eval_line("HC-009", kind="personal", split="dev", question=COVERED_QUESTION))
+    path = tmp_path / "coverage.jsonl"
+    path.write_text("\n".join(lines) + "\n", "utf-8")
+    return path
+
+
+@pytest.fixture
+def coverage_env(corpus_index: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The stub index, an empty working directory, and every chat or judge call made to fail."""
+    from hrbot.eval import runner
+
+    def forbidden(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("a coverage-only run made a chat or judge call")
+
+    monkeypatch.setattr(StubProvider, "complete", forbidden)
+    monkeypatch.setattr(runner.pipeline, "run", forbidden)
+    monkeypatch.setattr(runner.agent_loop, "run", forbidden)
+    monkeypatch.setattr(runner, "score_answer", forbidden)
+    monkeypatch.setenv("PROVIDER", "stub")
+    monkeypatch.setenv("INDEX_PATH", str(corpus_index))
+    work = tmp_path / "work"
+    work.mkdir()
+    monkeypatch.chdir(work)  # the default report directory is relative
+    return work
+
+
+def run_coverage_cli(eval_set: Path, *extra: str) -> int:
+    from hrbot.cli import main
+
+    return main(["eval", "--coverage-only", "--mode", "rag", "--set", str(eval_set), *extra])
+
+
+def test_coverage_only_prints_each_case_and_each_subset(
+    coverage_env: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run_coverage_cli(coverage_set(tmp_path)) == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "coverage: EC-001 single true",
+        "coverage: EC-002 multi true",
+        "coverage: EC-003 multi false",
+        "coverage: HC-001 chained false",
+        "coverage: HC-002 wide true",
+        "coverage: subset=all cases=5 covered=3 full_source_coverage=0.6000",
+        "coverage: subset=single cases=1 covered=1 full_source_coverage=1.0000",
+        "coverage: subset=multi cases=2 covered=1 full_source_coverage=0.5000",
+        "coverage: subset=chained cases=1 covered=0 full_source_coverage=0.0000",
+        "coverage: subset=wide cases=1 covered=1 full_source_coverage=1.0000",
+        "coverage: subset=headline cases=2 covered=1 full_source_coverage=0.5000",
+    ]
+    assert list(coverage_env.iterdir()) == []  # no report, no eval/reports
+
+
+def test_coverage_only_writes_no_file_into_a_given_report_directory(
+    coverage_env: Path, tmp_path: Path
+) -> None:
+    out = tmp_path / "out"
+    assert run_coverage_cli(coverage_set(tmp_path), "--out", str(out)) == 0
+    assert not out.exists()
+
+
+def test_coverage_only_honours_subset_and_limit(
+    coverage_env: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    eval_set = coverage_set(tmp_path)
+    assert run_coverage_cli(eval_set, "--subset", "multi", "--limit", "1") == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "coverage: EC-002 multi true",
+        "coverage: subset=all cases=1 covered=1 full_source_coverage=1.0000",
+        "coverage: subset=multi cases=1 covered=1 full_source_coverage=1.0000",
+    ]
+
+
+def test_coverage_only_reports_a_refused_embedding_as_unmeasured(
+    coverage_env: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    real_embed = StubProvider.embed
+
+    def embed(self: StubProvider, texts: Sequence[str]) -> Any:
+        if REFUSED_QUESTION in texts:
+            raise GuardrailRefusal("content_filtered")
+        return real_embed(self, texts)
+
+    monkeypatch.setattr(StubProvider, "embed", embed)
+    eval_set = coverage_set(tmp_path)
+    refused = eval_line("HC-003", kind="chained", question=REFUSED_QUESTION)
+    eval_set.write_text(eval_set.read_text("utf-8") + refused + "\n", "utf-8")
+    assert run_coverage_cli(eval_set, "--subset", "headline") == 0
+    assert capsys.readouterr().out.splitlines() == [
+        "coverage: HC-001 chained false",
+        "coverage: HC-002 wide true",
+        "coverage: HC-003 chained null",
+        "coverage: subset=all cases=3 covered=1 full_source_coverage=n/a",
+        "coverage: subset=chained cases=2 covered=0 full_source_coverage=n/a",
+        "coverage: subset=wide cases=1 covered=1 full_source_coverage=1.0000",
+        "coverage: subset=headline cases=3 covered=1 full_source_coverage=n/a",
+    ]
+
+
+@pytest.mark.parametrize("content", [None, "{not json\n", ""])
+def test_coverage_only_exits_1_on_an_unusable_set(
+    coverage_env: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+    content: str | None,
+) -> None:
+    path = tmp_path / "bad.jsonl"
+    if content is not None:
+        path.write_text(content, "utf-8")
+    assert run_coverage_cli(path) == 1
+    captured = capsys.readouterr()
+    assert captured.err.startswith("eval: ")
+    assert captured.out == ""
+
+
+def test_run_eval_and_coverage_only_share_the_coverage_retrieval(
+    corpus_index: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hrbot.eval import runner
+
+    seen: list[str] = []
+
+    def measure(case: Any, **kwargs: Any) -> bool:
+        seen.append(case.id)
+        return False
+
+    monkeypatch.setattr(runner, "measure_coverage", measure)
+    cases = [runner.parse_case(eval_line("HC-001", question=COVERED_QUESTION), "set")]
+    settings = Settings(provider="stub", index_path=corpus_index)
+    report = runner.run_eval(cases, mode="rag", settings=settings, eval_set="adhoc")
+    assert report["cases"][0]["full_coverage"] is False
+    assert runner.run_coverage(cases, settings=settings) == [(cases[0], False)]
+    assert seen == ["HC-001", "HC-001"]

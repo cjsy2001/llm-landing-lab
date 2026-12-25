@@ -53,6 +53,10 @@ jobs:
         run: |
           MIN_HIT=$(jq -er '.stub_rag_hit_limit10' eval/baselines.json)
           uv run python scripts/check_eval.py --schema-only --max-refused 0 --min-hit "$MIN_HIT" eval/reports/stub/latest-rag.json
+      - name: run a stub series of two runs and check its summary
+        run: |
+          uv run hrbot eval --mode rag --set eval/sets/v2.jsonl --runs 2 --series ci --limit 10
+          jq -e '.n_runs == 2' eval/reports/stub/series/ci/series.json
 
   deps:
     runs-on: ubuntu-latest

@@ -5,6 +5,9 @@ calls the guarded pipeline (`hrbot.rag.pipeline.run`) directly, so an eval quest
 guardrails as an API request and a refusal shows in the report. `latency_ms` is the time from the
 question to the final answer, judge call excluded. `TEMPERATURE` (`Settings.chat_temperature`)
 goes to both the answer call and the judge call.
+
+`run_coverage` measures only `full_coverage`: one embedding per case, no chat or judge call.
+`run_series` runs the same eval several times into one folder and continues an unfinished series.
 """
 
 import json
@@ -23,15 +26,33 @@ from hrbot.agent.planner import PLANNER_PROMPT_VERSION
 from hrbot.api.principal import Principal
 from hrbot.config import Settings
 from hrbot.eval.judge import JUDGE_PROMPT_VERSION, JudgeParseError, score_answer
-from hrbot.eval.metrics import CaseResult, retrieval_hit
-from hrbot.eval.report import build_report, make_run_id
-from hrbot.index.store import SearchHit, SqliteVectorStore
+from hrbot.eval.metrics import (
+    HEADLINE_KINDS,
+    KINDS,
+    CaseResult,
+    full_coverage,
+    kind_from_hops,
+    retrieval_hit,
+)
+from hrbot.eval.report import (
+    SERIES_FILE,
+    build_report,
+    make_run_id,
+    run_stem,
+    write_run,
+    write_series,
+)
+from hrbot.eval.series import SeriesError, check_run, summarize_series
+from hrbot.index.store import SearchHit, SqliteVectorStore, VectorStore
 from hrbot.providers import get_provider
+from hrbot.providers.base import EmbeddingProvider
+from hrbot.providers.errors import GuardrailRefusal
 from hrbot.rag import pipeline
 from hrbot.rag.answer import PROMPT_VERSION
+from hrbot.rag.retrieve import retrieve
 
 MODES = ("rag", "agentic")
-SUBSETS = ("single", "multi")
+SUBSETS = (*KINDS, "headline")  # the values of `--subset`
 SPLITS = ("test", "dev")
 
 
@@ -49,6 +70,11 @@ class EvalCase:
     expected_sources: tuple[str, ...]
     hops: int
     split: str
+    kind: str = ""  # one of `KINDS`; left empty, it follows from `hops`
+
+    def __post_init__(self) -> None:
+        if not self.kind:
+            object.__setattr__(self, "kind", kind_from_hops(self.hops))
 
 
 @dataclass(frozen=True)
@@ -93,6 +119,9 @@ def parse_case(line: str, where: str) -> EvalCase:
     split = row.get("split")
     if split not in SPLITS:
         raise EvalError(f"{where}: 'split' must be one of {', '.join(SPLITS)}")
+    kind = row.get("kind", kind_from_hops(hops))
+    if not isinstance(kind, str) or kind not in KINDS:
+        raise EvalError(f"{where}: 'kind' must be one of {', '.join(KINDS)}")
     return EvalCase(
         id=_text(row, "id", where),
         question=_text(row, "question", where),
@@ -100,6 +129,7 @@ def parse_case(line: str, where: str) -> EvalCase:
         expected_sources=tuple(sources),
         hops=hops,
         split=split,
+        kind=kind,
     )
 
 
@@ -125,14 +155,14 @@ def select_cases(
 ) -> list[EvalCase]:
     """The `test` cases to run, in file order.
 
-    `dev` cases are never run (they only tune thresholds). `subset` filters by hops, and `limit`
-    then keeps the first N of what is left, so `--limit 10` always means 10 scored cases.
+    `dev` cases are never run (they only tune thresholds). `subset` filters by kind (`headline`
+    is `chained` and `wide`), and `limit` then keeps the first N of what is left, so `--limit 10`
+    always means 10 scored cases.
     """
     chosen = [c for c in cases if c.split == "test"]
-    if subset == "single":
-        chosen = [c for c in chosen if c.hops == 1]
-    elif subset == "multi":
-        chosen = [c for c in chosen if c.hops > 1]
+    if subset is not None:
+        kinds = HEADLINE_KINDS if subset == "headline" else (subset,)
+        chosen = [c for c in chosen if c.kind in kinds]
     if limit is not None:
         chosen = chosen[:limit]
     return chosen
@@ -157,6 +187,90 @@ def git_sha() -> str:
     return sha if done.returncode == 0 and sha else "unknown"
 
 
+def _provider_with_index(settings: Settings) -> pipeline.Provider:
+    """The provider of a run; the index it searches must exist."""
+    provider = get_provider(settings)  # a ProviderError surfaces to the caller
+    if not settings.index_path.is_file():
+        raise EvalError(
+            f"no index at {settings.index_path}; "
+            "run `make ingest` (or `hrbot ingest data/corpus`) first"
+        )
+    return provider
+
+
+def _open_index(settings: Settings, provider: pipeline.Provider) -> SqliteVectorStore:
+    return SqliteVectorStore(
+        settings.index_path,
+        provider_id=provider.provider_id,
+        model_id=provider.embedding_model,
+        dimension=provider.dimension,
+        read_only=True,
+    )
+
+
+def measure_coverage(
+    case: EvalCase, *, store: VectorStore, provider: EmbeddingProvider, settings: Settings
+) -> bool | None:
+    """Whether one retrieval of the question itself returns every expected source.
+
+    None when the question could not be embedded, so nothing was measured.
+    """
+    try:
+        hits = retrieve(
+            case.question,
+            store=store,
+            provider=provider,
+            threshold=settings.relevance_threshold,
+        )
+    except GuardrailRefusal:
+        return None
+    return full_coverage(case.expected_sources, hits)
+
+
+def run_coverage(
+    cases: Sequence[EvalCase],
+    *,
+    settings: Settings,
+    on_case: Callable[[EvalCase, bool | None], None] | None = None,
+) -> list[tuple[EvalCase, bool | None]]:
+    """`measure_coverage` of every case: no chat call, no judge call, no report."""
+    if not cases:
+        raise EvalError("no cases to run")
+    provider = _provider_with_index(settings)
+    results: list[tuple[EvalCase, bool | None]] = []
+    with _open_index(settings, provider) as store:
+        for case in cases:
+            covered = measure_coverage(case, store=store, provider=provider, settings=settings)
+            results.append((case, covered))
+            if on_case is not None:
+                on_case(case, covered)
+    return results
+
+
+@dataclass(frozen=True)
+class SubsetCoverage:
+    """Full-source coverage of one subset. `share` is None when a case was not measured."""
+
+    subset: str
+    cases: int
+    covered: int
+    share: float | None
+
+
+def coverage_by_subset(results: Sequence[tuple[EvalCase, bool | None]]) -> list[SubsetCoverage]:
+    """`all`, then each subset of `SUBSETS`, leaving out the ones without a case."""
+    summary = []
+    for name in ("all", *SUBSETS):
+        kinds = KINDS if name == "all" else HEADLINE_KINDS if name == "headline" else (name,)
+        values = [covered for case, covered in results if case.kind in kinds]
+        if not values:
+            continue
+        covered_count = sum(value is True for value in values)
+        share = None if None in values else covered_count / len(values)
+        summary.append(SubsetCoverage(name, len(values), covered_count, share))
+    return summary
+
+
 def run_eval(
     cases: Sequence[EvalCase],
     *,
@@ -165,28 +279,18 @@ def run_eval(
     eval_set: str,
     now: Callable[[], datetime] = lambda: datetime.now(UTC),
     on_case: Callable[[int, int, CaseResult], None] | None = None,
+    eval_set_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Run `cases` and return the report. Raises `EvalError` (a failed judge names the case)."""
     if mode not in MODES:
         raise EvalError(f"--mode must be one of {', '.join(MODES)}")
     if not cases:
         raise EvalError("no cases to run")
-    provider = get_provider(settings)  # a ProviderError surfaces to the caller
-    if not settings.index_path.is_file():
-        raise EvalError(
-            f"no index at {settings.index_path}; "
-            "run `make ingest` (or `hrbot ingest data/corpus`) first"
-        )
+    provider = _provider_with_index(settings)
     temperature = settings.chat_temperature
     principal = Principal(settings.demo_principal_id)
     results: list[CaseResult] = []
-    with SqliteVectorStore(
-        settings.index_path,
-        provider_id=provider.provider_id,
-        model_id=provider.embedding_model,
-        dimension=provider.dimension,
-        read_only=True,
-    ) as store:
+    with _open_index(settings, provider) as store:
         corpus_hash = store.corpus_hash()
         gate = pipeline.make_gate(store, settings)
         for number, case in enumerate(cases, start=1):
@@ -208,6 +312,9 @@ def run_eval(
                     case.question, store=store, provider=provider, settings=settings, gate=gate
                 )
             latency_ms = max(0, int((time.perf_counter() - started) * 1000))
+            # Coverage describes the question, not the mode (research.md R-02): one retrieval of
+            # the question itself, after the timed part and with no chat call.
+            covered = measure_coverage(case, store=store, provider=provider, settings=settings)
             asked = Asked(
                 hits=result.hits,
                 text=result.text,
@@ -235,12 +342,38 @@ def run_eval(
                 latency_ms=latency_ms,
                 refused=asked.refused,
                 refusal_code=asked.refusal_code,
+                kind=case.kind,
+                full_coverage=covered,
             )
             results.append(scored)
             if on_case is not None:
                 on_case(number, len(cases), scored)
-    return build_report(
+    return _report(
+        provider,
+        settings=settings,
         run_id=make_run_id(mode, now()),
+        mode=mode,
+        corpus_hash=corpus_hash,
+        eval_set=eval_set,
+        eval_set_sha256=eval_set_sha256,
+        results=results,
+    )
+
+
+def _report(
+    provider: pipeline.Provider,
+    *,
+    settings: Settings,
+    run_id: str,
+    mode: str,
+    corpus_hash: str,
+    eval_set: str,
+    eval_set_sha256: str | None,
+    results: Sequence[CaseResult],
+) -> dict[str, Any]:
+    """The report of a run of this commit with this provider and these settings."""
+    return build_report(
+        run_id=run_id,
         mode=mode,
         git_sha=git_sha(),
         models={
@@ -259,4 +392,108 @@ def run_eval(
         eval_set=eval_set,
         temperature=settings.temperature_label,
         results=results,
+        eval_set_sha256=eval_set_sha256,
     )
+
+
+def _series_files(out_dir: Path) -> list[tuple[Path, int | None, str]]:
+    """(path, run number or None for the summary, extension) of the files the series owns."""
+    if not out_dir.is_dir():
+        return []
+    found = []
+    for path in out_dir.iterdir():
+        match = SERIES_FILE.fullmatch(path.name)
+        if match:
+            number = match["number"]
+            found.append((path, None if number is None else int(number), match["ext"]))
+    return found
+
+
+def _load_run(path: Path) -> dict[str, Any]:
+    try:
+        report = json.loads(path.read_text("utf-8"))
+    except (OSError, ValueError) as error:
+        raise SeriesError(f"{path.name}: cannot read the run report: {error}") from error
+    if not isinstance(report, dict):
+        raise SeriesError(f"{path.name}: not a run report")
+    return report
+
+
+def run_series(
+    cases: Sequence[EvalCase],
+    *,
+    name: str,
+    runs: int,
+    out_dir: Path,
+    mode: str,
+    settings: Settings,
+    eval_set: str,
+    eval_set_sha256: str,
+    fresh: bool = False,
+    on_case: Callable[[int, int, CaseResult], None] | None = None,
+    on_run: Callable[[int, Path, bool], None] | None = None,
+) -> dict[str, Any]:
+    """Bring the series in `out_dir` up to `runs` runs and return its summary.
+
+    A run file of the same identity and cases is kept, so an interrupted series continues where
+    it stopped. One that differs raises `SeriesError` before anything is written. The summary
+    covers every run file of the folder and is rewritten after each run. `fresh` first removes
+    the files of the series; it is refused for azure, whose series are committed results.
+    `on_run` gets the run number, its JSON file and whether it was kept.
+    """
+    if fresh and settings.provider == "azure":
+        raise EvalError(
+            "--fresh is refused for the azure provider: an Azure series is never overwritten"
+        )
+    if not cases:
+        raise EvalError("no cases to run")
+    provider = _provider_with_index(settings)
+    with _open_index(settings, provider) as store:
+        expected = _report(
+            provider,
+            settings=settings,
+            run_id="",
+            mode=mode,
+            corpus_hash=store.corpus_hash(),
+            eval_set=eval_set,
+            eval_set_sha256=eval_set_sha256,
+            results=[],
+        )
+    case_ids = [case.id for case in cases]
+    if fresh:
+        for path, _, _ in _series_files(out_dir):
+            path.unlink()
+    done: dict[int, tuple[str, dict[str, Any]]] = {}
+    for path, number, extension in _series_files(out_dir):
+        if number is None or extension != "json":
+            continue
+        report = _load_run(path)
+        check_run(path.name, report, expected, case_ids)
+        done[number] = (path.name, report)
+
+    def save_summary() -> dict[str, Any]:
+        summary = summarize_series(name, [done[number] for number in sorted(done)])
+        write_series(summary, out_dir)
+        return summary
+
+    for number in range(1, runs + 1):
+        kept = number in done
+        if kept:
+            path = out_dir / f"{run_stem(number)}.json"
+        else:
+            report = run_eval(
+                cases,
+                mode=mode,
+                settings=settings,
+                eval_set=eval_set,
+                eval_set_sha256=eval_set_sha256,
+                on_case=on_case,
+            )
+            # A commit made while the series runs must not end up in it.
+            check_run(f"{run_stem(number)}.json", report, expected, case_ids)
+            path = write_run(report, out_dir, number)
+            done[number] = (path.name, report)
+            save_summary()
+        if on_run is not None:
+            on_run(number, path, kept)
+    return save_summary()

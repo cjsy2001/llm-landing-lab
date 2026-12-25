@@ -1,4 +1,4 @@
-.PHONY: print-yq-image help doctor setup gitleaks run ingest eval domain-check test lint shellcheck scan smoke-local tf-init tf-plan deploy teardown doccheck
+.PHONY: print-yq-image help doctor setup gitleaks run ingest eval eval-series domain-check test lint shellcheck scan smoke-local tf-init tf-plan deploy teardown doccheck
 
 # D-024: the tfenv shim default is 0.13.7 on the dev machine; pin 1.17.1 for every recipe.
 # ':=' (not '?=') so an inherited TFENV_TERRAFORM_VERSION=0.13.7 from the shell cannot win;
@@ -47,13 +47,25 @@ ingest: ## build the local index from data/corpus (PROVIDER=stub unless set)
 MODE ?= rag
 EVAL_SET ?= eval/sets/v1.jsonl
 
-# MODE=rag|agentic, LIMIT=N, SUBSET=single|multi, OUT=dir are optional. PROVIDER (and INDEX_PATH)
-# reach both commands through the environment. The stub index is (re)built first: it is local,
-# deterministic and unchanged files are skipped. Azure ingest costs embedding calls, so run
-# `make ingest PROVIDER=azure` yourself before `make eval PROVIDER=azure`.
+# MODE=rag|agentic, LIMIT=N, SUBSET=single|multi|chained|wide|personal|headline, OUT=dir are
+# optional. PROVIDER (and INDEX_PATH) reach both commands through the environment. The stub index
+# is (re)built first: it is local, deterministic and unchanged files are skipped. Azure ingest
+# costs embedding calls, so run `make ingest PROVIDER=azure` yourself before
+# `make eval PROVIDER=azure`.
 eval: ## run the eval harness (MODE=rag LIMIT=10; stub unless PROVIDER is set)
 	@if [ "$${PROVIDER:-stub}" = "stub" ]; then uv run hrbot ingest data/corpus; fi
 	uv run hrbot eval --mode $(MODE) --set $(EVAL_SET) $(if $(LIMIT),--limit $(LIMIT)) $(if $(SUBSET),--subset $(SUBSET)) $(if $(OUT),--out $(OUT))
+
+# RUNS=N and SERIES=name are required; MODE, EVAL_SET, LIMIT and SUBSET are as for `eval`. Runs
+# that the series already has are kept, so an interrupted series continues; FRESH=1 starts it
+# again (refused for azure). The stub index is (re)built first, as for `eval`.
+eval-series: ## run one mode N times and summarise (RUNS=5 SERIES=name; stub unless PROVIDER is set)
+	@if [ -z "$(RUNS)" ] || [ -z "$(SERIES)" ]; then \
+	  echo "eval-series: RUNS and SERIES are required, for example: make eval-series MODE=rag RUNS=5 SERIES=rag"; \
+	  exit 1; \
+	fi
+	@if [ "$${PROVIDER:-stub}" = "stub" ]; then uv run hrbot ingest data/corpus; fi
+	uv run hrbot eval --mode $(MODE) --set $(EVAL_SET) --runs $(RUNS) --series '$(SERIES)' $(if $(LIMIT),--limit $(LIMIT)) $(if $(SUBSET),--subset $(SUBSET)) $(if $(filter 1,$(FRESH)),--fresh)
 
 DOMAIN_SET ?= eval/sets/domain-v1.jsonl
 

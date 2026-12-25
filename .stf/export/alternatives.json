@@ -460,5 +460,38 @@
     "tradeoffs": null,
     "updated_at": "2026-12-23T15:51:04Z",
     "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-23T16:47:57Z",
+    "local_id": "ALT-043",
+    "option": "\"Not worse\" decided by the headline subset (22 cases)",
+    "rationale": null,
+    "seq": 2,
+    "summary": "Accept a candidate on the interval of chained plus wide only.",
+    "tradeoffs": "Looks at the cases the lab cares about most, but 22 cases give a wide interval, so a 0.03 margin would rarely be met.",
+    "updated_at": "2026-12-23T16:48:06Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-23T16:47:59Z",
+    "local_id": "ALT-044",
+    "option": "\"Not worse\" decided by every subset",
+    "rationale": null,
+    "seq": 2,
+    "summary": "Accept a candidate only when every subset's interval clears the margin.",
+    "tradeoffs": "Strictest reading, but subsets of 10 to 25 cases would reject almost any candidate.",
+    "updated_at": "2026-12-23T16:48:06Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-23T16:48:00Z",
+    "local_id": "ALT-045",
+    "option": "SC-001 checked on chained and wide together (headline)",
+    "rationale": null,
+    "seq": 2,
+    "summary": "One coverage check on the combined 22 cases.",
+    "tradeoffs": "Easier to reach with the 33 documents, but wide alone could be almost fully covered and still get a verdict row.",
+    "updated_at": "2026-12-23T16:48:09Z",
+    "verdict": "rejected"
   }
 ]

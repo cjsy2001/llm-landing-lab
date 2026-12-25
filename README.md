@@ -38,7 +38,8 @@ measured at that tag.
 | 3 | `stage-3` | Agentic RAG: a tool-calling loop with multi-hop retrieval and a leave-balance tool | [03-agentic.md](docs/03-agentic.md) |
 
 Start with [00-architecture.md](docs/00-architecture.md). The measured numbers of both modes are in
-[04-results.md](docs/04-results.md), which is generated from the eval reports.
+[04-results.md](docs/04-results.md), which is generated from the eval reports. How to run a mode several
+times and compare two such series is in [05-eval-rigor.md](docs/05-eval-rigor.md).
 
 ## Checks
 

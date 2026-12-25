@@ -1461,27 +1461,27 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-25T22:08:15Z",
     "effort": "medium",
     "execution_plan": "replace the report-pair fixtures with series and comparison fixtures; tests for: verdict word per subset in the text; N, spread, coverage per kind and the rule are stated; the prompt versions of each series are printed; `personal` has its own row and is not called a retrieval result; a \"no difference shown\" fixture produces a sentence that says so; `--check` exits 1 on a changed verdict word; unreadable input exits 1",
     "local_id": "T016",
     "model_tier": "sonnet",
     "objective": "the chapter is a pure function of the two summaries and the comparison",
     "ordinal": 17,
-    "output": null,
+    "output": "tests/unit/test_gen_results.py rewritten by a sonnet subagent with series and comparison fixtures; the contract for T017 is in the module docstring (main(argv) -> int; --rag, --agentic, --compare, --out, --check; exit 1 on missing, invalid or incomplete input and on a series in the wrong mode slot; verdict per subset in one table row; N runs, spread, rag full-source coverage per kind, the rule with resamples and seed; prompt versions of each series; a sentence for `no difference shown`; `personal` is not a retrieval result). Re-run by the orchestrator: `uv run pytest tests/unit/test_gen_results.py -q` 32 failed, each with argparse `unrecognized arguments` (32 of 32), i.e. the script takes no series input yet; `uv run pytest -q --ignore tests/unit/test_gen_results.py` 924 passed; `uv run ruff check --no-cache .` clean; `ruff format --check` clean for this file. The subagent reported 32 passed against a throwaway reference script outside the repo; not re-run by the orchestrator. Not covered: a comparison that does not match the two series; handed to T017.",
     "parallel": 0,
     "phase": "Phase 6: US4 Results a reader can check",
     "requirements": [
       "FR-009",
       "SC-005"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261225-1",
     "seq": 2,
-    "status": "in_progress",
+    "status": "done",
     "story": "US4",
-    "tests_command": "`uv run pytest tests/unit/test_gen_results.py -q` fails on the new tests only",
+    "tests_command": "uv run pytest tests/unit/test_gen_results.py -q",
     "title": "Write tests for the new results generator in tests/unit/test_gen_results.py",
-    "updated_at": "2026-12-25T22:04:42Z"
+    "updated_at": "2026-12-25T22:08:15Z"
   },
   {
     "blocked_reason": null,
@@ -1501,11 +1501,11 @@
     ],
     "run_key": null,
     "seq": 2,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US4",
     "tests_command": "`uv run pytest -q` passes; `uv run python scripts/gen_results.py --check` exits 0; with the verdict word changed in a copy, `--check --out <copy>` exits 1",
     "title": "Rewrite scripts/gen_results.py for series input and regenerate docs/04-results.md",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-25T22:08:16Z"
   },
   {
     "blocked_reason": null,

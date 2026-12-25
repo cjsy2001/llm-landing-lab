@@ -2840,6 +2840,14 @@
     "sha256": "fd1b156280a1864729b03dccd4f15e81103d16705b9909a13b5efdd7a475a66c"
   },
   {
+    "bytes": 16379,
+    "local_id": "T016",
+    "path": "tests/unit/test_gen_results.py",
+    "recorded_at": "2026-12-25T22:08:15Z",
+    "seq": 2,
+    "sha256": "258ee6a3ae35d5c14356bb7db6b41bdec375e78e6f95a9930ea22bb9aab25d14"
+  },
+  {
     "bytes": 10836,
     "local_id": "T022",
     "path": "specs/002-eval-rigor/verification.md",

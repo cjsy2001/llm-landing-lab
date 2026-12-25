@@ -89,11 +89,11 @@
   - objective: the verdict per subset, computed once by the rule written before the runs (D-032)
   - plan: `uv run python scripts/eval_compare.py eval/reports/series/rag/series.json eval/reports/series/agentic/series.json --json eval/reports/series/compare-modes.json`; run it a second time to a scratch file and `cmp`; no rerun of a series to change a verdict
   - tests: the command exits 0 and prints a verdict for single, multi, chained, wide, headline and personal; `cmp` exits 0
-- [~] T016 [US4] Write tests for the new results generator in tests/unit/test_gen_results.py (FR-009, SC-005) {sonnet/medium}
+- [X] T016 [US4] Write tests for the new results generator in tests/unit/test_gen_results.py (FR-009, SC-005) {sonnet/medium}
   - objective: the chapter is a pure function of the two summaries and the comparison
   - plan: replace the report-pair fixtures with series and comparison fixtures; tests for: verdict word per subset in the text; N, spread, coverage per kind and the rule are stated; the prompt versions of each series are printed; `personal` has its own row and is not called a retrieval result; a "no difference shown" fixture produces a sentence that says so; `--check` exits 1 on a changed verdict word; unreadable input exits 1
   - tests: `uv run pytest tests/unit/test_gen_results.py -q` fails on the new tests only
-- [ ] T017 [US4] Rewrite scripts/gen_results.py for series input and regenerate docs/04-results.md (FR-009, SC-005) {sonnet/high}
+- [~] T017 [US4] Rewrite scripts/gen_results.py for series input and regenerate docs/04-results.md (FR-009, SC-005) {sonnet/high}
   - objective: docs/04-results.md states the verdict the data gives and how it was reached
   - plan: inputs `--rag`, `--agentic` (series.json) and `--compare` (compare-modes.json) with the committed paths as defaults; standard library only; keep `--out` and `--check`; regenerate the chapter; Makefile and ci.yml call it unchanged
   - tests: `uv run pytest -q` passes; `uv run python scripts/gen_results.py --check` exits 0; with the verdict word changed in a copy, `--check --out <copy>` exits 1

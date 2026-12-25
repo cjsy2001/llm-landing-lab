@@ -77,11 +77,11 @@
 
 ## Phase 6: US4 Results a reader can check
 
-- [ ] T022 [US4] Measure coverage on the Azure index and rewrite hard cases until SC-001 holds in eval/sets/v2.jsonl (FR-001, FR-002, SC-001) {opus/high}
+- [X] T022 [US4] Measure coverage on the Azure index and rewrite hard cases until SC-001 holds in eval/sets/v2.jsonl (FR-001, FR-002, SC-001) {opus/high}
   - objective: the hard set is hard on the index the series run on: coverage at most 0.50 for chained and for wide, each (D-036), before any series is run
   - plan: owner: `az account show --query name -o tsv` prints the lab subscription's name (research.md R-08; the name goes to no file) and the endpoint is in the shell environment; `make ingest PROVIDER=azure` (embedding calls only); `PROVIDER=azure uv run hrbot eval --coverage-only --mode rag --set eval/sets/v2.jsonl --subset chained` and `--subset wide`; rewrite or replace chained and wide cases as in T007 (answers checked against quoted source lines, table in verification.md) until both shares are at most 0.50; `check_data.py` must pass after every rewrite; record the Azure and stub shares in verification.md, where the stub share is information only; commit eval/sets/v2.jsonl before T014 so the series have one commit and one `eval_set_sha256`; if the 33 documents are not enough, stop, tell the owner, and only with the owner's go add up to 6 documents and update what research.md R-03 lists
   - tests: `uv run python scripts/check_data.py` exits 0; the two `--coverage-only` commands on the Azure index each print a share of at most 0.50; `uv run pytest -q` passes
-- [ ] T014 [US4] Run the rag and agentic series on Azure (SC-001, SC-004) {sonnet/medium}
+- [~] T014 [US4] Run the rag and agentic series on Azure (SC-001, SC-004) {sonnet/medium}
   - objective: the committed evidence: 5 runs per mode on the v2 set (D-031)
   - plan: after T022, on a clean working tree; owner: `az account show --query name -o tsv` prints the lab subscription's name (R-08) and the owner has been told the cost bound of R-07; `make eval-series PROVIDER=azure MODE=rag RUNS=5 SERIES=rag EVAL_SET=eval/sets/v2.jsonl` and the same for agentic on the same commit; no change to eval/sets/v2.jsonl in this task: if a coverage check fails, stop and reopen T022; no endpoint, tenant or subscription value in any file
   - tests: `uv run python scripts/check_eval.py --subset chained --max-full-coverage 0.50 eval/reports/series/rag/run-01.json` exits 0 and the same with `--subset wide` exits 0; `jq -e '.n_runs == 5' eval/reports/series/rag/series.json` exits 0 and `jq -e '.n_runs == 5' eval/reports/series/agentic/series.json` exits 0; `git check-ignore -q eval/reports/series/rag/series.json` exits 1

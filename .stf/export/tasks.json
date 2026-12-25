@@ -1388,14 +1388,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-25T21:01:24Z",
     "effort": "high",
     "execution_plan": "owner: `az account show --query name -o tsv` prints the lab subscription's name (research.md R-08; the name goes to no file) and the endpoint is in the shell environment; `make ingest PROVIDER=azure` (embedding calls only); `PROVIDER=azure uv run hrbot eval --coverage-only --mode rag --set eval/sets/v2.jsonl --subset chained` and `--subset wide`; rewrite or replace chained and wide cases as in T007 (answers checked against quoted source lines, table in verification.md) until both shares are at most 0.50; `check_data.py` must pass after every rewrite; record the Azure and stub shares in verification.md, where the stub share is information only; commit eval/sets/v2.jsonl before T014 so the series have one commit and one `eval_set_sha256`; if the 33 documents are not enough, stop, tell the owner, and only with the owner's go add up to 6 documents and update what research.md R-03 lists",
     "local_id": "T022",
     "model_tier": "opus",
     "objective": "the hard set is hard on the index the series run on: coverage at most 0.50 for chained and for wide, each (D-036), before any series is run",
     "ordinal": 14,
-    "output": null,
+    "output": "Owner set the CLI default subscription in the session; `az account show --query name -o tsv` printed one name, checked before any call, written to no file. The endpoint was built in the shell line of each command from the one OpenAI account tagged project=llm-landing-lab; not printed, not written. `PROVIDER=azure make ingest`: documents=33 added=0 unchanged=165 removed=0, exit 0. Coverage on the Azure index (mode rag, eval/sets/v2.jsonl): chained 6 of 12 = 0.5000, measured three times with the same result; wide 3 of 10 = 0.3000. Both at most 0.50, so SC-001 holds and no case was rewritten; eval/sets/v2.jsonl is unchanged since T007 (git diff empty), so nothing new to commit for it. The V-013 cases (HC-003, HC-008, HC-012) were read again against their quoted source lines and kept. Recorded as V-017 with the stub shares (chained 0.2500, wide 0.1000, information only) and the note that the chained share has no margin. `uv run python scripts/check_data.py` exit 0 (hard_cases=32); `uv run pytest -q` 932 passed; `make doccheck` exit 0. Embedding calls only, no chat call.",
     "parallel": 0,
     "phase": "Phase 6: US4 Results a reader can check",
     "requirements": [
@@ -1403,13 +1403,13 @@
       "FR-002",
       "SC-001"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261225-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": "US4",
-    "tests_command": "`uv run python scripts/check_data.py` exits 0; the two `--coverage-only` commands on the Azure index each print a share of at most 0.50; `uv run pytest -q` passes",
+    "tests_command": "uv run python scripts/check_data.py && PROVIDER=azure uv run hrbot eval --coverage-only --mode rag --set eval/sets/v2.jsonl --subset chained && PROVIDER=azure uv run hrbot eval --coverage-only --mode rag --set eval/sets/v2.jsonl --subset wide && uv run pytest -q",
     "title": "Measure coverage on the Azure index and rewrite hard cases until SC-001 holds in eval/sets/v2.jsonl",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-25T21:01:24Z"
   },
   {
     "blocked_reason": null,
@@ -1429,11 +1429,11 @@
     ],
     "run_key": null,
     "seq": 2,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US4",
     "tests_command": "`uv run python scripts/check_eval.py --subset chained --max-full-coverage 0.50 eval/reports/series/rag/run-01.json` exits 0 and the same with `--subset wide` exits 0; `jq -e '.n_runs == 5' eval/reports/series/rag/series.json` exits 0 and `jq -e '.n_runs == 5' eval/reports/series/agentic/series.json` exits 0; `git check-ignore -q eval/reports/series/rag/series.json` exits 1",
     "title": "Run the rag and agentic series on Azure",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-25T21:01:37Z"
   },
   {
     "blocked_reason": null,

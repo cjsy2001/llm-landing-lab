@@ -2640,6 +2640,198 @@
     "sha256": "f66bb1429ebfa09cbe5984f98c47cff025f5449175bc3dc44e0ea934b2095541"
   },
   {
+    "bytes": 19958,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-01.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "fc210d2db7265a069f32b60937e73762f5faca6e89e96815e92d39fee9c0fc05"
+  },
+  {
+    "bytes": 4282,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-01.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "9a3f21cfb2e9b9c168f02f51cab16c422973f05f9231370a662049b1c3605138"
+  },
+  {
+    "bytes": 19945,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-02.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "7112f95c631ab3b74bb4f2feafd6a7249f0de4578f965218144ba0b400eff462"
+  },
+  {
+    "bytes": 4275,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-02.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "c9d16f7cb97024e3b5a34219b2095371fa57d679f1caf568097a64b3455bb430"
+  },
+  {
+    "bytes": 19942,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-03.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "cb46c996366e85bbb8d31ffe0385ea3bbb79889e2d04549486fb13d3ac724faa"
+  },
+  {
+    "bytes": 4280,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-03.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "272af5373b7f13aace2f7f4e7376174f1d281dc03e6ad92e8e4f1287dda4dbed"
+  },
+  {
+    "bytes": 19914,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-04.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "2a1f35800ab5cd564e6dc50f9fa5dc6dfcbad69fe3a6b495b02566a23263ed45"
+  },
+  {
+    "bytes": 4275,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-04.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "bf2490aa01abee249f03a35c49185079b154d7dfac1b7c86a199b44bd6399067"
+  },
+  {
+    "bytes": 19907,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-05.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "4b391d1782006d35e30c73b77ee58e4b2e2ce5463b2348c75e0017bb51bed402"
+  },
+  {
+    "bytes": 4279,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/run-05.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "5247df1cfbe1d848fc6cb948b8b6a6d07d2775240419c6a70c6e50d0ef35b9c1"
+  },
+  {
+    "bytes": 16737,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/series.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "cacc274ee71ed07dac92de1d263841bcdfa6a776c4dc84431ce2ca1b8533052c"
+  },
+  {
+    "bytes": 1800,
+    "local_id": "T014",
+    "path": "eval/reports/series/agentic/series.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "c576f4c75d6dff6d83d2e86ee183af084c6b226a41960820c0127c9719a44577"
+  },
+  {
+    "bytes": 19941,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-01.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "121ed492f3a633e20b633dc61698a4ecdc91e58398d97175e80a8d1ca700bbe1"
+  },
+  {
+    "bytes": 4267,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-01.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "acfdc3d2a14b0d8bab4c1a7550f95e88623842b7c3fb3da29a78f9c5c34aaab5"
+  },
+  {
+    "bytes": 19947,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-02.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "2e530f57115bb2593c366e0c4f0ca4e1acb23434a107191f8bbd5a21fb5645c6"
+  },
+  {
+    "bytes": 4266,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-02.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "acac5ba0dcf1453fbcd6c516fade6bea4495468ef886b3056dae58360015f8bd"
+  },
+  {
+    "bytes": 19926,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-03.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "8b8dc30594c4176e198ea2ff67a544464d0b6839448bcf3dcfac11655806c179"
+  },
+  {
+    "bytes": 4267,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-03.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "183b777a7cbfb99b31c3291fdb61e20a7ecd855597ac2efbed13541f05ab2957"
+  },
+  {
+    "bytes": 19953,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-04.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "a56b4fb1a413571c394803412cbbef369e373d23319e7432607070f975d0664e"
+  },
+  {
+    "bytes": 4266,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-04.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "6e6e88de72bf725c911495f7e324a4b1be1254765749722da58551dbfb6bdffb"
+  },
+  {
+    "bytes": 19953,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-05.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "38b67620937638324d2952ae7421bf20f9cfefa43a2e3c18cfdd8e4f2d0c410c"
+  },
+  {
+    "bytes": 4266,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/run-05.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "2ed47787cd20e5a5b7b927176ac8098de204846d4dd02e599cacd7b90bd37042"
+  },
+  {
+    "bytes": 16832,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/series.json",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "73d13bce26a700b8a7479e25e486d259aa0555b1f357925587ae1b4f76169b04"
+  },
+  {
+    "bytes": 1787,
+    "local_id": "T014",
+    "path": "eval/reports/series/rag/series.md",
+    "recorded_at": "2026-12-25T22:04:23Z",
+    "seq": 2,
+    "sha256": "3d020be3d3f376144248e768eb36550ac5977d98a7a85dccba1cffd8b1a705b5"
+  },
+  {
     "bytes": 10836,
     "local_id": "T022",
     "path": "specs/002-eval-rigor/verification.md",

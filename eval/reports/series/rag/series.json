@@ -1,0 +1,779 @@
+{
+  "name": "rag",
+  "mode": "rag",
+  "provider": "azure",
+  "models": {
+    "chat": "chat",
+    "embed": "embed",
+    "judge": "chat"
+  },
+  "prompt_versions": {
+    "answer": "v1",
+    "judge": "v1",
+    "planner": null
+  },
+  "corpus_hash": "4e5264e119884b8c7bf4ad854e0e89a74de35b64e1e81ec5be10c8b4bb43bc26",
+  "eval_set": "v2",
+  "eval_set_sha256": "c6d5d52945d53a42c3cfc958f721cb9ecd25d269caf909ce4c56005f5fc29f87",
+  "git_sha": "41baab68f4363612b19155d76cbed623a8c830cd",
+  "params": {
+    "temperature": "default"
+  },
+  "n_runs": 5,
+  "runs": [
+    {
+      "file": "run-01.json",
+      "run_id": "2026-12-25T21-05-52Z-rag"
+    },
+    {
+      "file": "run-02.json",
+      "run_id": "2026-12-25T21-10-45Z-rag"
+    },
+    {
+      "file": "run-03.json",
+      "run_id": "2026-12-25T21-15-31Z-rag"
+    },
+    {
+      "file": "run-04.json",
+      "run_id": "2026-12-25T21-20-17Z-rag"
+    },
+    {
+      "file": "run-05.json",
+      "run_id": "2026-12-25T21-25-04Z-rag"
+    }
+  ],
+  "case_ids": [
+    "EC-001",
+    "EC-003",
+    "EC-005",
+    "EC-006",
+    "EC-007",
+    "EC-008",
+    "EC-009",
+    "EC-010",
+    "EC-011",
+    "EC-012",
+    "EC-013",
+    "EC-014",
+    "EC-015",
+    "EC-017",
+    "EC-018",
+    "EC-019",
+    "EC-021",
+    "EC-022",
+    "EC-024",
+    "EC-025",
+    "EC-026",
+    "EC-027",
+    "EC-028",
+    "EC-029",
+    "EC-030",
+    "EC-032",
+    "EC-033",
+    "EC-034",
+    "EC-036",
+    "EC-037",
+    "EC-038",
+    "EC-040",
+    "EC-041",
+    "EC-043",
+    "EC-044",
+    "EC-045",
+    "EC-046",
+    "EC-047",
+    "EC-048",
+    "EC-050",
+    "HC-001",
+    "HC-002",
+    "HC-003",
+    "HC-004",
+    "HC-005",
+    "HC-006",
+    "HC-007",
+    "HC-008",
+    "HC-009",
+    "HC-010",
+    "HC-011",
+    "HC-012",
+    "HC-013",
+    "HC-014",
+    "HC-015",
+    "HC-016",
+    "HC-017",
+    "HC-018",
+    "HC-019",
+    "HC-020",
+    "HC-021",
+    "HC-022",
+    "HC-023",
+    "HC-024",
+    "HC-025",
+    "HC-026",
+    "HC-027",
+    "HC-028",
+    "HC-029",
+    "HC-030",
+    "HC-031",
+    "HC-032"
+  ],
+  "subsets": {
+    "all": {
+      "retrieval_hit_rate": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "stdev": 0.0
+      },
+      "groundedness": {
+        "mean": 0.9717222222222223,
+        "min": 0.9656944444444444,
+        "max": 0.9808333333333334,
+        "stdev": 0.006132852738819823
+      },
+      "correctness": {
+        "mean": 0.7058703703703705,
+        "min": 0.6937500000000001,
+        "max": 0.715925925925926,
+        "stdev": 0.008316302040548394
+      },
+      "full_source_coverage": {
+        "mean": 0.7777777777777778,
+        "min": 0.7777777777777778,
+        "max": 0.7777777777777778,
+        "stdev": 0.0
+      },
+      "p95_latency_ms": {
+        "mean": 7176.4,
+        "min": 6594,
+        "max": 7535,
+        "stdev": 366.3049276217834
+      }
+    },
+    "single": {
+      "retrieval_hit_rate": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "stdev": 0.0
+      },
+      "groundedness": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "stdev": 0.0
+      },
+      "correctness": {
+        "mean": 0.91752,
+        "min": 0.9059999999999999,
+        "max": 0.932,
+        "stdev": 0.010359150544325593
+      },
+      "full_source_coverage": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "stdev": 0.0
+      },
+      "p95_latency_ms": {
+        "mean": 5397.8,
+        "min": 1789,
+        "max": 6802,
+        "stdev": 2055.6016637471375
+      }
+    },
+    "multi": {
+      "retrieval_hit_rate": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "stdev": 0.0
+      },
+      "groundedness": {
+        "mean": 0.9932000000000001,
+        "min": 0.9886666666666667,
+        "max": 0.9953333333333333,
+        "stdev": 0.002724375565560314
+      },
+      "correctness": {
+        "mean": 0.9241333333333334,
+        "min": 0.9046666666666667,
+        "max": 0.946,
+        "stdev": 0.01592621877422395
+      },
+      "full_source_coverage": {
+        "mean": 0.8666666666666668,
+        "min": 0.8666666666666667,
+        "max": 0.8666666666666667,
+        "stdev": 0.0
+      },
+      "p95_latency_ms": {
+        "mean": 7007.8,
+        "min": 5564,
+        "max": 7807,
+        "stdev": 933.3250773444373
+      }
+    },
+    "chained": {
+      "retrieval_hit_rate": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "stdev": 0.0
+      },
+      "groundedness": {
+        "mean": 0.9521666666666666,
+        "min": 0.9333333333333332,
+        "max": 0.98,
+        "stdev": 0.01903578501431217
+      },
+      "correctness": {
+        "mean": 0.5365,
+        "min": 0.5225000000000001,
+        "max": 0.5441666666666667,
+        "stdev": 0.00949049231833859
+      },
+      "full_source_coverage": {
+        "mean": 0.5,
+        "min": 0.5,
+        "max": 0.5,
+        "stdev": 0.0
+      },
+      "p95_latency_ms": {
+        "mean": 7393.6,
+        "min": 5350,
+        "max": 8171,
+        "stdev": 1169.4747966501886
+      }
+    },
+    "wide": {
+      "retrieval_hit_rate": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "stdev": 0.0
+      },
+      "groundedness": {
+        "mean": 0.9385999999999999,
+        "min": 0.907,
+        "max": 0.97,
+        "stdev": 0.02804104135013535
+      },
+      "correctness": {
+        "mean": 0.5500666666666667,
+        "min": 0.532,
+        "max": 0.5616666666666666,
+        "stdev": 0.010990905331227254
+      },
+      "full_source_coverage": {
+        "mean": 0.3,
+        "min": 0.3,
+        "max": 0.3,
+        "stdev": 0.0
+      },
+      "p95_latency_ms": {
+        "mean": 7112.4,
+        "min": 6106,
+        "max": 8064,
+        "stdev": 806.0823779242417
+      }
+    },
+    "personal": {
+      "retrieval_hit_rate": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "stdev": 0.0
+      },
+      "groundedness": {
+        "mean": 0.9254000000000001,
+        "min": 0.868,
+        "max": 0.975,
+        "stdev": 0.042805373494457434
+      },
+      "correctness": {
+        "mean": 0.2084,
+        "min": 0.16,
+        "max": 0.262,
+        "stdev": 0.05072277594927155
+      },
+      "full_source_coverage": {
+        "mean": 0.9,
+        "min": 0.9,
+        "max": 0.9,
+        "stdev": 0.0
+      },
+      "p95_latency_ms": {
+        "mean": 7380.4,
+        "min": 6267,
+        "max": 8306,
+        "stdev": 936.4364901049083
+      }
+    },
+    "headline": {
+      "retrieval_hit_rate": {
+        "mean": 1.0,
+        "min": 1.0,
+        "max": 1.0,
+        "stdev": 0.0
+      },
+      "groundedness": {
+        "mean": 0.9460000000000001,
+        "min": 0.9213636363636364,
+        "max": 0.9686363636363636,
+        "stdev": 0.020490876825012886
+      },
+      "correctness": {
+        "mean": 0.5426666666666666,
+        "min": 0.535,
+        "max": 0.5507575757575758,
+        "stdev": 0.0067756247615324006
+      },
+      "full_source_coverage": {
+        "mean": 0.40909090909090906,
+        "min": 0.4090909090909091,
+        "max": 0.4090909090909091,
+        "stdev": 0.0
+      },
+      "p95_latency_ms": {
+        "mean": 6925.6,
+        "min": 5350,
+        "max": 8064,
+        "stdev": 1069.6760257199373
+      }
+    }
+  },
+  "cases": {
+    "EC-001": {
+      "kind": "single",
+      "correctness": 0.82,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-003": {
+      "kind": "single",
+      "correctness": 0.9800000000000001,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-005": {
+      "kind": "single",
+      "correctness": 0.73,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-006": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-007": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-008": {
+      "kind": "single",
+      "correctness": 0.9400000000000001,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-009": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-010": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-011": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-012": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-013": {
+      "kind": "single",
+      "correctness": 0.6,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-014": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-015": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-017": {
+      "kind": "single",
+      "correctness": 0.942,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-018": {
+      "kind": "single",
+      "correctness": 0.734,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-019": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-021": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-022": {
+      "kind": "single",
+      "correctness": 0.9,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-024": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-025": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-026": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-027": {
+      "kind": "single",
+      "correctness": 0.732,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-028": {
+      "kind": "single",
+      "correctness": 0.5599999999999999,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-029": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-030": {
+      "kind": "single",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-032": {
+      "kind": "multi",
+      "correctness": 0.99,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-033": {
+      "kind": "multi",
+      "correctness": 0.7,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-034": {
+      "kind": "multi",
+      "correctness": 0.54,
+      "groundedness": 0.976,
+      "full_coverage": false
+    },
+    "EC-036": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-037": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-038": {
+      "kind": "multi",
+      "correctness": 0.9800000000000001,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-040": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-041": {
+      "kind": "multi",
+      "correctness": 0.6519999999999999,
+      "groundedness": 0.922,
+      "full_coverage": false
+    },
+    "EC-043": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-044": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-045": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-046": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-047": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-048": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "EC-050": {
+      "kind": "multi",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "HC-001": {
+      "kind": "chained",
+      "correctness": 0.742,
+      "groundedness": 0.992,
+      "full_coverage": true
+    },
+    "HC-002": {
+      "kind": "chained",
+      "correctness": 0.08,
+      "groundedness": 0.99,
+      "full_coverage": false
+    },
+    "HC-003": {
+      "kind": "chained",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "HC-004": {
+      "kind": "chained",
+      "correctness": 0.14,
+      "groundedness": 0.658,
+      "full_coverage": false
+    },
+    "HC-005": {
+      "kind": "chained",
+      "correctness": 0.906,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "HC-006": {
+      "kind": "chained",
+      "correctness": 0.44400000000000006,
+      "groundedness": 0.984,
+      "full_coverage": true
+    },
+    "HC-007": {
+      "kind": "chained",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "HC-008": {
+      "kind": "chained",
+      "correctness": 0.496,
+      "groundedness": 0.994,
+      "full_coverage": false
+    },
+    "HC-009": {
+      "kind": "chained",
+      "correctness": 0.5660000000000001,
+      "groundedness": 0.9480000000000001,
+      "full_coverage": false
+    },
+    "HC-010": {
+      "kind": "chained",
+      "correctness": 0.086,
+      "groundedness": 0.992,
+      "full_coverage": false
+    },
+    "HC-011": {
+      "kind": "chained",
+      "correctness": 0.296,
+      "groundedness": 0.9380000000000001,
+      "full_coverage": false
+    },
+    "HC-012": {
+      "kind": "chained",
+      "correctness": 0.682,
+      "groundedness": 0.93,
+      "full_coverage": true
+    },
+    "HC-013": {
+      "kind": "wide",
+      "correctness": 0.0,
+      "groundedness": 1.0,
+      "full_coverage": false
+    },
+    "HC-014": {
+      "kind": "wide",
+      "correctness": 0.12000000000000002,
+      "groundedness": 0.874,
+      "full_coverage": false
+    },
+    "HC-015": {
+      "kind": "wide",
+      "correctness": 0.698,
+      "groundedness": 0.9560000000000001,
+      "full_coverage": false
+    },
+    "HC-016": {
+      "kind": "wide",
+      "correctness": 0.0,
+      "groundedness": 1.0,
+      "full_coverage": false
+    },
+    "HC-017": {
+      "kind": "wide",
+      "correctness": 0.9800000000000001,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "HC-018": {
+      "kind": "wide",
+      "correctness": 0.6726666666666666,
+      "groundedness": 0.9259999999999999,
+      "full_coverage": false
+    },
+    "HC-019": {
+      "kind": "wide",
+      "correctness": 0.7,
+      "groundedness": 0.73,
+      "full_coverage": false
+    },
+    "HC-020": {
+      "kind": "wide",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "HC-021": {
+      "kind": "wide",
+      "correctness": 0.32999999999999996,
+      "groundedness": 0.9,
+      "full_coverage": false
+    },
+    "HC-022": {
+      "kind": "wide",
+      "correctness": 1.0,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "HC-023": {
+      "kind": "personal",
+      "correctness": 0.164,
+      "groundedness": 0.966,
+      "full_coverage": true
+    },
+    "HC-024": {
+      "kind": "personal",
+      "correctness": 0.14,
+      "groundedness": 1.0,
+      "full_coverage": true
+    },
+    "HC-025": {
+      "kind": "personal",
+      "correctness": 0.36,
+      "groundedness": 0.986,
+      "full_coverage": true
+    },
+    "HC-026": {
+      "kind": "personal",
+      "correctness": 0.32,
+      "groundedness": 0.97,
+      "full_coverage": true
+    },
+    "HC-027": {
+      "kind": "personal",
+      "correctness": 0.36,
+      "groundedness": 0.5599999999999999,
+      "full_coverage": true
+    },
+    "HC-028": {
+      "kind": "personal",
+      "correctness": 0.04,
+      "groundedness": 0.99,
+      "full_coverage": true
+    },
+    "HC-029": {
+      "kind": "personal",
+      "correctness": 0.26,
+      "groundedness": 0.9800000000000001,
+      "full_coverage": true
+    },
+    "HC-030": {
+      "kind": "personal",
+      "correctness": 0.22000000000000003,
+      "groundedness": 0.9460000000000001,
+      "full_coverage": false
+    },
+    "HC-031": {
+      "kind": "personal",
+      "correctness": 0.1,
+      "groundedness": 0.8640000000000001,
+      "full_coverage": true
+    },
+    "HC-032": {
+      "kind": "personal",
+      "correctness": 0.12000000000000002,
+      "groundedness": 0.992,
+      "full_coverage": true
+    }
+  }
+}

@@ -397,3 +397,5 @@
 {"at":"2026-12-26T21:58:04Z","id":397,"kind":"decision","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-046: Bootstrap assigns the existing callers first, then switches assignment on"}
 {"at":"2026-12-26T21:58:08Z","id":398,"kind":"decision","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-047: Browser tests use Playwright for Python behind the marker ui, in their own CI job"}
 {"at":"2026-12-26T21:59:24Z","id":399,"kind":"lifecycle","run_key":"lifecycle-003-20261226-1","seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"plan complete → next: tasks"}
+{"at":"2026-12-26T22:09:21Z","id":400,"kind":"import","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"tasks.md imported: 25 created, 0 updated, 0 missing from file"}
+{"at":"2026-12-26T22:09:25Z","id":401,"kind":"lifecycle","run_key":"lifecycle-003-20261226-1","seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"tasks complete → next: analyze (session gate set)"}

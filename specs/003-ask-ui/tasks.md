@@ -30,7 +30,7 @@
 
 ## Phase 1: Setup
 
-- [ ] T001 Create specs/003-ask-ui/verification.md (SC-006, SC-011) {haiku/low}
+- [X] T001 Create specs/003-ask-ui/verification.md (SC-006, SC-011) {haiku/low}
   - objective: a place for facts found during the tasks, the checks V1 to V4, SC-006, SC-011 and the outcome of every assumption A-101 to A-110
   - plan: write verification.md with a table (id, task, status, date, source, result) and one row each for A-101 to A-110, V1 to V4, SC-006, SC-011a (the setting reads back `true`) and SC-011b (an unassigned account is refused), 17 rows, each with the status cell `| open |`; a line above the table lists the five status values of the tasks header; no id, host name or tenant value in it
   - tests: `grep -c '| open |' specs/003-ask-ui/verification.md` prints 17; `grep -Ec '^\| (A-1(0[1-9]|10)|V[1-4]|SC-006|SC-011[ab]) ' specs/003-ask-ui/verification.md` prints 17

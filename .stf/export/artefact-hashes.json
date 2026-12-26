@@ -3110,5 +3110,13 @@
     "recorded_at": "2026-12-25T21:01:24Z",
     "seq": 2,
     "sha256": "32b39c66e4c1ee5fe292007c48592966edfd1d5ba456363816e16c9fd51229bc"
+  },
+  {
+    "bytes": 2931,
+    "local_id": "T001",
+    "path": "specs/003-ask-ui/verification.md",
+    "recorded_at": "2026-12-26T22:46:26Z",
+    "seq": 3,
+    "sha256": "6a6d96bd994ca01b4a0411bec29172864ffd168dbda7d1fd14264d8bafa510c3"
   }
 ]

@@ -426,3 +426,5 @@
 {"at":"2026-12-26T22:44:56Z","id":426,"kind":"handoff","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"H-036 picked up"}
 {"at":"2026-12-26T22:45:43Z","id":427,"kind":"import","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"tasks.md imported: 0 created, 4 updated, 0 missing from file"}
 {"at":"2026-12-26T22:45:55Z","id":428,"kind":"run","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"run opened: implement-003-20261226-1"}
+{"at":"2026-12-26T22:46:21Z","id":429,"kind":"task","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T001: pending → in_progress"}
+{"at":"2026-12-26T22:46:26Z","id":430,"kind":"task","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T001 done (1 artefact(s) hashed)"}

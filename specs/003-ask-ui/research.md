@@ -6,6 +6,9 @@
 > Facts come from this repository's code (read on 2026-12-26 at commit 88d02ff), or from a cited page read on
 > 2026-12-26. A quote is the page's own text. What a page does not state is listed under Assumptions with
 > the task that checks it. Nothing here was run against Azure.
+>
+> Amended on 2026-12-26 after the first analysis (`analysis/cross-artifact-analysis-2026-12-26.md`):
+> R-01 (D-050), R-03 (sign-out, A-110), R-04 (read-back, SC-011), R-05 (D-049), R-08 (D-048).
 
 ## R-01 What exists today <!-- Source: spec.md#Overview, spec.md#A-001 -->
 
@@ -36,7 +39,8 @@
   through `redact`). It holds no passage text. The tool result is the caller's own leave balance.
 
 **Consequence for A-005.** The trace has no passage text and no data about another person. It can hold
-the caller's own leave balance, in the redacted form. The page shows it as text like every other value.
+the caller's own leave balance, in the redacted form. The page shows the tool name, the tool arguments
+and that redacted result to the caller, as text like every other value (D-050).
 
 ## R-02 Serving the page from the app <!-- Source: spec.md#FR-005, spec.md#NFR-007, D-039 -->
 
@@ -105,10 +109,15 @@ frontend, use app.frontend() instead"; that API was not read, so it is not used.
    `/.auth/login/aad?post_login_redirect_uri=/`. A marker in `sessionStorage` (a flag, never a token)
    stops a second automatic redirect in the same tab; the page then shows a "Sign in" link and a
    message instead. On `403` it shows "this account may not use the assistant".
+   On Azure the `204` carries the response header `X-HRBot-Auth: platform`; locally it does not. The
+   header holds no data about the caller. The page shows "Sign out" when it sees the header, so a
+   second tab with a valid session shows it too; the marker only stops the redirect loop.
 4. `scripts/bootstrap.sh` enables ID-token issuance on the app registration and sets the web redirect
    URI to `https://<host name of the container app>/.auth/login/aad/callback`. The host name is read
    with `az` at run time and never written to a file. No client secret is created (D-040).
-5. A "Sign out" link goes to `/.auth/logout`.
+5. A "Sign out" link goes to `/.auth/logout`, a fixed address in the page, never a value from a
+   response. Where the platform sends the browser after sign-out is not stated on the pages read
+   (A-110).
 
 **What must be checked on the deployment (A-004 of the spec), in the US2 phase, with the owner.**
 
@@ -168,6 +177,8 @@ assertion" (Entra provider page, App Service). The Container Apps reference list
    `ASK_UI_USERS` (space-separated, given on the command line, never committed). An assignment that
    exists is skipped.
 2. Only then set `appRoleAssignmentRequired=true` with `az ad sp update --id <app id> --set`.
+3. Read the setting back with `az ad sp show --id <app id> --query appRoleAssignmentRequired` and print
+   the value (SC-011a).
 The order means the two existing callers are assigned before the restriction starts. The step prints
 no object id. `--dry-run` prints the commands with placeholders, as the script does today.
 
@@ -184,6 +195,9 @@ no object id. `--dry-run` prints the commands with placeholders, as the script d
   secret. That is enforced by the platform too, but by Container Apps, not by Entra ID, so it changes
   D-041 and the owner decides.
 - Rollback is one command: `--set appRoleAssignmentRequired=false`. It is in the chapter.
+- The owner's own sign-in does not prove the restriction, because it does not apply to a Global
+  Administrator (quote above). The proof is the read-back of the setting and, when a second account
+  exists, a refused sign-in by an unassigned account (SC-011).
 
 **Alternatives.** Group assignment (needs Entra ID P1 or P2; the tenant's edition is unknown). A check
 of the object id in the app (FR-015 says the platform enforces it).
@@ -207,19 +221,25 @@ forged from another site. Bearer-token callers never had this exposure.
   known browser and has no approved `Origin`
   ([overview](https://learn.microsoft.com/en-us/azure/app-service/overview-authentication-authorization), "Mitigation of cross-site request forgery").
   The Container Apps pages do not state this, so it is not relied on.
+- The default host of a container app is under `azurecontainerapps.io`. That name is not in the public
+  suffix list: on 2026-12-26 `curl -sS https://publicsuffix.org/list/public_suffix_list.dat | grep -c
+  azurecontainerapps` printed 0, while the same file lists `azurewebsites.net`. A page on any other
+  container app is therefore `same-site` to this app, not `cross-site`.
 
 **Decision.** Three layers, all in the app and all tested:
 1. The JSON content type stays required (FastAPI default); a test pins it, so that a later
    `strict_content_type=False` fails CI.
-2. `POST /v1/ask` answers `403` when the request has `Sec-Fetch-Site: cross-site`. A caller without
-   the header (`curl`, the smoke check, the eval) is not affected, so the contract for existing callers
-   does not change.
+2. `POST /v1/ask` answers `403` when the request has a `Sec-Fetch-Site` header whose value is not
+   `same-origin` or `none`; `cross-site` and `same-site` are both refused (D-049, which supersedes
+   D-045). A caller without the header (`curl`, the smoke check, the eval) is not affected, so the
+   contract for existing callers does not change.
 3. The app sets no CORS headers, so another origin cannot read a response or send JSON with
    credentials after a preflight.
 
 **Alternatives.** A CSRF token in the page (state on the server, more code, and the header check
 already covers browsers since 2023). `SameSite` on the session cookie (set by the platform; its value
-is not stated on the pages read).
+is not stated on the pages read, and it would not stop a `same-site` page). Refusing `cross-site` only
+(ALT-055): it lets a page on another container app through this layer.
 
 ## R-06 Browser-side controls <!-- Source: spec.md#FR-011, spec.md#FR-012, spec.md#FR-013, spec.md#NFR-006 -->
 
@@ -299,7 +319,8 @@ package: it is the fallback if the package cannot run against the page's content
   uncompressed. The number is written in the chapter from the test's output.
 - Deployment is the existing `deploy` workflow: the files are in the wheel, the auth config change is in
   `infra/app/main.tf`, and `scripts/smoke.sh` gains two checks. The app registration change is in
-  `scripts/bootstrap.sh`, which the owner runs once before the merge that deploys the auth change.
+  `scripts/bootstrap.sh`, which the owner runs once after the merge that deploys the auth change, when
+  its smoke check has passed (D-048). Until then the page loads but Entra ID refuses the sign-in.
 
 ## Decisions recorded in the plane
 
@@ -307,9 +328,12 @@ package: it is the fallback if the package cannot run against the page's content
 |---|---|---|
 | D-043 | The page's files are in the package and served at `/` and `/ui/`; those exact paths are excluded from the built-in authentication and `Return401` stays | R-02, R-03 |
 | D-044 | `GET /v1/session` (204 or 401) tells the page whether to send the browser to `/.auth/login/aad` | R-03 |
-| D-045 | Cross-site requests: JSON content type required, `Sec-Fetch-Site: cross-site` refused on `POST /v1/ask`, no CORS | R-05 |
+| D-045 | Superseded by D-049. Was: `Sec-Fetch-Site: cross-site` refused on `POST /v1/ask` | R-05 |
 | D-046 | `scripts/bootstrap.sh` assigns the existing callers first and then switches assignment on | R-04 |
 | D-047 | Browser tests with Playwright for Python behind the marker `ui`, in their own CI job; accessibility with axe | R-07 |
+| D-048 | The auth change merges and deploys first; the owner runs the bootstrap step after it | R-08 |
+| D-049 | Cross-site requests: JSON content type required; `POST /v1/ask` accepts only `Sec-Fetch-Site: same-origin`, `none` or no header; no CORS | R-05 |
+| D-050 | The trace view shows tool arguments and the redacted tool result | R-01 |
 
 ## Assumptions
 
@@ -333,3 +357,6 @@ New, numbered from A-101 so that they cannot be confused with the spec's:
 - **A-108** The Entra ID changes have no cost.
 - **A-109** axe reports an `impact` of `minor`, `moderate`, `serious` or `critical` for each finding.
   Checked by the accessibility task from a real result.
+- **A-110** After `/.auth/logout` the platform returns the browser to a page from which the user can
+  reach `/` again. Checked with the owner in the US2 phase; the outcome is recorded, and no fallback is
+  needed, because the page works whichever address the platform picks.

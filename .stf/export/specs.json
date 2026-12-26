@@ -70,16 +70,35 @@
     "updated_at": "2026-12-23T21:24:10Z"
   },
   {
-    "artefacts": {},
+    "artefacts": {
+      "clarify": {
+        "specs/003-ask-ui/spec.md": "5f5129d59f20b72263c149d3ab8ff919eb1ee14a5a2613b0d67592ddef77b768"
+      },
+      "plan": {
+        "specs/003-ask-ui/plan.md": "7074b9da84fdbf8b5f503c4d7b0c76886ff6b8713250cb4c698ab5d0193748e1",
+        "specs/003-ask-ui/research.md": "e8bc40debd93b5a73b0009255bbd59e3805af156da109136c14255b9ba88109f"
+      },
+      "specify": {
+        "specs/003-ask-ui/spec.md": "5f5129d59f20b72263c149d3ab8ff919eb1ee14a5a2613b0d67592ddef77b768"
+      },
+      "tasks": {
+        "specs/003-ask-ui/tasks.md": "ebf76a1b090f7dbeb1475e09bb8ee4c467dda183b80568504f1a708606309eda"
+      }
+    },
     "created_at": "2026-12-23T16:02:10Z",
-    "gate": null,
+    "gate": {
+      "reason": "analyze needs fresh eyes",
+      "runKey": "lifecycle-003-20261226-2",
+      "sessionId": "b218a093-7c28-4dd0-be63-8298438a84a5",
+      "setAt": "2026-12-26T22:30:28Z"
+    },
     "health": null,
     "moved": null,
-    "phase": "specify",
+    "phase": "analyze",
     "seq": 3,
     "slug": "ask-ui",
     "summary": "A browser page for the HR assistant of spec 001: Entra sign-in, a question box, the answer with its citations and refusal messages, the rag/agentic switch and the step trace. Covers browser sign-in and its app registration, where the page is hosted, safe rendering of answers and passages, and a content security policy. Starts after spec 002 (eval rigor).",
     "title": "Ask UI: a web page for employees to ask the HR assistant",
-    "updated_at": "2026-12-26T22:17:52Z"
+    "updated_at": "2026-12-26T22:30:28Z"
   }
 ]

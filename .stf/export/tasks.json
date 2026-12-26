@@ -1608,24 +1608,25 @@
     "blocked_reason": null,
     "completed_at": null,
     "effort": "low",
-    "execution_plan": "write verification.md with an empty table (id, task, status, date, source, result) and one row per assumption A-101 to A-109 and per check V1 to V4 with status `open`; no id, host name or tenant value in it",
+    "execution_plan": "write verification.md with a table (id, task, status, date, source, result) and one row each for A-101 to A-110, V1 to V4, SC-006, SC-011a (the setting reads back `true`) and SC-011b (an unassigned account is refused), 17 rows, each with the status cell `| open |`; a line above the table lists the five status values of the tasks header; no id, host name or tenant value in it",
     "local_id": "T001",
     "model_tier": "haiku",
-    "objective": "a place for facts found during the tasks, the checks V1 to V4 and the outcome of every assumption A-101 to A-109",
+    "objective": "a place for facts found during the tasks, the checks V1 to V4, SC-006, SC-011 and the outcome of every assumption A-101 to A-110",
     "ordinal": 1,
     "output": null,
     "parallel": 0,
     "phase": "Phase 1: Setup",
     "requirements": [
-      "SC-006"
+      "SC-006",
+      "SC-011"
     ],
     "run_key": null,
     "seq": 3,
     "status": "pending",
     "story": null,
-    "tests_command": "`test -f specs/003-ask-ui/verification.md && grep -c 'A-10[1-9]' specs/003-ask-ui/verification.md` prints at least 9",
+    "tests_command": "`grep -c '| open |' specs/003-ask-ui/verification.md` prints 17; `grep -Ec '^\\| (A-1(0[1-9]|10)|V[1-4]|SC-006|SC-011[ab]) ' specs/003-ask-ui/verification.md` prints 17",
     "title": "Create specs/003-ask-ui/verification.md",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
@@ -1646,9 +1647,9 @@
     "seq": 3,
     "status": "pending",
     "story": null,
-    "tests_command": "`make test-ui` passes with 1 test; `uv run pytest -q` passes and collects no test of tests/ui; `uv run ruff check --no-cache . && uv run mypy` pass; `uv lock --check` exits 0",
+    "tests_command": "`make test-ui` passes with 1 test; `uv run pytest -q` passes and runs no test of tests/ui (they are deselected); `uv run ruff check --no-cache . && uv run mypy` pass; `uv lock --check` exits 0",
     "title": "Add the browser test tooling and the fixture server in pyproject.toml, uv.lock, Makefile and tests/ui/conftest.py",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
@@ -1678,10 +1679,10 @@
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "tests with the app's test client: `GET /` is 200 `text/html`; `GET /ui/app.js` and `/ui/app.css` are 200; `/ui/../` and a symlink are not served; `/` and `/ui/*` carry exactly the content security policy of plan.md, with no `unsafe-inline` and no `unsafe-eval`, and `Cache-Control: no-cache`; every response (also `/healthz`, `/v1/ask`, a 404) carries `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`; `/docs` carries no content security policy; `STATIC_PATHS` equals `/` plus `/ui/<file>` for every file in src/hrbot/ui/static except index.html; `GET /v1/session` is 204 with an empty body locally, 401 with `ENV=azure` and no principal header, 204 with a valid header; `POST /v1/ask` with `Sec-Fetch-Site: cross-site` is 403 before the principal is read, and with `same-origin`, `none` or no header behaves as before; a JSON body sent as `text/plain` is not accepted (pins FastAPI's strict content type); no response has an `Access-Control-Allow-Origin` header; the existing tests of `/v1/ask` and `/healthz` stay unchanged",
+    "execution_plan": "tests with the app's test client: `GET /` is 200 `text/html`; `GET /ui/app.js` and `/ui/app.css` are 200; `/ui/../` and a symlink are not served; `/` and `/ui/*` carry exactly the content security policy of plan.md, with no `unsafe-inline` and no `unsafe-eval`, and `Cache-Control: no-cache`; every response (also `/healthz`, `/v1/ask`, a 404) carries `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`; `/docs` carries no content security policy; `STATIC_PATHS` equals `/` plus `/ui/<file>` for every file in src/hrbot/ui/static except index.html; `GET /v1/session` is 204 with an empty body and no `X-HRBot-Auth` header locally, 401 with `ENV=azure` and no principal header, 204 with `X-HRBot-Auth: platform` and an empty body with `ENV=azure` and a valid header; `POST /v1/ask` with `Sec-Fetch-Site: cross-site`, `same-site` or any other unknown value is 403 before the principal is read, and with `same-origin`, `none` or no header behaves as before; a JSON body sent as `text/plain` is not accepted (pins FastAPI's strict content type); no response has an `Access-Control-Allow-Origin` header; the existing tests of `/v1/ask` and `/healthz` stay unchanged",
     "local_id": "T004",
     "model_tier": "sonnet",
-    "objective": "fix the behaviour of plan.md § Response headers and research.md R-03 and R-05 before the code exists",
+    "objective": "fix the behaviour of plan.md § Response headers and research.md R-03 and R-05 before the code exists (D-044, D-049)",
     "ordinal": 4,
     "output": null,
     "parallel": 0,
@@ -1690,6 +1691,8 @@
       "FR-004",
       "FR-005",
       "FR-012",
+      "FR-017",
+      "FR-018",
       "NFR-001",
       "NFR-004",
       "SC-004"
@@ -1699,17 +1702,17 @@
     "status": "pending",
     "story": null,
     "tests_command": "`uv run pytest tests/unit/test_ui_routes.py tests/integration/test_ui_api.py -q` fails on the new tests only, apart from the content-type test, which may already pass",
-    "title": "Write tests for the page routes, the response headers, the session route and the cross-site refusal in tests/unit/test_ui_routes.py and tests/integration/test_ui_api.py",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "title": "Write tests for the page routes, the response headers, the session route and the fetch-site allow-list in tests/unit/test_ui_routes.py and tests/integration/test_ui_api.py",
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
     "completed_at": null,
     "effort": "high",
-    "execution_plan": "src/hrbot/ui/__init__.py; routes.py with `STATIC_DIR`, `STATIC_PATHS`, the header constants and `mount_ui(app)` (`GET /` returns index.html, `/ui` is `StaticFiles(directory=STATIC_DIR)` without symlinks); index.html, app.js, app.css as a skeleton with a title, a `main` element and no inline script or style; in app.py call `mount_ui`, add `GET /v1/session` using `resolve_principal`, set the headers in the existing middleware, and check `Sec-Fetch-Site` first in `ask`; `AskRequest`, `AskResponse` and `/healthz` are not changed",
+    "execution_plan": "src/hrbot/ui/__init__.py; routes.py with `STATIC_DIR`, `STATIC_PATHS`, the header constants and `mount_ui(app)` (`GET /` returns index.html, `/ui` is `StaticFiles(directory=STATIC_DIR)` without symlinks); index.html, app.js, app.css as a skeleton with a title, a `main` element and no inline script or style; in app.py call `mount_ui`, add `GET /v1/session` using `resolve_principal` (204, with `X-HRBot-Auth: platform` when `ENV=azure`), set the headers in the existing middleware, and check `Sec-Fetch-Site` first in `ask` against the allow-list `same-origin`, `none` or absent; `AskRequest`, `AskResponse` and `/healthz` are not changed",
     "local_id": "T005",
     "model_tier": "sonnet",
-    "objective": "the app serves a page skeleton with the security headers, and `POST /v1/ask` refuses a cross-site browser request (D-043, D-044, D-045)",
+    "objective": "the app serves a page skeleton with the security headers, and `POST /v1/ask` refuses a browser request from another origin, a same-site one included (D-043, D-044, D-049)",
     "ordinal": 5,
     "output": null,
     "parallel": 0,
@@ -1718,6 +1721,8 @@
       "FR-004",
       "FR-005",
       "FR-012",
+      "FR-017",
+      "FR-018",
       "NFR-001",
       "NFR-004"
     ],
@@ -1726,8 +1731,8 @@
     "status": "pending",
     "story": null,
     "tests_command": "`uv run pytest -q` passes; `uv run ruff check --no-cache . && uv run mypy` pass; `make smoke-local` prints `smoke-local: ok`",
-    "title": "Implement the page routes, headers, session route and cross-site refusal in src/hrbot/ui/routes.py and src/hrbot/api/app.py, with skeleton files in src/hrbot/ui/static",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "title": "Implement the page routes, headers, session route and fetch-site allow-list in src/hrbot/ui/routes.py and src/hrbot/api/app.py, with skeleton files in src/hrbot/ui/static",
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
@@ -1840,7 +1845,7 @@
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "`ui` tests with `page.route`: `GET /v1/session` 401 makes the browser go to `/.auth/login/aad?post_login_redirect_uri=/` (the route answers a stub page) exactly once; with the marker set a second 401 shows a \"Sign in\" link and a message and does not navigate; 403 shows the \"may not use\" message; 204 shows the form and, with the marker set, a \"Sign out\" link to `/.auth/logout`; a 401 from `POST /v1/ask` clears the marker and shows \"Sign in\"; `sessionStorage` holds only the marker. Plan checks: `excludedPaths` equals `/healthz` plus `STATIC_PATHS`, `unauthenticatedClientAction` is `Return401`, `allowedApplications` is unchanged, no `clientSecretSettingName`; a fixture with a missing page path and one with an extra path fail",
+    "execution_plan": "`ui` tests with `page.route`: `GET /v1/session` 401 makes the browser go to `/.auth/login/aad?post_login_redirect_uri=/` (the route answers a stub page) exactly once; with the marker set a second 401 shows a \"Sign in\" link and a message and does not navigate; 403 shows the \"may not use\" message; 204 with `X-HRBot-Auth: platform` shows the form and a \"Sign out\" link to `/.auth/logout`, also when the marker is not set (a second tab); 204 without the header shows the form and no \"Sign out\"; a 401 from `POST /v1/ask` clears the marker and shows \"Sign in\"; `sessionStorage` holds only the marker. Plan checks: `excludedPaths` equals `/healthz` plus `STATIC_PATHS`, `unauthenticatedClientAction` is `Return401`, `allowedApplications` is unchanged, no `clientSecretSettingName`; a fixture with a missing page path and one with an extra path fail",
     "local_id": "T010",
     "model_tier": "sonnet",
     "objective": "fix the page's behaviour on 401 and 403, and that the auth config excludes exactly the page's paths with `Return401` kept (D-043, D-044)",
@@ -1851,7 +1856,9 @@
     "requirements": [
       "FR-003",
       "FR-004",
-      "FR-005"
+      "FR-005",
+      "FR-007",
+      "FR-017"
     ],
     "run_key": null,
     "seq": 3,
@@ -1859,7 +1866,7 @@
     "story": "US2",
     "tests_command": "`make test-ui` and `uv run pytest tests/iac -q` fail on the new tests only",
     "title": "Write tests for the sign-in flow and the excluded paths in tests/ui/test_signin.py, tests/iac/plan_checks.py and tests/iac/fixtures",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
@@ -1876,7 +1883,9 @@
     "requirements": [
       "FR-003",
       "FR-004",
-      "FR-005"
+      "FR-005",
+      "FR-007",
+      "FR-017"
     ],
     "run_key": null,
     "seq": 3,
@@ -1884,13 +1893,13 @@
     "story": "US2",
     "tests_command": "`make test-ui` passes; `uv run pytest tests/iac -q` passes; `terraform -chdir=infra/app fmt -check` and `make tf-init TF_ROOT=app TF_BACKEND=false && terraform -chdir=infra/app validate` exit 0; `make ui-check` prints `check-ui: ok`",
     "title": "Implement the sign-in flow in src/hrbot/ui/static/app.js and the excluded paths in infra/app/main.tf",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
     "completed_at": null,
     "effort": "high",
-    "execution_plan": "a new numbered section after the service principal exists, idempotent and covered by `--dry-run`: read the container app's host name with `az` (skip the redirect URI with a notice when the app is not deployed yet); `az ad app update --enable-id-token-issuance true --web-redirect-uris https://<host>/.auth/login/aad/callback`; assign the default app role (the all-zero id) on the API's service principal through `POST /servicePrincipals/{id}/appRoleAssignedTo` to the signed-in user, the deploy identity's principal and each object id in `ASK_UI_USERS`, skipping an existing assignment; only after every assignment succeeded `az ad sp update --id <app id> --set appRoleAssignmentRequired=true`; print the rollback command; print no object id, host name or tenant value, and write none to a file; no client secret is created; update the header comment and the usage text",
+    "execution_plan": "a new numbered section after the service principal exists, idempotent and covered by `--dry-run`: read the container app's host name with `az` (skip the redirect URI with a notice when the app is not deployed yet); `az ad app update --enable-id-token-issuance true --web-redirect-uris https://<host>/.auth/login/aad/callback`; assign the default app role (the all-zero id) on the API's service principal through `POST /servicePrincipals/{id}/appRoleAssignedTo` to the signed-in user, the deploy identity's principal and each object id in `ASK_UI_USERS`, skipping an existing assignment; only after every assignment succeeded `az ad sp update --id <app id> --set appRoleAssignmentRequired=true`, then read it back with `az ad sp show --id <app id> --query appRoleAssignmentRequired -o tsv` and print `assignment required: <value>`; print the rollback command (`--set appRoleAssignmentRequired=false`); print no object id, host name or tenant value, and write none to a file; no client secret is created; update the header comment and the usage text",
     "local_id": "T012",
     "model_tier": "opus",
     "objective": "the app registration can sign a browser in without a client secret, and only assigned users and the two existing callers get a token (D-040, D-041, D-046)",
@@ -1902,15 +1911,16 @@
       "FR-003",
       "FR-015",
       "NFR-001",
-      "NFR-002"
+      "NFR-002",
+      "SC-011"
     ],
     "run_key": null,
     "seq": 3,
     "status": "pending",
     "story": "US2",
-    "tests_command": "`make shellcheck` exits 0; `bash scripts/bootstrap.sh --dry-run` exits 0, and in its output the line with `appRoleAssignmentRequired=true` comes after every `appRoleAssignedTo` line; `bash scripts/bootstrap.sh --dry-run | grep -Ec '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'` counts only the all-zero role id and ids listed in infra/public-ids.txt; `make gitleaks` finds no leak",
+    "tests_command": "`make shellcheck` exits 0; `bash scripts/bootstrap.sh --dry-run --no-budget` exits 0; `bash scripts/bootstrap.sh --dry-run --no-budget | grep -E 'appRoleAssignedTo|appRoleAssignmentRequired=true' | tail -1 | grep -c 'appRoleAssignmentRequired=true'` prints 1 (the setting comes after every assignment); `bash scripts/bootstrap.sh --dry-run --no-budget | grep -Eo '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | grep -vxF -e 00000000-0000-0000-0000-000000000000 -f <(grep -E '^[0-9a-f-]{36}$' infra/public-ids.txt) | wc -l` prints 0 (no id other than the all-zero role id and the public ids); `make gitleaks` finds no leak",
     "title": "Add the sign-in and assignment step to scripts/bootstrap.sh",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
@@ -1941,10 +1951,10 @@
     "blocked_reason": null,
     "completed_at": null,
     "effort": "high",
-    "execution_plan": "owner: after the pull request with T001 to T013 is merged and its deploy and smoke check passed, and with the owner in the session. owner: `az account show --query name -o tsv` prints the lab subscription's name. owner: run `scripts/bootstrap.sh` (the new step), then the deploy workflow's smoke check again (A-103). owner: in a browser open the app's address: V1 the page loads, goes to Entra ID and returns to `/`; V2 and V3 a question is answered (the principal reached the app and no 403); V4 `curl` of `POST /v1/ask` without a token prints 401 and `az account get-access-token` plus `curl` still answers 200. owner: if a second account exists, an unassigned user is refused at sign-in. Record each of V1 to V4 and A-101 to A-105 with date and result, and no id, host name or account name. A failed check: stop, name the fallback (F1 to F4), ask the owner, and record the decision with `stf_capture_decision` before any change",
+    "execution_plan": "owner: after the pull request with T001 to T013 is merged and its deploy and smoke check passed (D-048), and with the owner in the session; the records are written on branch `feat/003-ask-ui-page`. owner: `az account show --query name -o tsv` prints the lab subscription's name. owner: run `scripts/bootstrap.sh` (the new step), then the deploy workflow's smoke check again (A-103). owner: in a browser open the app's address: V1 the page loads, goes to Entra ID and returns to `/`; V2 and V3 a question is answered (the principal reached the app and no 403); V4 `curl` of `POST /v1/ask` without a token prints 401 and `az account get-access-token` plus `curl` still answers 200. owner: `az ad sp show --id <app id> --query appRoleAssignmentRequired -o tsv` prints `true` (SC-011a). owner: an account that is not assigned is refused at sign-in (SC-011b); if no second account exists, the row's status is `not available` with the result `no second account`; the owner's own sign-in does not count, because the setting does not apply to a Global Administrator. owner: \"Sign out\" is followed and where the browser lands is recorded (A-110). Record each of V1 to V4, SC-011a, SC-011b, A-101 to A-105 and A-110 with date and result, and no id, host name or account name. A failed check: stop, name the fallback (F1 to F4), ask the owner, and record the decision with `stf_capture_decision` before any change",
     "local_id": "T014",
     "model_tier": "opus",
-    "objective": "the assumptions A-101 to A-105 are confirmed or their fallback is put to the owner; this is the check that spec assumption A-004 asked for",
+    "objective": "the assumptions A-101 to A-105 and A-110 are confirmed or their fallback is put to the owner, and FR-015 is shown by SC-011; this is the check that spec assumption A-004 asked for",
     "ordinal": 14,
     "output": null,
     "parallel": 0,
@@ -1953,21 +1963,22 @@
       "FR-003",
       "FR-004",
       "FR-015",
-      "SC-005"
+      "SC-005",
+      "SC-011"
     ],
     "run_key": null,
     "seq": 3,
     "status": "pending",
     "story": "US2",
-    "tests_command": "`grep -c 'V[1-4].*verified' specs/003-ask-ui/verification.md` prints 4, or the task is `blocked` with the failed check and the fallback named; `grep -Ec '[0-9a-f]{8}-[0-9a-f]{4}-' specs/003-ask-ui/verification.md` prints 0",
+    "tests_command": "`grep -Ec '^\\| V[1-4] .*\\| verified \\|' specs/003-ask-ui/verification.md` prints 4 and `grep -Ec '^\\| SC-011a .*\\| verified \\|' specs/003-ask-ui/verification.md` prints 1 and `grep -Ec '^\\| SC-011b .*\\| (verified|not available) \\|' specs/003-ask-ui/verification.md` prints 1 and `grep -Ec '^\\| (A-10[1-5]|A-110) .*\\| open \\|' specs/003-ask-ui/verification.md` prints 0; or the task is `blocked` with the failed check and the fallback named; `grep -Ec '[0-9a-f]{8}-[0-9a-f]{4}-' specs/003-ask-ui/verification.md` prints 0",
     "title": "Check sign-in and assignment on the Azure deployment and record the results in specs/003-ask-ui/verification.md",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "`ui` tests: an off-topic question on the stub shows the `off_topic` message and no citation; with `page.route`, one test per code `injection`, `content_filter`, `content_filter_error` and an unknown code (generic message); `422`, `503`, `500` and an aborted request each show their message, with the `X-Request-ID` of the response when there is one; the JSON body and the word `detail` never appear; an error is in an element with `role=\"alert\"`; the form is usable again after each",
+    "execution_plan": "`ui` tests: an off-topic question on the stub shows the `off_topic` message and no citation; with `page.route`, one test per code `injection`, `content_filter`, `content_filter_error` and an unknown code (generic message); `403`, `422`, `503`, `500` and an aborted request each show their message, with the `X-Request-ID` of the response when there is one; the JSON body and the word `detail` never appear; an error is in an element with `role=\"alert\"`; the form is usable again after each",
     "local_id": "T015",
     "model_tier": "sonnet",
     "objective": "fix the message for every refusal code and every failure, and that no raw body is shown",
@@ -1986,7 +1997,7 @@
     "story": "US3",
     "tests_command": "`make test-ui` fails on the new tests only",
     "title": "Write browser tests for refusals and errors in tests/ui/test_refusals_errors.py",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
@@ -2016,7 +2027,7 @@
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "`ui` tests: `rag` is selected on load; with `agentic` and the switch on, the recorded body has `mode: \"agentic\"` and `debug: true`, and the page lists the steps (kind, sub-query, tool name, chunk ids, tokens, model) and the latency (SC-007); with the switch off the body has `debug: false` and no trace region exists, also when a mocked response carries a trace; a mocked trace whose sub-query, tool arguments and tool result hold `<script>` text shows them as text",
+    "execution_plan": "`ui` tests: `rag` is selected on load; with `agentic` and the switch on, the recorded body has `mode: \"agentic\"` and `debug: true`, and the page lists the steps (kind, sub-query, tool name, tool arguments, redacted tool result, chunk ids, tokens, model) and the latency (SC-007, D-050); with the switch off the body has `debug: false` and no trace region exists, also when a mocked response carries a trace; a mocked trace whose sub-query, tool arguments and tool result hold `<script>` text shows them as text",
     "local_id": "T017",
     "model_tier": "sonnet",
     "objective": "fix what is sent for each mode and switch position, and what the trace shows",
@@ -2028,6 +2039,7 @@
       "FR-008",
       "FR-009",
       "FR-011",
+      "SC-003",
       "SC-007"
     ],
     "run_key": null,
@@ -2036,16 +2048,16 @@
     "story": "US4",
     "tests_command": "`make test-ui` fails on the new tests only",
     "title": "Write browser tests for the mode choice and the trace in tests/ui/test_mode_trace.py",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "plan.md § The page (Form, Trace): radio buttons with `rag` checked, a labelled checkbox \"Show the steps\"; the trace as a list under the answer, built with `createElement` and `textContent`; tool arguments shown as `JSON.stringify` text",
+    "execution_plan": "plan.md § The page (Form, Trace): radio buttons with `rag` checked, a labelled checkbox \"Show the steps\"; the trace as a list under the answer, built with `createElement` and `textContent`; tool arguments shown as `JSON.stringify` text and the redacted tool result as text",
     "local_id": "T018",
     "model_tier": "sonnet",
-    "objective": "US4 works: a reader can switch to agentic and see the steps of the answer (D-042)",
+    "objective": "US4 works: a reader can switch to agentic and see the steps of the answer, tool arguments and redacted tool result included (D-042, D-050)",
     "ordinal": 18,
     "output": null,
     "parallel": 0,
@@ -2061,7 +2073,7 @@
     "story": "US4",
     "tests_command": "`make test-ui` passes; `make ui-check` prints `check-ui: ok`",
     "title": "Implement the mode choice and the trace view in src/hrbot/ui/static/index.html, app.js and app.css",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
@@ -2076,7 +2088,8 @@
     "parallel": 0,
     "phase": "Phase 7: US5 Follow-up",
     "requirements": [
-      "FR-010"
+      "FR-010",
+      "SC-012"
     ],
     "run_key": null,
     "seq": 3,
@@ -2084,7 +2097,7 @@
     "story": "US5",
     "tests_command": "`make test-ui` fails on the new tests only",
     "title": "Write browser tests for follow-up questions in tests/ui/test_followup.py",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
@@ -2114,7 +2127,7 @@
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "`ui` tests: run axe through axe-playwright-python on three states (empty, answered with the trace shown, error) and fail on a finding whose impact is `serious` or `critical`; record in verification.md the impact values seen in a real result (A-109) and whether axe ran under the page's content security policy (A-107); if it cannot run, use a vendored axe.min.js under tests/ui/vendor with its version and SHA-256 in a README there, and say so in verification.md; keyboard only: Tab reaches every control in a sensible order, Enter on Send asks, the answer is announced in the `role=\"log\"` region, focus returns to the question; every control has an accessible name",
+    "execution_plan": "`ui` tests: run axe through axe-playwright-python on three states (empty, answered with the trace shown, error) and fail on a finding whose impact is `serious` or `critical`; record in verification.md the impact values seen in a real result (A-109) and whether axe ran under the page's content security policy (A-107); if it cannot run, use a vendored axe.min.js under tests/ui/vendor with its version and SHA-256 in a README there, and say so in verification.md; keyboard only (test names contain `keyboard`): Tab reaches the controls in the order question, `rag`, `agentic`, \"Show the steps\", Send, New conversation; Enter on Send asks, the answer is announced in the `role=\"log\"` region, focus returns to the question; every control has an accessible name",
     "local_id": "T021",
     "model_tier": "sonnet",
     "objective": "an automated check and a keyboard-only run guard the page's accessibility",
@@ -2130,15 +2143,15 @@
     "seq": 3,
     "status": "pending",
     "story": "US6",
-    "tests_command": "`make test-ui` runs the new tests; the findings they report are listed in verification.md",
+    "tests_command": "`uv run pytest tests/ui/test_accessibility.py -m ui -q -k 'not keyboard'` runs the three axe tests, and each `serious` or `critical` finding they report is a line under the heading `## axe findings` of verification.md (or the one line `none`): `grep -c '^## axe findings' specs/003-ask-ui/verification.md` prints 1; the keyboard tests are seen to fail or pass, and each failure is listed under the same heading",
     "title": "Write the accessibility and keyboard tests in tests/ui/test_accessibility.py",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "fix each finding of T021 (labels, roles, contrast, focus order, live regions); no test is weakened; if T021 found nothing, record that and change nothing",
+    "execution_plan": "fix each finding listed under `## axe findings` by T021 (labels, roles, contrast, focus order, live regions); no test is weakened; if the list is `none`, record that and change nothing",
     "local_id": "T022",
     "model_tier": "sonnet",
     "objective": "SC-010 holds: no serious or critical finding",
@@ -2156,13 +2169,13 @@
     "story": "US6",
     "tests_command": "`make test-ui` passes; `make ui-check` prints `check-ui: ok`",
     "title": "Fix the accessibility findings in src/hrbot/ui/static/index.html, app.js and app.css",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
     "completed_at": null,
     "effort": "high",
-    "execution_plan": "chapter sections: run it locally (`make run`, then the address), what the page does, how sign-in works (the flow of plan.md, the session route, why no token is in the page), the accepted warning about the implicit flow with D-040 and its alternatives, who may sign in and the rollback command, hosting on the same origin, the controls table of plan.md § Security controls with the test for each, the limits (what axe does not find, sign-in is not automated), how to run the tests (`make test-ui`, `make ui-check`); README: a row in the stage table and the bootstrap step in the owner's list; architecture: the page in the diagram; doctest.yaml: `make ui-check` and `uv run pytest tests/unit/test_ui_routes.py -q` with their expect patterns, not `make test-ui` (it needs a browser download); state only what verification.md and this session's command output show; no id, host name or tenant value",
+    "execution_plan": "chapter sections: run it locally (`make run`, then the address), what the page does, how sign-in works (the flow of plan.md, the session route, why no token is in the page), the accepted warning about the implicit flow with D-040 and its alternatives, who may sign in and the rollback command, the order on Azure (merge and deploy, then the bootstrap step, D-048), the fetch-site allow-list and why `same-site` is refused (D-049), hosting on the same origin, the controls table of plan.md § Security controls with the test for each, the limits (what axe does not find, sign-in is not automated), how to run the tests (`make test-ui`, `make ui-check`); README: a row in the stage table and the bootstrap step in the owner's list; architecture: the page in the diagram; doctest.yaml: `make ui-check` and `uv run pytest tests/unit/test_ui_routes.py -q` with their expect patterns, not `make test-ui` (it needs a browser download); state only what verification.md and this session's command output show; no id, host name or tenant value",
     "local_id": "T023",
     "model_tier": "sonnet",
     "objective": "a reader can run the page, and understands the sign-in, the hosting choice and each browser-side control with its test",
@@ -2180,42 +2193,17 @@
     "story": "US6",
     "tests_command": "`make doccheck` exits 0; `grep -c '06-ask-ui.md' README.md` prints at least 1; `grep -c 'ui-check' docs/doctest.yaml` prints at least 1",
     "title": "Write docs/06-ask-ui.md and update README.md, docs/00-architecture.md and docs/doctest.yaml",
-    "updated_at": "2026-12-26T22:09:21Z"
-  },
-  {
-    "blocked_reason": null,
-    "completed_at": null,
-    "effort": "medium",
-    "execution_plan": "owner: after the pull request with Phases 5 to 9 is merged and deployed, with the owner in the session: sign in from a browser, ask one question in `rag` and one in `agentic` with the steps shown, and see an answer with citations for each; `curl -s -o /dev/null -w '%{http_code}'` on `POST /v1/ask` without a token prints 401; the deploy workflow's smoke check passed; record date and result, with no id, host name or account name",
-    "local_id": "T024",
-    "model_tier": "sonnet",
-    "objective": "SC-006 is shown on the finished page, not only on the skeleton of T014",
-    "ordinal": 24,
-    "output": null,
-    "parallel": 0,
-    "phase": "Phase 8: US6 A reader can check it",
-    "requirements": [
-      "FR-003",
-      "SC-005",
-      "SC-006"
-    ],
-    "run_key": null,
-    "seq": 3,
-    "status": "pending",
-    "story": "US6",
-    "tests_command": "`grep -c 'SC-006.*verified' specs/003-ask-ui/verification.md` prints 1; `grep -Ec '[0-9a-f]{8}-[0-9a-f]{4}-' specs/003-ask-ui/verification.md` prints 0",
-    "title": "Record the owner's sign-in check on the Azure deployment in specs/003-ask-ui/verification.md",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:30:23Z"
   },
   {
     "blocked_reason": null,
     "completed_at": null,
     "effort": "high",
-    "execution_plan": "run `uv run pytest -q`, `make test-ui`, `make ui-check`, `uv run ruff check --no-cache .`, `uv run mypy`, `make doccheck`, `make gitleaks`, `bash scripts/check_workflows.sh`, `uv run pytest tests/iac -q`; review the diff against main: no secret, id, host name or tenant value; `AskRequest`, `AskResponse` and `/healthz` unchanged; no new Azure resource, identity or role; no CORS header; the dev dependencies are not in the image; the size line of `make ui-check` is the figure in the chapter; every assumption A-101 to A-109 has an outcome in verification.md; findings go to verification.md, and a finding that needs a code change reopens its task",
+    "execution_plan": "on branch `feat/003-ask-ui-page`, before the pull request is opened: run `uv run pytest -q`, `make test-ui`, `make ui-check`, `uv run ruff check --no-cache .`, `uv run mypy`, `make doccheck`, `make gitleaks`, `bash scripts/check_workflows.sh`, `uv run pytest tests/iac -q`; review the diff against main: no secret, id, host name or tenant value; `AskRequest`, `AskResponse` and `/healthz` unchanged; no new Azure resource, identity or role; no CORS header; the dev dependencies are not in the image; the size line of `make ui-check` is the figure in the chapter; set A-108 to `accepted` (no listed price on the pages read); every row of verification.md except SC-006 is settled; findings go to verification.md, and a finding that needs a code change reopens its task",
     "local_id": "T025",
     "model_tier": "fable",
-    "objective": "the spec is finished only when every gate passes in one session and the change set holds nothing it should not",
-    "ordinal": 25,
+    "objective": "the second pull request merges only when every gate passes in one session and the change set holds nothing it should not",
+    "ordinal": 24,
     "output": null,
     "parallel": 0,
     "phase": "Phase 9: Polish",
@@ -2232,8 +2220,33 @@
     "seq": 3,
     "status": "pending",
     "story": null,
-    "tests_command": "every command above exits 0 in this session; `grep -c 'A-10[1-9].*open' specs/003-ask-ui/verification.md` prints 0",
-    "title": "Run every gate and review the change set",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "tests_command": "every command above exits 0 in this session; `grep -c '| open |' specs/003-ask-ui/verification.md` prints 1 and `grep -c '^| SC-006 .*| open |' specs/003-ask-ui/verification.md` prints 1",
+    "title": "Run every gate and review the change set of the second pull request",
+    "updated_at": "2026-12-26T22:30:23Z"
+  },
+  {
+    "blocked_reason": null,
+    "completed_at": null,
+    "effort": "medium",
+    "execution_plan": "owner: after the pull request of branch `feat/003-ask-ui-page` is merged and deployed, with the owner in the session, on branch `docs/003-ask-ui-verified`: sign in from a browser, ask one question in `rag` and one in `agentic` with the steps shown, and see an answer with citations for each; `curl -s -o /dev/null -w '%{http_code}'` on `POST /v1/ask` without a token prints 401; the deploy workflow's smoke check passed; set the SC-006 row to `verified` with date and result, and no id, host name or account name; the branch changes only verification.md and `.stf/export/`",
+    "local_id": "T024",
+    "model_tier": "sonnet",
+    "objective": "SC-006 is shown on the finished page, not only on the skeleton of T014, and its record reaches main in a pull request of its own",
+    "ordinal": 25,
+    "output": null,
+    "parallel": 0,
+    "phase": "Phase 9: Polish",
+    "requirements": [
+      "FR-003",
+      "SC-005",
+      "SC-006"
+    ],
+    "run_key": null,
+    "seq": 3,
+    "status": "pending",
+    "story": null,
+    "tests_command": "`grep -Ec '^\\| SC-006 .*\\| verified \\|' specs/003-ask-ui/verification.md` prints 1; `grep -c '| open |' specs/003-ask-ui/verification.md` prints 0; `grep -Ec '[0-9a-f]{8}-[0-9a-f]{4}-' specs/003-ask-ui/verification.md` prints 0; `git diff --name-only main... | grep -vc -e '^specs/003-ask-ui/verification.md$' -e '^\\.stf/export/'` prints 0",
+    "title": "Record the owner's sign-in check on the Azure deployment in specs/003-ask-ui/verification.md",
+    "updated_at": "2026-12-26T22:30:23Z"
   }
 ]

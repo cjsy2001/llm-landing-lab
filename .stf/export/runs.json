@@ -358,5 +358,15 @@
     "started_at": "2026-12-26T22:14:21Z",
     "status": "completed",
     "summary": "Analyze of spec 003 failed the gate: health 72, 0 High, 5 Medium, 8 Low; report analysis/cross-artifact-analysis-2026-12-26.md; spec reopened at specify."
+  },
+  {
+    "completed_at": "2026-12-26T22:30:33Z",
+    "kind": "lifecycle",
+    "run_key": "lifecycle-003-20261226-2",
+    "seq": 3,
+    "session_id": "b218a093-7c28-4dd0-be63-8298438a84a5",
+    "started_at": "2026-12-26T22:26:06Z",
+    "status": "completed",
+    "summary": "Fixed findings F-01 to F-14 of the first analysis of spec 003 (D-048 to D-050, FR-017, FR-018, SC-011, SC-012; 25 tasks, T024 behind T025); specify to tasks re-advanced, gate set, second analysis needs a fresh session."
   }
 ]

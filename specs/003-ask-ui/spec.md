@@ -1,6 +1,7 @@
 # Ask UI: a web page for employees to ask the HR assistant
 
-> seq: 003 · ask-ui · status: clarified · 2026-12-26
+> seq: 003 · ask-ui · status: clarified · 2026-12-26 · amended the same day after the first analysis
+> (`analysis/cross-artifact-analysis-2026-12-26.md`, findings F-04, F-05, F-07, F-08, F-09, F-13)
 
 ## Overview
 
@@ -18,7 +19,8 @@ answer with its citations. A refusal is shown as a plain message. The page can s
 `agentic` and show the step trace. The security work is visible and tested: browser sign-in with Microsoft
 Entra ID, no token or secret in the repository or in browser storage beyond what the chosen sign-in needs,
 model output and passages rendered as text, a content security policy, and the same gates as spec 001
-(gitleaks, scanners, CI) still green. The API contract of spec 001 does not change.
+(gitleaks, scanners, CI) still green. The API contract of spec 001 does not change for its existing
+callers.
 
 ## User Scenarios
 
@@ -35,7 +37,7 @@ model output and passages rendered as text, a content security policy, and the s
   trace or raw JSON. Demonstrable alone on the stub with an off-topic question.
 - **US4 Mode and trace (P2).** Given the page, when the employee picks `agentic` and turns the trace on,
   then the request is sent with `mode: agentic` and `debug: true`, and the page lists the steps (kind,
-  sub-query, tool, chunk ids, tokens) and the latency. Demonstrable alone on the stub.
+  sub-query, tool name, tool arguments, redacted tool result, chunk ids, tokens, model) and the latency. Demonstrable alone on the stub.
 - **US5 Follow-up (P2).** Given an answered question, when the employee asks a follow-up, then the page
   sends the same `conversation_id`, and a "new conversation" control starts a new one. Demonstrable alone
   on the stub.
@@ -60,12 +62,14 @@ model output and passages rendered as text, a content security policy, and the s
   `POST /v1/ask` (D-039), and its deployment MUST be code in this repository.
 - **FR-006** The page MUST show one fixed message per refusal code (`injection`, `off_topic`,
   `content_filter`, `content_filter_error`) when `refused` is true, and MUST show no citations then.
-- **FR-007** The page MUST show a message for `401` (sign in again), `422` (the question is not valid),
-  `503` (the assistant is not available, try later) and a network failure, and MUST show the
+- **FR-007** The page MUST show a message for `401` (sign in again), `403` (this account or this request
+  is not allowed), `422` (the question is not valid), `503` (the assistant is not available, try later),
+  any other failure status and a network failure, and MUST show the
   `X-Request-ID` of a failed request so that it can be found in the logs.
 - **FR-008** The page MUST offer the choice between `rag` and `agentic`, with `rag` as the default.
 - **FR-009** The page MUST offer a trace switch that sends `debug: true` and then shows the steps of the
-  returned trace and its latency; with the switch off, no trace is requested or shown.
+  returned trace (kind, sub-query, tool name, tool arguments, redacted tool result, chunk ids, tokens,
+  model) and its latency (D-050); with the switch off, no trace is requested or shown.
 - **FR-010** The page MUST keep the `conversation_id` of the last answer for follow-up questions, and MUST
   offer a control that drops it and clears the shown conversation.
 - **FR-011** The page MUST render the answer, the snippets, the trace and every other value from the API
@@ -82,6 +86,12 @@ model output and passages rendered as text, a content security policy, and the s
   sign in (D-041). The restriction MUST be enforced by the platform, not by the page.
 - **FR-016** The documentation MUST gain a chapter on the page: how to run it locally, how sign-in works,
   where it is hosted, the browser-side controls and how each is tested.
+- **FR-017** The app MUST offer a route, `GET /v1/session`, that tells the page whether the caller is
+  signed in: `204` when signed in, `401` when not. It MUST return no data about the caller (D-044).
+- **FR-018** `POST /v1/ask` MUST answer `403` to a request whose `Sec-Fetch-Site` header has a value other
+  than `same-origin` or `none`, MUST accept a body only with a JSON content type, and no response of the
+  app may carry a CORS header. A request without the `Sec-Fetch-Site` header MUST be handled as before
+  (D-049).
 
 ## Non-Functional Requirements
 
@@ -93,7 +103,9 @@ model output and passages rendered as text, a content security policy, and the s
   at subscription scope. The API accepts no new client application beyond the page's.
 - **NFR-003 Cost.** The plan states what an idle month costs with the page added. The target is no
   increase over spec 001; any increase is stated with its reason before deployment.
-- **NFR-004 Compatibility.** `POST /v1/ask` and `/healthz` keep their request and response contract. The
+- **NFR-004 Compatibility.** `POST /v1/ask` and `/healthz` keep their request and response contract for
+  the existing callers (a bearer token, no `Sec-Fetch-Site` header). The additions are the route of
+  FR-017 and the `403` of FR-018, which only a browser request from another origin can get. The
   eval, the series of spec 002 and the tags `stage-1` to `stage-3` are not affected.
 - **NFR-005 CI stays offline.** Page tests in CI run against a local server with the stub provider. No CI
   job signs in to Entra ID as a person or calls Azure OpenAI.
@@ -105,7 +117,8 @@ model output and passages rendered as text, a content security policy, and the s
 ## Success Criteria
 
 - **SC-001** On a local run with the stub provider, a browser test asks a question and finds the answer
-  text and at least one citation on the page; the test command exits 0.
+  text and at least one citation on the page; an empty question and one of 2001 characters are not
+  sent, and the page says why; the test command exits 0.
 - **SC-002** A browser test with an off-topic question finds the `off_topic` message and no citation; a
   test with a stubbed `503` finds the "not available" message and the request id.
 - **SC-003** A test serves an answer and a snippet that contain `<script>` and `<img onerror=…>` text and
@@ -118,13 +131,23 @@ model output and passages rendered as text, a content security policy, and the s
 - **SC-006** On the Azure deployment, the owner signs in from a browser, asks one question in each mode
   and sees an answer with citations; the result is recorded in `verification.md` with the date and no id
   or host name.
-- **SC-007** A test with `mode: agentic` and the trace on finds the list of steps and the latency on the
-  page; with the trace off the request body has `debug: false` and no trace is shown.
+- **SC-007** A test finds `rag` selected when the page loads. A test with `mode: agentic` and the trace on
+  finds the list of steps and the latency on the page; with the trace off the request body has
+  `debug: false` and no trace is shown.
 - **SC-008** A scan of the page's files finds no request to a third-party host and no `innerHTML`,
   `document.write` or `eval` on API values; the scan command exits 0.
 - **SC-009** `make doccheck`, `uv run pytest -q`, `make gitleaks` and `bash scripts/check_workflows.sh`
-  exit 0, and the new chapter's commands are in `docs/doctest.yaml`.
+  exit 0, and those commands of the new chapter that end by themselves and need no network, browser
+  download or Azure are in `docs/doctest.yaml`.
 - **SC-010** An automated accessibility check of the page reports no serious or critical finding; the
+  command exits 0.
+- **SC-011** On the Azure deployment, with the owner: (a) the assignment setting of the application reads
+  back as `true` (`az ad sp show --id <app id> --query appRoleAssignmentRequired`), and (b) a sign-in by
+  an account that is not assigned is refused, or the record says that no second account was available.
+  Both are recorded in `verification.md` with the date and no id or account name. The owner's own
+  sign-in does not count for (b): the setting does not apply to a Global Administrator.
+- **SC-012** A browser test asks twice and finds the `conversation_id` of the first answer in the second
+  request; after "new conversation" the next request has none and the shown turns are gone; the test
   command exits 0.
 
 ## Key Entities
@@ -133,7 +156,7 @@ model output and passages rendered as text, a content security policy, and the s
   `debug`; `answer`, `citations` (document id, chunk id, snippet), `conversation_id`, `refused`,
   `refusal_code`, `trace`.
 - **Trace** (unchanged, `src/hrbot/telemetry/trace.py`): request id, mode, latency, steps (kind,
-  sub-query, chunk ids, tool, tokens, model), refusal (code, stage).
+  sub-query, chunk ids, tool (name, arguments, redacted result), tokens, model), refusal (code, stage).
 - **Conversation on the page**: the `conversation_id` and the turns shown, held in memory of the page
   only.
 
@@ -157,9 +180,10 @@ model output and passages rendered as text, a content security policy, and the s
   cites its docs.
 - **A-004** The built-in authentication of Container Apps can serve a browser sign-in for the same app
   that takes bearer tokens today. The plan verifies this against the docs before it is relied on.
-- **A-005** Decided at clarify (D-042): the trace switch is offered to every signed-in user. Still an
-  assumption for the plan to confirm: the trace holds chunk ids, a redacted sub-query and token counts,
-  and no passage text or personal data.
+- **A-005** Decided at clarify (D-042): the trace switch is offered to every signed-in user. Checked by
+  the plan (research.md R-01): the trace holds chunk ids, a redacted sub-query and token counts, no
+  passage text and no data about another person. A tool step can hold the caller's own leave balance
+  in redacted form, and the page shows it to that caller (D-050).
 - **A-006** One page is enough: no router and no second view.
 - **A-007** The owner's account in the lab tenant can create or change the app registration that sign-in
   needs.
@@ -198,3 +222,17 @@ Docs read for the options (2026-12-26): `https://learn.microsoft.com/en-us/azure
   tenant (ALT-050). D-041. (source: user)
 - Q: Who may switch the trace on (A-005)? → A: Every signed-in user. Rejected: local runs only
   (ALT-051), an app role checked by the API (ALT-052). D-042. (source: user)
+
+### Session 2026-12-26, after the first analysis
+
+The first analysis (`analysis/cross-artifact-analysis-2026-12-26.md`, health 72) left three choices to
+the owner. FR-017, FR-018, SC-011 and SC-012 were added and FR-007, FR-009, NFR-004, SC-001, SC-007,
+SC-009 and A-005 reworded in the same session; no id was renumbered.
+
+- Q: Does the owner run the bootstrap step before or after the auth change is merged (F-01)? → A: After:
+  the pull request merges and deploys first. Rejected: bootstrap first (ALT-054). D-048. (source: user)
+- Q: How strict is the `Sec-Fetch-Site` check on `POST /v1/ask` (F-03)? → A: An allow-list: only
+  `same-origin`, `none` or no header pass. Rejected: refuse `cross-site` only (ALT-055). D-049, which
+  supersedes D-045. (source: user)
+- Q: Does the trace view show tool arguments and the redacted tool result (F-04)? → A: Yes, as text.
+  Rejected: the tool name only (ALT-056). D-050. (source: user)

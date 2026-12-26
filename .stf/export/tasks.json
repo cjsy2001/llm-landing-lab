@@ -1677,14 +1677,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-26T22:51:07Z",
     "effort": "medium",
     "execution_plan": "tests with the app's test client: `GET /` is 200 `text/html`; `GET /ui/app.js` and `/ui/app.css` are 200; `/ui/../` and a symlink are not served; `/` and `/ui/*` carry exactly the content security policy of plan.md, with no `unsafe-inline` and no `unsafe-eval`, and `Cache-Control: no-cache`; every response (also `/healthz`, `/v1/ask`, a 404) carries `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer`; `/docs` carries no content security policy; `STATIC_PATHS` equals `/` plus `/ui/<file>` for every file in src/hrbot/ui/static except index.html; `GET /v1/session` is 204 with an empty body and no `X-HRBot-Auth` header locally, 401 with `ENV=azure` and no principal header, 204 with `X-HRBot-Auth: platform` and an empty body with `ENV=azure` and a valid header; `POST /v1/ask` with `Sec-Fetch-Site: cross-site`, `same-site` or any other unknown value is 403 before the principal is read, and with `same-origin`, `none` or no header behaves as before; a JSON body sent as `text/plain` is not accepted (pins FastAPI's strict content type); no response has an `Access-Control-Allow-Origin` header; the existing tests of `/v1/ask` and `/healthz` stay unchanged",
     "local_id": "T004",
     "model_tier": "sonnet",
     "objective": "fix the behaviour of plan.md § Response headers and research.md R-03 and R-05 before the code exists (D-044, D-049)",
     "ordinal": 4,
-    "output": null,
+    "output": "Wrote tests/unit/test_ui_routes.py (the three page paths, no inline script or style, nothing outside the static directory, a symlink not followed, STATIC_PATHS, the exact policy and Cache-Control on page responses, nosniff and Referrer-Policy on every response, no policy on /docs, /healthz, /openapi.json) and tests/integration/test_ui_api.py (GET /v1/session locally and with ENV=azure, the Sec-Fetch-Site allow-list on POST /v1/ask, the JSON content type, no CORS header). Observed before the code: `uv run pytest tests/unit/test_ui_routes.py tests/integration/test_ui_api.py -q` gave 24 failed, 4 errors, 15 passed. The 15 that pass already pin something that is absent or unchanged today: the three content-type tests, same-origin and header-less callers (3), no CORS header, no policy on /docs, /healthz, /openapi.json (3), the four outside-the-directory 404s, and \"session returns nothing about the caller\". G-05 of the second analysis is settled here: one test requires 403, not 422, for a cross-site request with an invalid body, so the check must run before body validation. ruff --no-cache passes on tests.",
     "parallel": 0,
     "phase": "Phase 2: Foundational",
     "requirements": [
@@ -1697,24 +1697,24 @@
       "NFR-004",
       "SC-004"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run pytest tests/unit/test_ui_routes.py tests/integration/test_ui_api.py -q` fails on the new tests only, apart from the content-type test, which may already pass",
+    "tests_command": "uv run pytest tests/unit/test_ui_routes.py tests/integration/test_ui_api.py -q",
     "title": "Write tests for the page routes, the response headers, the session route and the fetch-site allow-list in tests/unit/test_ui_routes.py and tests/integration/test_ui_api.py",
-    "updated_at": "2026-12-26T22:30:23Z"
+    "updated_at": "2026-12-26T22:51:07Z"
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-26T22:52:38Z",
     "effort": "high",
     "execution_plan": "src/hrbot/ui/__init__.py; routes.py with `STATIC_DIR`, `STATIC_PATHS`, the header constants and `mount_ui(app)` (`GET /` returns index.html, `/ui` is `StaticFiles(directory=STATIC_DIR)` without symlinks); index.html, app.js, app.css as a skeleton with a title, a `main` element and no inline script or style; in app.py call `mount_ui`, add `GET /v1/session` using `resolve_principal` (204, with `X-HRBot-Auth: platform` when `ENV=azure`), set the headers in the existing middleware, and check `Sec-Fetch-Site` first in `ask` against the allow-list `same-origin`, `none` or absent; `AskRequest`, `AskResponse` and `/healthz` are not changed",
     "local_id": "T005",
     "model_tier": "sonnet",
     "objective": "the app serves a page skeleton with the security headers, and `POST /v1/ask` refuses a browser request from another origin, a same-site one included (D-043, D-044, D-049)",
     "ordinal": 5,
-    "output": null,
+    "output": "Added src/hrbot/ui (routes.py with STATIC_DIR, STATIC_PATHS, the header constants and mount_ui; a skeleton index.html, app.js, app.css with no inline script or style). In src/hrbot/api/app.py: mount_ui is called, GET /v1/session answers 204 or 401 with no body and carries X-HRBot-Auth: platform only when ENV=azure, the existing middleware sets nosniff and Referrer-Policy on every response and the policy and Cache-Control on / and /ui/*, and POST /v1/ask answers 403 to a Sec-Fetch-Site value other than same-origin or none. Deviation from the task text: the allow-list check is in the HTTP middleware, not at the top of `ask`, because FastAPI validates the body before `ask` runs and plan.md says \"before anything else\" (second analysis G-05); the 403 so comes before body validation and before the principal is read. AskRequest, AskResponse and /healthz are unchanged, and the existing tests were not edited. Results in this session: the 24 failed and 4 errors of T004 now pass; `uv run pytest -q` 1036 passed, 1 deselected; ruff --no-cache and mypy pass; `make smoke-local` prints `smoke-local: ok (2 citations)`; `make test-ui` 1 passed.",
     "parallel": 0,
     "phase": "Phase 2: Foundational",
     "requirements": [
@@ -1726,13 +1726,13 @@
       "NFR-001",
       "NFR-004"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run pytest -q` passes; `uv run ruff check --no-cache . && uv run mypy` pass; `make smoke-local` prints `smoke-local: ok`",
+    "tests_command": "uv run pytest -q && uv run ruff check --no-cache . && uv run mypy && make smoke-local",
     "title": "Implement the page routes, headers, session route and fetch-site allow-list in src/hrbot/ui/routes.py and src/hrbot/api/app.py, with skeleton files in src/hrbot/ui/static",
-    "updated_at": "2026-12-26T22:30:23Z"
+    "updated_at": "2026-12-26T22:52:38Z"
   },
   {
     "blocked_reason": null,
@@ -1755,11 +1755,11 @@
     ],
     "run_key": null,
     "seq": 3,
-    "status": "pending",
+    "status": "in_progress",
     "story": null,
     "tests_command": "`uv run pytest tests/unit/test_check_ui.py -q` fails on every test (the script does not exist)",
     "title": "Write tests for the page scan in tests/unit/test_check_ui.py",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:52:39Z"
   },
   {
     "blocked_reason": null,

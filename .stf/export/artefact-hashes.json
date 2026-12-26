@@ -3182,5 +3182,69 @@
     "recorded_at": "2026-12-26T22:49:39Z",
     "seq": 3,
     "sha256": "4411649ffe9bd83e4feb291fb04de1287e89673380b987efe9370ca21ca9e940"
+  },
+  {
+    "bytes": 6324,
+    "local_id": "T004",
+    "path": "tests/integration/test_ui_api.py",
+    "recorded_at": "2026-12-26T22:51:07Z",
+    "seq": 3,
+    "sha256": "742dd043fa6a6ee77b63e143a9849e17ae819dbfb903f9f5770659344e58d2ab"
+  },
+  {
+    "bytes": 5109,
+    "local_id": "T004",
+    "path": "tests/unit/test_ui_routes.py",
+    "recorded_at": "2026-12-26T22:51:07Z",
+    "seq": 3,
+    "sha256": "aba6bb488f74cbd936bb80ca7a09ea27f4808c972becfb579b6df59b6121403d"
+  },
+  {
+    "bytes": 16559,
+    "local_id": "T005",
+    "path": "src/hrbot/api/app.py",
+    "recorded_at": "2026-12-26T22:52:38Z",
+    "seq": 3,
+    "sha256": "07f4354dbee2cf9ccc086d9ecb864b0bf480c89ccf47ef41159d336250d15aa0"
+  },
+  {
+    "bytes": 91,
+    "local_id": "T005",
+    "path": "src/hrbot/ui/__init__.py",
+    "recorded_at": "2026-12-26T22:52:38Z",
+    "seq": 3,
+    "sha256": "251f588f721bf14ef3a6d6bff64e89e6fab5b60d8ce30e622183d64e4fabd047"
+  },
+  {
+    "bytes": 2607,
+    "local_id": "T005",
+    "path": "src/hrbot/ui/routes.py",
+    "recorded_at": "2026-12-26T22:52:38Z",
+    "seq": 3,
+    "sha256": "be65028235de40966573c06b4b2b855ca05b0387288c80c2972a10719fbe6eb4"
+  },
+  {
+    "bytes": 197,
+    "local_id": "T005",
+    "path": "src/hrbot/ui/static/app.css",
+    "recorded_at": "2026-12-26T22:52:38Z",
+    "seq": 3,
+    "sha256": "aa642e7c283e7740d9b0749390898ab7edc3e4d7afd7f8aae84d326a87c9d7c3"
+  },
+  {
+    "bytes": 95,
+    "local_id": "T005",
+    "path": "src/hrbot/ui/static/app.js",
+    "recorded_at": "2026-12-26T22:52:38Z",
+    "seq": 3,
+    "sha256": "e346d9f1b8c274f757e43372d04608f5dc822c3aa58a10a159fe7e48f2a01718"
+  },
+  {
+    "bytes": 363,
+    "local_id": "T005",
+    "path": "src/hrbot/ui/static/index.html",
+    "recorded_at": "2026-12-26T22:52:38Z",
+    "seq": 3,
+    "sha256": "4270196497e93a880108673cf200eac7e53664b53f138138cf8a27c7dc5285d3"
   }
 ]

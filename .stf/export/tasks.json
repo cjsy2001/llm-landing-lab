@@ -1632,7 +1632,7 @@
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "`uv add --dev pytest-playwright==0.10.0 axe-playwright-python==0.1.10`; register the marker `ui` and set `addopts = \"-ra -m 'not ui'\"`; Makefile targets `test-ui` (`uv run pytest tests/ui -m ui -q`) and `ui-check` (added to .PHONY; the script comes in T007); tests/ui/conftest.py: a session fixture that ingests data/corpus with the stub provider into a temporary index, starts the app with uvicorn on a free port of 127.0.0.1 wrapped in an ASGI recorder that keeps each request body of `POST /v1/ask`, and stops it; tests/ui/test_server.py with one `ui` test that opens `/healthz` in the browser and finds `\"status\":\"ok\"`; install the browser with `uv run python -m playwright install --with-deps chromium` and record in verification.md whether only Chromium was installed (A-107); the fixture never touches data/index/",
+    "execution_plan": "`uv add --dev pytest-playwright==0.10.0 axe-playwright-python==0.1.10`; register the marker `ui` and set `addopts = \"-ra -m 'not ui'\"`; Makefile targets `test-ui` (`uv run pytest tests/ui -m ui -q`) and `ui-check` (added to .PHONY; the script comes in T007); tests/ui/conftest.py: a session fixture that ingests data/corpus with the stub provider into a temporary index, starts the app with uvicorn on a free port of 127.0.0.1 wrapped in an ASGI recorder that keeps each request body of `POST /v1/ask`, and stops it; tests/ui/test_server.py with one `ui` test that opens `/healthz` in the browser and finds `\"status\":\"ok\"`; install the browser with `uv run python -m playwright install --with-deps chromium` and write into the result cell of the A-107 row of verification.md whether only Chromium was installed, leaving its status `open` (T021 settles the row); the fixture never touches data/index/",
     "local_id": "T002",
     "model_tier": "sonnet",
     "objective": "`make test-ui` runs browser tests against a local server with the stub provider, and the default pytest run stays free of a browser (D-047, research.md R-07)",
@@ -1649,7 +1649,7 @@
     "story": null,
     "tests_command": "`make test-ui` passes with 1 test; `uv run pytest -q` passes and runs no test of tests/ui (they are deselected); `uv run ruff check --no-cache . && uv run mypy` pass; `uv lock --check` exits 0",
     "title": "Add the browser test tooling and the fixture server in pyproject.toml, uv.lock, Makefile and tests/ui/conftest.py",
-    "updated_at": "2026-12-26T22:30:23Z"
+    "updated_at": "2026-12-26T22:45:43Z"
   },
   {
     "blocked_reason": null,
@@ -1926,7 +1926,7 @@
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "smoke.sh: after check 2, `GET /` without a token is 200 and its headers hold the content security policy with `frame-ancestors 'none'`; `GET /v1/session` without a token is 401; renumber the progress lines and the header comment; ci.yml image job: one `curl` of `/` on the running container that requires 200 and the policy header; if the image answers 404, fix the wheel contents in pyproject.toml and record A-106 in verification.md",
+    "execution_plan": "smoke.sh: after check 2, `GET /` without a token is 200 and its headers hold the content security policy with `frame-ancestors 'none'`; `GET /v1/session` without a token is 401; renumber the progress lines and the header comment; ci.yml image job: one `curl` of `/` on the running container that requires 200 and the policy header; if the image answers 404, fix the wheel contents in pyproject.toml; in both cases set the A-106 row of verification.md to `verified` with the date and what was seen",
     "local_id": "T013",
     "model_tier": "sonnet",
     "objective": "every deploy proves that the page is served with its policy and that the API still answers 401 without a sign-in; the built image proves that the files are in the wheel (A-106)",
@@ -1943,15 +1943,15 @@
     "seq": 3,
     "status": "pending",
     "story": "US2",
-    "tests_command": "`make shellcheck` exits 0; `bash scripts/check_workflows.sh` exits 0; `make ingest && docker build -t hrbot:dev . && docker run -d --rm --name hrbot-ui --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8010:8000 hrbot:dev && sleep 5 && curl -sI http://127.0.0.1:8010/ | grep -ci 'content-security-policy'; docker rm -f hrbot-ui` prints 1",
+    "tests_command": "`make shellcheck` exits 0; `bash scripts/check_workflows.sh` exits 0; `make ingest && docker build -t hrbot:dev . && docker run -d --rm --name hrbot-ui --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8010:8000 hrbot:dev >/dev/null && sleep 5 && curl -s -D - -o /dev/null http://127.0.0.1:8010/ | grep -Eci '^HTTP/[0-9.]+ 200|^content-security-policy:'; docker rm -f hrbot-ui >/dev/null` prints 2 (a `GET` that is 200 and carries the policy header); `grep -Ec '^\\| A-106 .*\\| verified \\|' specs/003-ask-ui/verification.md` prints 1",
     "title": "Add the page checks to scripts/smoke.sh and to the image job of .github/workflows/ci.yml",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:45:43Z"
   },
   {
     "blocked_reason": null,
     "completed_at": null,
     "effort": "high",
-    "execution_plan": "owner: after the pull request with T001 to T013 is merged and its deploy and smoke check passed (D-048), and with the owner in the session; the records are written on branch `feat/003-ask-ui-page`. owner: `az account show --query name -o tsv` prints the lab subscription's name. owner: run `scripts/bootstrap.sh` (the new step), then the deploy workflow's smoke check again (A-103). owner: in a browser open the app's address: V1 the page loads, goes to Entra ID and returns to `/`; V2 and V3 a question is answered (the principal reached the app and no 403); V4 `curl` of `POST /v1/ask` without a token prints 401 and `az account get-access-token` plus `curl` still answers 200. owner: `az ad sp show --id <app id> --query appRoleAssignmentRequired -o tsv` prints `true` (SC-011a). owner: an account that is not assigned is refused at sign-in (SC-011b); if no second account exists, the row's status is `not available` with the result `no second account`; the owner's own sign-in does not count, because the setting does not apply to a Global Administrator. owner: \"Sign out\" is followed and where the browser lands is recorded (A-110). Record each of V1 to V4, SC-011a, SC-011b, A-101 to A-105 and A-110 with date and result, and no id, host name or account name. A failed check: stop, name the fallback (F1 to F4), ask the owner, and record the decision with `stf_capture_decision` before any change",
+    "execution_plan": "owner: after the pull request with T001 to T013 is merged and its deploy and smoke check passed (D-048), and with the owner in the session; the records are written on branch `feat/003-ask-ui-page`. owner: `az account show --query name -o tsv` prints the lab subscription's name. owner: run `scripts/bootstrap.sh` (the new step), then the deploy workflow's smoke check again (A-103). owner: in a browser open the app's address: V1 the page loads, goes to Entra ID and returns to `/`; V2 and V3 a question is answered (the principal reached the app and no 403); V4 `curl` of `POST /v1/ask` without a token prints 401 and `az account get-access-token` plus `curl` still answers 200. owner: `az ad sp show --id <app id> --query appRoleAssignmentRequired -o tsv` prints `true` (SC-011a). owner: an account that is not assigned is refused at sign-in (SC-011b); if no second account exists, the row's status is `not available` with the result `no second account`; the owner's own sign-in does not count, because the setting does not apply to a Global Administrator. owner: \"Sign out\" is followed and where the browser lands is recorded (A-110). Record each of V1 to V4, SC-011a, SC-011b, A-101 to A-105 and A-110 with date and result, and no id, host name or account name. A failed check: stop, name the fallback (F1 to F4, or the A-103 fallback of research.md R-04), ask the owner, and record the decision with `stf_capture_decision` before any change",
     "local_id": "T014",
     "model_tier": "opus",
     "objective": "the assumptions A-101 to A-105 and A-110 are confirmed or their fallback is put to the owner, and FR-015 is shown by SC-011; this is the check that spec assumption A-004 asked for",
@@ -1972,7 +1972,7 @@
     "story": "US2",
     "tests_command": "`grep -Ec '^\\| V[1-4] .*\\| verified \\|' specs/003-ask-ui/verification.md` prints 4 and `grep -Ec '^\\| SC-011a .*\\| verified \\|' specs/003-ask-ui/verification.md` prints 1 and `grep -Ec '^\\| SC-011b .*\\| (verified|not available) \\|' specs/003-ask-ui/verification.md` prints 1 and `grep -Ec '^\\| (A-10[1-5]|A-110) .*\\| open \\|' specs/003-ask-ui/verification.md` prints 0; or the task is `blocked` with the failed check and the fallback named; `grep -Ec '[0-9a-f]{8}-[0-9a-f]{4}-' specs/003-ask-ui/verification.md` prints 0",
     "title": "Check sign-in and assignment on the Azure deployment and record the results in specs/003-ask-ui/verification.md",
-    "updated_at": "2026-12-26T22:30:23Z"
+    "updated_at": "2026-12-26T22:45:43Z"
   },
   {
     "blocked_reason": null,
@@ -2127,7 +2127,7 @@
     "blocked_reason": null,
     "completed_at": null,
     "effort": "medium",
-    "execution_plan": "`ui` tests: run axe through axe-playwright-python on three states (empty, answered with the trace shown, error) and fail on a finding whose impact is `serious` or `critical`; record in verification.md the impact values seen in a real result (A-109) and whether axe ran under the page's content security policy (A-107); if it cannot run, use a vendored axe.min.js under tests/ui/vendor with its version and SHA-256 in a README there, and say so in verification.md; keyboard only (test names contain `keyboard`): Tab reaches the controls in the order question, `rag`, `agentic`, \"Show the steps\", Send, New conversation; Enter on Send asks, the answer is announced in the `role=\"log\"` region, focus returns to the question; every control has an accessible name",
+    "execution_plan": "`ui` tests: run axe through axe-playwright-python on three states (empty, answered with the trace shown, error) and fail on a finding whose impact is `serious` or `critical`; record in verification.md the impact values seen in a real result (A-109) and whether axe ran under the page's content security policy (A-107), and settle both rows; if it cannot run, use a vendored axe.min.js under tests/ui/vendor with its version and SHA-256 in a README there, and say so in verification.md; keyboard only (test names contain `keyboard`): Tab reaches the controls in the order question, the mode group (one Tab stop, focus on the checked button `rag`), \"Show the steps\", Send, New conversation; an arrow key moves from `rag` to `agentic` and selects it; Enter on Send asks, the answer is announced in the `role=\"log\"` region, focus returns to the question; every control has an accessible name",
     "local_id": "T021",
     "model_tier": "sonnet",
     "objective": "an automated check and a keyboard-only run guard the page's accessibility",
@@ -2145,7 +2145,7 @@
     "story": "US6",
     "tests_command": "`uv run pytest tests/ui/test_accessibility.py -m ui -q -k 'not keyboard'` runs the three axe tests, and each `serious` or `critical` finding they report is a line under the heading `## axe findings` of verification.md (or the one line `none`): `grep -c '^## axe findings' specs/003-ask-ui/verification.md` prints 1; the keyboard tests are seen to fail or pass, and each failure is listed under the same heading",
     "title": "Write the accessibility and keyboard tests in tests/ui/test_accessibility.py",
-    "updated_at": "2026-12-26T22:30:23Z"
+    "updated_at": "2026-12-26T22:45:43Z"
   },
   {
     "blocked_reason": null,

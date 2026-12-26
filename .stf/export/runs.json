@@ -378,5 +378,15 @@
     "started_at": "2026-12-26T22:32:52Z",
     "status": "completed",
     "summary": "Second analysis of spec 003 ask-ui passes the gate: health 89, 0 High, 1 Medium (G-01), 7 Low (G-02 to G-08); spec is done"
+  },
+  {
+    "completed_at": null,
+    "kind": "implement",
+    "run_key": "implement-003-20261226-1",
+    "seq": 3,
+    "session_id": "540058e1-88b0-47f3-8d8a-843887d3502e",
+    "started_at": "2026-12-26T22:45:55Z",
+    "status": "open",
+    "summary": "Implement spec 003 ask-ui, first pull request: T001 to T013 on feat/003-ask-ui-signin"
   }
 ]

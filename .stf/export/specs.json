@@ -71,6 +71,9 @@
   },
   {
     "artefacts": {
+      "clarify": {
+        "specs/003-ask-ui/spec.md": "bd75d73d9896f63a3351e5ff3a23c4b63c5f09a29e57e0faee666ad61a1d85a7"
+      },
       "specify": {
         "specs/003-ask-ui/spec.md": "3da511eb87c8a37e9f5688c71fc5205a90e7cbcd7ba7843e27076ae0d9eaebe7"
       }
@@ -79,11 +82,11 @@
     "gate": null,
     "health": null,
     "moved": null,
-    "phase": "clarify",
+    "phase": "plan",
     "seq": 3,
     "slug": "ask-ui",
     "summary": "A browser page for the HR assistant of spec 001: Entra sign-in, a question box, the answer with its citations and refusal messages, the rag/agentic switch and the step trace. Covers browser sign-in and its app registration, where the page is hosted, safe rendering of answers and passages, and a content security policy. Starts after spec 002 (eval rigor).",
     "title": "Ask UI: a web page for employees to ask the HR assistant",
-    "updated_at": "2026-12-26T21:46:55Z"
+    "updated_at": "2026-12-26T21:51:25Z"
   }
 ]

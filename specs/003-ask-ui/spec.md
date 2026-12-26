@@ -1,6 +1,6 @@
 # Ask UI: a web page for employees to ask the HR assistant
 
-> seq: 003 · ask-ui · status: draft · 2026-12-26
+> seq: 003 · ask-ui · status: clarified · 2026-12-26
 
 ## Overview
 
@@ -52,11 +52,12 @@ model output and passages rendered as text, a content security policy, and the s
   of the API, and MUST say why.
 - **FR-003** On the Azure deployment an employee MUST be able to sign in with Microsoft Entra ID from the
   browser, and the API MUST receive the caller's identity as it does today (the `X-MS-CLIENT-PRINCIPAL`
-  header of the built-in authentication). The sign-in method is Q-002.
+  header of the built-in authentication). The sign-in is the built-in authentication of the container
+  app with a server-side session and no client secret; the page's script never holds a token (D-040).
 - **FR-004** A request to `POST /v1/ask` without a valid sign-in MUST still get `401`, and the two existing
   callers (a token from the Azure CLI and the deploy identity's smoke check) MUST keep working.
-- **FR-005** The page MUST be served over HTTPS from a place decided at clarify, and the deployment of
-  that place MUST be code in this repository. The place is Q-001.
+- **FR-005** The page MUST be served over HTTPS by the existing container app, on the same origin as
+  `POST /v1/ask` (D-039), and its deployment MUST be code in this repository.
 - **FR-006** The page MUST show one fixed message per refusal code (`injection`, `off_topic`,
   `content_filter`, `content_filter_error`) when `refused` is true, and MUST show no citations then.
 - **FR-007** The page MUST show a message for `401` (sign in again), `422` (the question is not valid),
@@ -77,7 +78,8 @@ model output and passages rendered as text, a content security policy, and the s
   library it needs is a file in the repository with its version and hash recorded.
 - **FR-014** The page MUST be usable with a keyboard alone, MUST label its controls, and MUST announce a
   new answer or error to a screen reader.
-- **FR-015** Who may sign in MUST be decided at clarify and enforced by the platform, not by the page. This is Q-003.
+- **FR-015** Only users (or a group) assigned to the application in Microsoft Entra ID MUST be able to
+  sign in (D-041). The restriction MUST be enforced by the platform, not by the page.
 - **FR-016** The documentation MUST gain a chapter on the page: how to run it locally, how sign-in works,
   where it is hosted, the browser-side controls and how each is tested.
 
@@ -155,22 +157,44 @@ model output and passages rendered as text, a content security policy, and the s
   cites its docs.
 - **A-004** The built-in authentication of Container Apps can serve a browser sign-in for the same app
   that takes bearer tokens today. The plan verifies this against the docs before it is relied on.
-- **A-005** `debug` and the trace may be offered to every signed-in employee: the trace holds chunk ids,
-  a redacted sub-query and token counts, and no passage text or personal data.
+- **A-005** Decided at clarify (D-042): the trace switch is offered to every signed-in user. Still an
+  assumption for the plan to confirm: the trace holds chunk ids, a redacted sub-query and token counts,
+  and no passage text or personal data.
 - **A-006** One page is enough: no router and no second view.
 - **A-007** The owner's account in the lab tenant can create or change the app registration that sign-in
   needs.
+- **A-008** The restriction of D-041 can be set without breaking the two existing callers of FR-004. The
+  pages read at clarify do not name the setting; the plan finds it, cites it, and verifies the callers.
+- **A-009** Without a client secret the built-in authentication uses the ID-token implicit flow, which the
+  docs advise against where it can be avoided. It is accepted here (D-040) because the app needs only the
+  caller's identity. If the plan's verification of A-004 fails, D-040 is reopened.
 
 ## Open Questions
 
-- **Q-001** Where is the page hosted: served by the existing container app (same origin as the API), or
-  on a separate static host? [NEEDS CLARIFICATION: the choice sets CORS, the content security policy,
-  the cost and how the page is deployed]
-- **Q-002** How does the browser sign in: the built-in authentication of the container app with a
-  server-side session (no token in the page), or a sign-in library in the page that gets a token and
-  sends it as a bearer token? [NEEDS CLARIFICATION: the choice sets the app registration, token handling
-  in the browser and the 401 behaviour for browser requests]
-- **Q-003** Who may sign in: every user of the lab tenant, or only users assigned to the application?
-  [NEEDS CLARIFICATION: the choice sets the app registration's assignment setting and the test of SC-006]
+All three were answered at clarify on 2026-12-26; see Clarifications.
+
+- **Q-001** Where is the page hosted? Answered: the existing container app, same origin as the API
+  (D-039).
+- **Q-002** How does the browser sign in? Answered: the built-in authentication of the container app
+  with a server-side session and no client secret (D-040).
+- **Q-003** Who may sign in? Answered: only users assigned to the application (D-041).
 
 ## Clarifications
+
+### Session 2026-12-26
+
+Docs read for the options (2026-12-26): `https://learn.microsoft.com/en-us/azure/container-apps/authentication`,
+`https://learn.microsoft.com/en-us/azure/container-apps/authentication-entra`,
+`https://learn.microsoft.com/en-us/azure/static-web-apps/plans`.
+
+- Q: Where is the page hosted (Q-001)? → A: Served by the existing container app, on the same origin as
+  the API. Rejected: Static Web Apps Free plan (ALT-046), Blob static website (ALT-047). D-039.
+  (source: user)
+- Q: How does the browser sign in (Q-002)? → A: The built-in authentication of the container app,
+  server-directed with a session cookie, without a client secret. The docs' advice against the implicit
+  flow is accepted and recorded. Rejected: built-in authentication with a client secret (ALT-048), a
+  sign-in library in the page (ALT-049). D-040. (source: user)
+- Q: Who may sign in (Q-003)? → A: Only users assigned to the application. Rejected: every user of the
+  tenant (ALT-050). D-041. (source: user)
+- Q: Who may switch the trace on (A-005)? → A: Every signed-in user. Rejected: local runs only
+  (ALT-051), an app role checked by the API (ALT-052). D-042. (source: user)

@@ -673,5 +673,82 @@
     "supersedes": [],
     "title": "Planner prompt v2 is kept: the \"not worse\" comparison accepted it",
     "updated_at": "2026-12-26T21:31:09Z"
+  },
+  {
+    "consequences": "The page ships in the API's image and deploy workflow. The plan must say which paths serve the page, how they sit with the Return401 setting and the excluded paths, and how the response headers of FR-012 are set by the app.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:50:55Z",
+    "local_id": "D-039",
+    "rationale": "Owner's answer at clarify, 2026-12-26. Same origin means no CORS, one content security policy, no new Azure resource and no added idle cost, and the session cookie of the built-in authentication reaches the API.",
+    "rejects": [
+      "ALT-046",
+      "ALT-047"
+    ],
+    "resolves": [
+      "OQ-009"
+    ],
+    "seq": 3,
+    "statement": "The page's files are served by the API's container app, on the same origin as POST /v1/ask. No separate static host is created.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "The Ask UI page is served by the existing container app",
+    "updated_at": "2026-12-26T21:50:55Z"
+  },
+  {
+    "consequences": "The app registration must issue ID tokens and carry the redirect URI <app URL>/.auth/login/aad/callback. The plan must verify, against docs and then the deployment, that browser sign-in and the bearer tokens of the two existing callers work on the same app with Return401 kept for POST /v1/ask (A-004), and must record the accepted warning in the docs chapter. If verification fails, this decision is reopened with the client-secret option (ALT-048) as the fallback.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:51:00Z",
+    "local_id": "D-040",
+    "rationale": "Owner's answer at clarify, 2026-12-26. No secret to store or rotate and no token in the page. Docs read 2026-12-26 (learn.microsoft.com/en-us/azure/container-apps/authentication-entra): \"When the client secret isn't set, implicit flow is used and only an ID token is returned\", and \"Whenever possible, avoid using implicit grant flow.\" The warning is accepted here because the app needs only the caller's identity and no access or refresh token.",
+    "rejects": [
+      "ALT-048",
+      "ALT-049"
+    ],
+    "resolves": [
+      "OQ-010"
+    ],
+    "seq": 3,
+    "statement": "The browser signs in through the built-in authentication of the container app (server-directed flow, session cookie). The app registration gets no client secret, so the ID-token implicit flow is used. The page's script never holds a token.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Browser sign-in uses the built-in authentication without a client secret",
+    "updated_at": "2026-12-26T21:51:00Z"
+  },
+  {
+    "consequences": "The exact Entra ID setting and how it is expressed as code are not named on the pages read; the plan must find and cite them. The plan must also verify that the Azure CLI token and the deploy identity's smoke check still work with the restriction, and assign them if needed (FR-004). SC-006 is run by an assigned user, and a test with an unassigned user is added if the owner has one.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:51:04Z",
+    "local_id": "D-041",
+    "rationale": "Owner's answer at clarify, 2026-12-26. Least privilege in a shared tenant. Docs read 2026-12-26 (learn.microsoft.com/en-us/azure/container-apps/authentication): by default any user in the tenant can request a token for the application, and the application can be configured in Entra ID to restrict access to a defined set of users.",
+    "rejects": [
+      "ALT-050"
+    ],
+    "resolves": [
+      "OQ-011"
+    ],
+    "seq": 3,
+    "statement": "Sign-in is limited to users (or a group) assigned to the application in Microsoft Entra ID. The restriction is set on the platform, not in the page.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Only users assigned to the application may sign in to the Ask UI",
+    "updated_at": "2026-12-26T21:51:04Z"
+  },
+  {
+    "consequences": "Assumption A-005 becomes this decision. The plan confirms from src/hrbot/telemetry/trace.py that the trace carries no passage text or personal data, and a test keeps it so.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:51:07Z",
+    "local_id": "D-042",
+    "rationale": "Owner's answer at clarify, 2026-12-26. debug is already open to any authenticated caller of the API, so hiding the switch would protect nothing; the trace holds chunk ids, a redacted sub-query, token counts and latency, and no passage text. A reader of the lab can see the agent steps.",
+    "rejects": [
+      "ALT-051",
+      "ALT-052"
+    ],
+    "resolves": [],
+    "seq": 3,
+    "statement": "The trace switch of the page is offered to every signed-in user, on local runs and on the Azure deployment. The API's handling of debug does not change.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Every signed-in user may switch the trace on",
+    "updated_at": "2026-12-26T21:51:07Z"
   }
 ]

@@ -493,5 +493,82 @@
     "tradeoffs": "Easier to reach with the 33 documents, but wide alone could be almost fully covered and still get a verdict row.",
     "updated_at": "2026-12-23T16:48:09Z",
     "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T21:50:36Z",
+    "local_id": "ALT-046",
+    "option": "Host the page on Azure Static Web Apps, Free plan",
+    "rationale": "Owner chose the existing container app at clarify (same origin, no new resource).",
+    "seq": 3,
+    "summary": "A new Static Web Apps resource serves the page; the API stays on the container app.",
+    "tradeoffs": "Second origin: the container app's session cookie does not carry over, so the page needs CORS on the API and a token-based sign-in. The plans page (learn.microsoft.com/en-us/azure/static-web-apps/plans, read 2026-12-26) lists for Free: preconfigured auth providers only, no SLA. One more resource to deploy and tag.",
+    "updated_at": "2026-12-26T21:50:55Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T21:50:38Z",
+    "local_id": "ALT-047",
+    "option": "Host the page as a Blob static website",
+    "rationale": "Owner chose the existing container app at clarify.",
+    "seq": 3,
+    "summary": "Page files in a storage account's static website.",
+    "tradeoffs": "Second origin with CORS and token-based sign-in. Assumption, not checked in docs: response headers such as the content security policy are harder to set there.",
+    "updated_at": "2026-12-26T21:50:55Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T21:50:41Z",
+    "local_id": "ALT-048",
+    "option": "Built-in authentication with a client secret (hybrid flow)",
+    "rationale": "Owner chose the built-in authentication without a secret at clarify.",
+    "seq": 3,
+    "summary": "Same server-side session as the chosen method, with a client secret on the app registration so that the hybrid flow is used.",
+    "tradeoffs": "The flow the docs prefer (learn.microsoft.com/en-us/azure/container-apps/authentication-entra: \"Client secrets use hybrid flow, and the app returns access and refresh tokens\"). Adds one secret to hold in Key Vault, with an expiry to watch and rotate. The app needs no access or refresh token.",
+    "updated_at": "2026-12-26T21:51:00Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T21:50:44Z",
+    "local_id": "ALT-049",
+    "option": "Sign-in library in the page that sends a bearer token",
+    "rationale": "Owner chose the built-in authentication with a server-side session at clarify; the page's script then never holds a token.",
+    "seq": 3,
+    "summary": "A vendored Microsoft sign-in library gets a token in the browser; the page sends it in the Authorization header.",
+    "tradeoffs": "No secret and works on a separate host. The token lives in the page's memory or session storage, and the page gains a library to pin, hash and scan.",
+    "updated_at": "2026-12-26T21:51:00Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T21:50:46Z",
+    "local_id": "ALT-050",
+    "option": "Every user of the tenant may sign in",
+    "rationale": "Owner chose assigned users only at clarify (least privilege).",
+    "seq": 3,
+    "summary": "Keep the Entra ID default: any user in the tenant can get a token for the application.",
+    "tradeoffs": "Nothing to configure or maintain. Anyone in the tenant with the address can use the lab's Azure OpenAI quota. Source for the default: learn.microsoft.com/en-us/azure/container-apps/authentication.",
+    "updated_at": "2026-12-26T21:51:04Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T21:50:48Z",
+    "local_id": "ALT-051",
+    "option": "Trace switch on local runs only",
+    "rationale": "Owner chose every signed-in user at clarify.",
+    "seq": 3,
+    "summary": "The page shows the trace switch only on a local run with the stub provider; the Azure page never sends debug: true.",
+    "tradeoffs": "Hides the agent steps from a reader of the deployed lab; the API would still accept debug from other callers, so it protects nothing.",
+    "updated_at": "2026-12-26T21:51:07Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T21:50:50Z",
+    "local_id": "ALT-052",
+    "option": "Trace switch behind an app role",
+    "rationale": "Owner chose every signed-in user at clarify.",
+    "seq": 3,
+    "summary": "Only users with an app role see the switch, and the API checks the role before it honours debug.",
+    "tradeoffs": "Real enforcement, but it changes the API of spec 001 (a new check on debug), which spec 003 rules out.",
+    "updated_at": "2026-12-26T21:51:07Z",
+    "verdict": "rejected"
   }
 ]

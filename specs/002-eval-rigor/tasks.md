@@ -77,45 +77,45 @@
 
 ## Phase 6: US4 Results a reader can check
 
-- [ ] T022 [US4] Measure coverage on the Azure index and rewrite hard cases until SC-001 holds in eval/sets/v2.jsonl (FR-001, FR-002, SC-001) {opus/high}
+- [X] T022 [US4] Measure coverage on the Azure index and rewrite hard cases until SC-001 holds in eval/sets/v2.jsonl (FR-001, FR-002, SC-001) {opus/high}
   - objective: the hard set is hard on the index the series run on: coverage at most 0.50 for chained and for wide, each (D-036), before any series is run
   - plan: owner: `az account show --query name -o tsv` prints the lab subscription's name (research.md R-08; the name goes to no file) and the endpoint is in the shell environment; `make ingest PROVIDER=azure` (embedding calls only); `PROVIDER=azure uv run hrbot eval --coverage-only --mode rag --set eval/sets/v2.jsonl --subset chained` and `--subset wide`; rewrite or replace chained and wide cases as in T007 (answers checked against quoted source lines, table in verification.md) until both shares are at most 0.50; `check_data.py` must pass after every rewrite; record the Azure and stub shares in verification.md, where the stub share is information only; commit eval/sets/v2.jsonl before T014 so the series have one commit and one `eval_set_sha256`; if the 33 documents are not enough, stop, tell the owner, and only with the owner's go add up to 6 documents and update what research.md R-03 lists
   - tests: `uv run python scripts/check_data.py` exits 0; the two `--coverage-only` commands on the Azure index each print a share of at most 0.50; `uv run pytest -q` passes
-- [ ] T014 [US4] Run the rag and agentic series on Azure (SC-001, SC-004) {sonnet/medium}
+- [X] T014 [US4] Run the rag and agentic series on Azure (SC-001, SC-004) {sonnet/medium}
   - objective: the committed evidence: 5 runs per mode on the v2 set (D-031)
   - plan: after T022, on a clean working tree; owner: `az account show --query name -o tsv` prints the lab subscription's name (R-08) and the owner has been told the cost bound of R-07; `make eval-series PROVIDER=azure MODE=rag RUNS=5 SERIES=rag EVAL_SET=eval/sets/v2.jsonl` and the same for agentic on the same commit; no change to eval/sets/v2.jsonl in this task: if a coverage check fails, stop and reopen T022; no endpoint, tenant or subscription value in any file
   - tests: `uv run python scripts/check_eval.py --subset chained --max-full-coverage 0.50 eval/reports/series/rag/run-01.json` exits 0 and the same with `--subset wide` exits 0; `jq -e '.n_runs == 5' eval/reports/series/rag/series.json` exits 0 and `jq -e '.n_runs == 5' eval/reports/series/agentic/series.json` exits 0; `git check-ignore -q eval/reports/series/rag/series.json` exits 1
-- [ ] T015 [US4] Compare the two Azure series and commit the comparison (SC-003, SC-004) {sonnet/medium}
+- [X] T015 [US4] Compare the two Azure series and commit the comparison (SC-003, SC-004) {sonnet/medium}
   - objective: the verdict per subset, computed once by the rule written before the runs (D-032)
   - plan: `uv run python scripts/eval_compare.py eval/reports/series/rag/series.json eval/reports/series/agentic/series.json --json eval/reports/series/compare-modes.json`; run it a second time to a scratch file and `cmp`; no rerun of a series to change a verdict
   - tests: the command exits 0 and prints a verdict for single, multi, chained, wide, headline and personal; `cmp` exits 0
-- [ ] T016 [US4] Write tests for the new results generator in tests/unit/test_gen_results.py (FR-009, SC-005) {sonnet/medium}
+- [X] T016 [US4] Write tests for the new results generator in tests/unit/test_gen_results.py (FR-009, SC-005) {sonnet/medium}
   - objective: the chapter is a pure function of the two summaries and the comparison
   - plan: replace the report-pair fixtures with series and comparison fixtures; tests for: verdict word per subset in the text; N, spread, coverage per kind and the rule are stated; the prompt versions of each series are printed; `personal` has its own row and is not called a retrieval result; a "no difference shown" fixture produces a sentence that says so; `--check` exits 1 on a changed verdict word; unreadable input exits 1
   - tests: `uv run pytest tests/unit/test_gen_results.py -q` fails on the new tests only
-- [ ] T017 [US4] Rewrite scripts/gen_results.py for series input and regenerate docs/04-results.md (FR-009, SC-005) {sonnet/high}
+- [X] T017 [US4] Rewrite scripts/gen_results.py for series input and regenerate docs/04-results.md (FR-009, SC-005) {sonnet/high}
   - objective: docs/04-results.md states the verdict the data gives and how it was reached
   - plan: inputs `--rag`, `--agentic` (series.json) and `--compare` (compare-modes.json) with the committed paths as defaults; standard library only; keep `--out` and `--check`; regenerate the chapter; Makefile and ci.yml call it unchanged
   - tests: `uv run pytest -q` passes; `uv run python scripts/gen_results.py --check` exits 0; with the verdict word changed in a copy, `--check --out <copy>` exits 1
-- [ ] T018 [US4] Complete docs/05-eval-rigor.md and replace the single-pair claim in docs/03-agentic.md, README.md and docs/doctest.yaml (FR-009, FR-010) {sonnet/high}
+- [X] T018 [US4] Complete docs/05-eval-rigor.md and replace the single-pair claim in docs/03-agentic.md, README.md and docs/doctest.yaml (FR-009, FR-010) {sonnet/high}
   - objective: a reader sees why one pair of reports was not enough, how the hard set and the rule work, and how to rerun it
   - plan: 05 chapter (started by T013, its three offline commands stay verbatim): problem with numbers from D-027, coverage, the three kinds with one example each, series, the rule with its limits (research.md R-05 "What the interval covers"), commands, expected output, cost; 03: the caveat section points to 04 and 05; README stage table and checks; doctest: remove `eval-compare-multi`, add `eval-compare-modes`, `eval-coverage-chained` and `eval-coverage-wide`, all with chapter docs/05-eval-rigor.md
   - tests: `make doccheck` exits 0; `grep -c "eval-compare-multi" docs/doctest.yaml` prints 0
-- [ ] T019 [US4] Record the decision that replaces how SC-004 of spec 001 is checked (FR-010) {sonnet/low}
+- [X] T019 [US4] Record the decision that replaces how SC-004 of spec 001 is checked (FR-010) {sonnet/low}
   - objective: the plane says which check stands for the rag-versus-agentic claim from now on
   - plan: `stf_capture_decision` on spec 001 with `corrects: ["D-027"]`: the series comparison of spec 002 replaces the single-pair gate, with the verdict of T015 quoted; no edit to the frozen files of spec 001
   - tests: `stf_verify` is clean and the decision id is named in docs/05-eval-rigor.md
 
 ## Phase 7: US5 Judging a change
 
-- [ ] T020 [US5] Evaluate planner prompt v2 with a "not worse" comparison and keep or drop it (FR-008, SC-007) {sonnet/medium}
+- [X] T020 [US5] Evaluate planner prompt v2 with a "not worse" comparison and keep or drop it (FR-008, SC-007) {sonnet/medium}
   - objective: a recorded outcome for the wording fix that was dropped on 2026-12-22
   - plan: on a scratch branch add `planner_v2.md` (the change of commit 5bfaa3a: square brackets only for passage numbers, a balance in plain words) with its unit test; owner: the `az account show` check and the cost bound as in T014; run `SERIES=agentic-planner-v2 RUNS=5`; `uv run python scripts/eval_compare.py --not-worse 0.03 eval/reports/series/agentic/series.json eval/reports/series/agentic-planner-v2/series.json --json eval/reports/series/compare-planner-v2.json`; the outcome is the last line, decided on the `all` row only (D-035); accepted: keep v2 and say in docs/05-eval-rigor.md that the committed agentic series and the verdict of docs/04-results.md are of planner v1, which docs/04 shows as `planner=v1`; rejected: drop the prompt change and keep the series and comparison as evidence; record the outcome with `stf_capture_decision` and in docs/05-eval-rigor.md
   - tests: the comparison command prints `accepted` or `rejected` with the interval; `uv run pytest -q` passes; `make doccheck` exits 0
 
 ## Phase 8: Polish
 
-- [ ] T021 Run every gate and review the change set (NFR-001, NFR-003, NFR-004, NFR-005) {fable/high}
+- [X] T021 Run every gate and review the change set (NFR-001, NFR-003, NFR-004, NFR-005) {fable/high}
   - objective: the spec's criteria hold together and nothing of spec 001 broke
   - plan: `uv run pytest -q`, `uv run ruff check --no-cache .`, `uv run mypy`, `make doccheck`, `make gitleaks`, `bash scripts/check_workflows.sh`; check that eval/sets/v1.jsonl and eval/reports/latest-*.json are unchanged since 508f5bb (`git diff --stat 508f5bb -- eval/sets/v1.jsonl eval/reports/latest-rag.json eval/reports/latest-agentic.json` is empty); grep the series files for `openai.azure.com`, tenant and subscription patterns; read docs/04 and docs/05 against the comparison JSON; write findings to verification.md
   - tests: every command above exits 0 and the two greps print nothing

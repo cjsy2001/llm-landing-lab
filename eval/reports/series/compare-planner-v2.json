@@ -1,0 +1,138 @@
+{
+  "seed": 20261223,
+  "resamples": 10000,
+  "margin": 0.03,
+  "outcome": "accepted",
+  "a": {
+    "name": "agentic",
+    "mode": "agentic",
+    "provider": "azure",
+    "corpus_hash": "4e5264e119884b8c7bf4ad854e0e89a74de35b64e1e81ec5be10c8b4bb43bc26",
+    "eval_set": "v2",
+    "eval_set_sha256": "c6d5d52945d53a42c3cfc958f721cb9ecd25d269caf909ce4c56005f5fc29f87",
+    "git_sha": "41baab68f4363612b19155d76cbed623a8c830cd",
+    "models": {
+      "chat": "chat",
+      "embed": "embed",
+      "judge": "chat"
+    },
+    "prompt_versions": {
+      "answer": "v1",
+      "judge": "v1",
+      "planner": "v1"
+    },
+    "params": {
+      "temperature": "default"
+    },
+    "n_runs": 5
+  },
+  "b": {
+    "name": "agentic-planner-v2",
+    "mode": "agentic",
+    "provider": "azure",
+    "corpus_hash": "4e5264e119884b8c7bf4ad854e0e89a74de35b64e1e81ec5be10c8b4bb43bc26",
+    "eval_set": "v2",
+    "eval_set_sha256": "c6d5d52945d53a42c3cfc958f721cb9ecd25d269caf909ce4c56005f5fc29f87",
+    "git_sha": "1965cfa775bf2d226f469fa37c79c053f6d61427",
+    "models": {
+      "chat": "chat",
+      "embed": "embed",
+      "judge": "chat"
+    },
+    "prompt_versions": {
+      "answer": "v1",
+      "judge": "v1",
+      "planner": "v2"
+    },
+    "params": {
+      "temperature": "default"
+    },
+    "n_runs": 5
+  },
+  "rows": [
+    {
+      "subset": "all",
+      "n": 72,
+      "mean_a": 0.8276574074074073,
+      "mean_b": 0.8305,
+      "difference": 0.002842592592592597,
+      "interval": [
+        -0.021231481481481494,
+        0.02598148148148148
+      ],
+      "verdict": "no difference shown"
+    },
+    {
+      "subset": "single",
+      "n": 25,
+      "mean_a": 0.9006399999999999,
+      "mean_b": 0.9192,
+      "difference": 0.01856,
+      "interval": [
+        -0.011759999999999998,
+        0.05720000000000001
+      ],
+      "verdict": "no difference shown"
+    },
+    {
+      "subset": "multi",
+      "n": 15,
+      "mean_a": 0.9076000000000001,
+      "mean_b": 0.9166666666666666,
+      "difference": 0.009066666666666683,
+      "interval": [
+        -0.024133333333333295,
+        0.04386666666666665
+      ],
+      "verdict": "no difference shown"
+    },
+    {
+      "subset": "chained",
+      "n": 12,
+      "mean_a": 0.7555000000000001,
+      "mean_b": 0.765,
+      "difference": 0.009499999999999996,
+      "interval": [
+        -0.01883333333333333,
+        0.04433333333333331
+      ],
+      "verdict": "no difference shown"
+    },
+    {
+      "subset": "wide",
+      "n": 10,
+      "mean_a": 0.8855333333333334,
+      "mean_b": 0.8791333333333334,
+      "difference": -0.006399999999999994,
+      "interval": [
+        -0.037800000000000014,
+        0.0396
+      ],
+      "verdict": "no difference shown"
+    },
+    {
+      "subset": "headline",
+      "n": 22,
+      "mean_a": 0.8146060606060606,
+      "mean_b": 0.8168787878787879,
+      "difference": 0.002272727272727273,
+      "interval": [
+        -0.020909090909090912,
+        0.030727272727272718
+      ],
+      "verdict": "no difference shown"
+    },
+    {
+      "subset": "personal",
+      "n": 10,
+      "mean_a": 0.554,
+      "mean_b": 0.5094666666666667,
+      "difference": -0.04453333333333333,
+      "interval": [
+        -0.1638,
+        0.0638
+      ],
+      "verdict": "no difference shown"
+    }
+  ]
+}

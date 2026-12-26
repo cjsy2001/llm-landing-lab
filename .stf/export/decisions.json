@@ -641,5 +641,37 @@
     "supersedes": [],
     "title": "SC-001 holds for `chained` and for `wide` each",
     "updated_at": "2026-12-23T16:48:09Z"
+  },
+  {
+    "consequences": "docs/04-results.md is generated from the series and the comparison; docs/03-agentic.md points to 04 and 05 for the claim. The limits stated in docs/04-results.md hold: small synthetic corpus, a model as judge, intervals over the cases only, hard cases written to be hard for one search. D-027 keeps its status as the record of the single-pair result.",
+    "corrects": [
+      "D-027"
+    ],
+    "created_at": "2026-12-25T22:14:40Z",
+    "local_id": "D-037",
+    "rationale": "D-027 recorded that one pair of reports does not tell the modes apart: an immediate repeat reversed the order on the 15 multi-hop cases. Spec 002 (FR-010) added cases that one search often cannot cover (full-source coverage of rag on the Azure index: chained 0.50, wide 0.30), 5 runs per mode, and a rule written before the runs. On the v1 multi-hop cases the comparison confirms D-027: no difference shown. On the hard cases it shows agentic better.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 1,
+    "statement": "From now on the claim about rag versus agentic rests on the comparison of two series of 5 Azure runs on eval set v2 (spec 002: eval/reports/series/rag, eval/reports/series/agentic, eval/reports/series/compare-modes.json, written by scripts/eval_compare.py), not on one pair of reports checked with `check_eval.py --compare`. Verdicts of the comparison run for T015 of spec 002 (correctness, agentic minus rag, 95% interval from 10,000 resamples of the cases, seed 20261223, both series at commit 41baab6): headline (chained and wide, 22 cases) +0.272, interval +0.151 to +0.398, better; chained (12) +0.219, +0.066 to +0.396, better; wide (10) +0.335, +0.155 to +0.523, better; multi (the 15 multi-hop cases of v1) -0.017, -0.068 to +0.033, no difference shown; single (25) -0.017, -0.070 to +0.028, no difference shown; personal (10) +0.346, +0.159 to +0.522, better, which is not a retrieval result. The frozen files of spec 001 are not edited.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "The series comparison of spec 002 replaces the single-pair gate as the check of the rag-versus-agentic claim",
+    "updated_at": "2026-12-25T22:14:40Z"
+  },
+  {
+    "consequences": "The code now runs planner v2, so a new agentic series would carry `planner=v2` and a commit other than that of the committed rag series. The `personal` row is -0.045 with an interval of -0.164 to +0.064 on 10 cases: not shown worse, but the interval is wide. The series was interrupted twice by a lost connection and resumed on the same commit; runs 2 to 5 were made a day after run 1.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:31:09Z",
+    "local_id": "D-038",
+    "rationale": "D-035: a change to one mode is judged on the `all` row with a margin fixed before the run. The outcome was computed once; no series was rerun. `accepted` means that a loss larger than 0.03 is not supported by these cases; it does not show that v2 is better. The wording fix answers review finding F3 of spec 001 (the model wrote a bracketed tool name after a balance), which correctness on this set does not measure.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 2,
+    "statement": "Planner prompt v2 (square brackets only for passage numbers, a leave balance stated in plain words; commit 1965cfa, the change of 5bfaa3a that was dropped on 2026-12-22) is kept. `scripts/eval_compare.py --not-worse 0.03` on the committed agentic series (planner v1, commit 41baab6) against the series `agentic-planner-v2` (5 Azure runs, 72 cases, commit 1965cfa) printed `accepted`: on the row of all cases the difference in correctness is +0.003 with a 95% interval of -0.021 to +0.026 (10,000 resamples, seed 20261223), and the lower end is above -0.03. Every subset row reads `no difference shown`. The series and eval/reports/series/compare-planner-v2.json are committed as evidence. The committed rag and agentic series and the verdicts of docs/04-results.md are of planner v1.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Planner prompt v2 is kept: the \"not worse\" comparison accepted it",
+    "updated_at": "2026-12-26T21:31:09Z"
   }
 ]

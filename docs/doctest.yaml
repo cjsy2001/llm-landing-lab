@@ -51,11 +51,6 @@ commands:
     run: make eval MODE=agentic LIMIT=10
     timeout_seconds: 300
     expect: 'eval: mode=agentic cases=10 retrieval_hit_rate=\d'
-  - id: eval-compare-multi
-    chapter: docs/03-agentic.md
-    run: uv run python scripts/check_eval.py --compare eval/reports/latest-rag.json eval/reports/latest-agentic.json --subset multi --metric correctness
-    timeout_seconds: 60
-    expect: 'check_eval: multi correctness [\d.]+ > [\d.]+'
   - id: eval-agentic-p95
     chapter: docs/03-agentic.md
     run: uv run python scripts/check_eval.py --max-p95-ms 25000 eval/reports/latest-agentic.json
@@ -76,3 +71,23 @@ commands:
     run: uv run python scripts/eval_compare.py eval/reports/stub/series/doc-rag/series.json eval/reports/stub/series/doc-agentic/series.json
     timeout_seconds: 60
     expect: 'single +10 .*(better|worse|no difference shown)'
+  - id: eval-compare-modes
+    chapter: docs/05-eval-rigor.md
+    run: uv run python scripts/eval_compare.py eval/reports/series/rag/series.json eval/reports/series/agentic/series.json
+    timeout_seconds: 60
+    expect: 'headline +22 .*\+0\.272 +\+0\.151 +\+0\.398 +better'
+  - id: eval-coverage-chained
+    chapter: docs/05-eval-rigor.md
+    run: uv run python scripts/check_eval.py --subset chained --max-full-coverage 0.50 eval/reports/series/rag/run-01.json
+    timeout_seconds: 60
+    expect: 'check_eval: full_source_coverage\[chained\] [\d.]+ <= 0\.5'
+  - id: eval-coverage-wide
+    chapter: docs/05-eval-rigor.md
+    run: uv run python scripts/check_eval.py --subset wide --max-full-coverage 0.50 eval/reports/series/rag/run-01.json
+    timeout_seconds: 60
+    expect: 'check_eval: full_source_coverage\[wide\] [\d.]+ <= 0\.5'
+  - id: eval-not-worse-planner-v2
+    chapter: docs/05-eval-rigor.md
+    run: uv run python scripts/eval_compare.py --not-worse 0.03 eval/reports/series/agentic/series.json eval/reports/series/agentic-planner-v2/series.json
+    timeout_seconds: 60
+    expect: 'decided on the row of all cases\s+accepted'

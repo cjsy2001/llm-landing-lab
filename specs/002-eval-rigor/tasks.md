@@ -115,7 +115,7 @@
 
 ## Phase 8: Polish
 
-- [ ] T021 Run every gate and review the change set (NFR-001, NFR-003, NFR-004, NFR-005) {fable/high}
+- [X] T021 Run every gate and review the change set (NFR-001, NFR-003, NFR-004, NFR-005) {fable/high}
   - objective: the spec's criteria hold together and nothing of spec 001 broke
   - plan: `uv run pytest -q`, `uv run ruff check --no-cache .`, `uv run mypy`, `make doccheck`, `make gitleaks`, `bash scripts/check_workflows.sh`; check that eval/sets/v1.jsonl and eval/reports/latest-*.json are unchanged since 508f5bb (`git diff --stat 508f5bb -- eval/sets/v1.jsonl eval/reports/latest-rag.json eval/reports/latest-agentic.json` is empty); grep the series files for `openai.azure.com`, tenant and subscription patterns; read docs/04 and docs/05 against the comparison JSON; write findings to verification.md
   - tests: every command above exits 0 and the two greps print nothing

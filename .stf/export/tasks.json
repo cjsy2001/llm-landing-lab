@@ -1580,14 +1580,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-26T21:39:55Z",
     "effort": "high",
     "execution_plan": "`uv run pytest -q`, `uv run ruff check --no-cache .`, `uv run mypy`, `make doccheck`, `make gitleaks`, `bash scripts/check_workflows.sh`; check that eval/sets/v1.jsonl and eval/reports/latest-*.json are unchanged since 508f5bb (`git diff --stat 508f5bb -- eval/sets/v1.jsonl eval/reports/latest-rag.json eval/reports/latest-agentic.json` is empty); grep the series files for `openai.azure.com`, tenant and subscription patterns; read docs/04 and docs/05 against the comparison JSON; write findings to verification.md",
     "local_id": "T021",
     "model_tier": "fable",
     "objective": "the spec's criteria hold together and nothing of spec 001 broke",
     "ordinal": 22,
-    "output": null,
+    "output": "At commit 0782f93, all exit 0: `uv run pytest -q` 993 passed; `uv run ruff check --no-cache .` clean; `uv run mypy` no issues in 46 files; `make doccheck` 16 of 16 commands, 57 links, results chapter current; `make gitleaks` 111 commits scanned, no leaks; `bash scripts/check_workflows.sh` ok. `git diff --stat 508f5bb -- eval/sets/v1.jsonl eval/reports/latest-rag.json eval/reports/latest-agentic.json` is empty; `git diff --stat 766c43a -- specs/001-llm-landing-lab` is empty. The greps of eval/reports/series for `openai.azure.com`, and for tenant, subscription and GUID patterns, print nothing. A script compared every row of compare-modes.json with docs/04-results.md and docs/05-eval-rigor.md, and every row and the outcome of compare-planner-v2.json with docs/05: all match. Five findings written to verification.md V-019, none blocking: chained coverage at the bound with no margin; tests/unit/test_store.py not in ruff format form (not gated); run 1 of the planner v2 series a day older than runs 2 to 5; committed rag and agentic series are of planner v1 while the code runs v2; cost is an estimate, not measured.",
     "parallel": 0,
     "phase": "Phase 8: Polish",
     "requirements": [
@@ -1596,12 +1596,12 @@
       "NFR-004",
       "NFR-005"
     ],
-    "run_key": null,
+    "run_key": "implement-002-20261225-1",
     "seq": 2,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "every command above exits 0 and the two greps print nothing",
+    "tests_command": "uv run pytest -q && uv run ruff check --no-cache . && uv run mypy && make doccheck && make gitleaks && bash scripts/check_workflows.sh",
     "title": "Run every gate and review the change set",
-    "updated_at": "2026-12-23T16:50:12Z"
+    "updated_at": "2026-12-26T21:39:55Z"
   }
 ]

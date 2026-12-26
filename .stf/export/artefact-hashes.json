@@ -3096,6 +3096,14 @@
     "sha256": "fc93cf76c75b841bb6a872ad5fa40edf5ec191ac2292ec51cc4b126803acccec"
   },
   {
+    "bytes": 14102,
+    "local_id": "T021",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-26T21:39:55Z",
+    "seq": 2,
+    "sha256": "645b98e37f0c2c19b1a87fe5aef4a5890c2fc67917181ea58d2c1242bac27e57"
+  },
+  {
     "bytes": 10836,
     "local_id": "T022",
     "path": "specs/002-eval-rigor/verification.md",

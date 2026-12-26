@@ -71,6 +71,9 @@
   },
   {
     "artefacts": {
+      "analyze": {
+        "specs/003-ask-ui/analysis/cross-artifact-analysis-2026-12-26-2.md": "1b2fffaa50c077e2ad56edd305fa8b0a3e2184ea4e26dcd866046b7223392069"
+      },
       "clarify": {
         "specs/003-ask-ui/spec.md": "5f5129d59f20b72263c149d3ab8ff919eb1ee14a5a2613b0d67592ddef77b768"
       },
@@ -86,19 +89,19 @@
       }
     },
     "created_at": "2026-12-23T16:02:10Z",
-    "gate": {
-      "reason": "analyze needs fresh eyes",
-      "runKey": "lifecycle-003-20261226-2",
-      "sessionId": "b218a093-7c28-4dd0-be63-8298438a84a5",
-      "setAt": "2026-12-26T22:30:28Z"
+    "gate": null,
+    "health": {
+      "at": "2026-12-26T22:36:27Z",
+      "highFindings": 0,
+      "report": "specs/003-ask-ui/analysis/cross-artifact-analysis-2026-12-26-2.md",
+      "score": 89
     },
-    "health": null,
     "moved": null,
-    "phase": "analyze",
+    "phase": "done",
     "seq": 3,
     "slug": "ask-ui",
     "summary": "A browser page for the HR assistant of spec 001: Entra sign-in, a question box, the answer with its citations and refusal messages, the rag/agentic switch and the step trace. Covers browser sign-in and its app registration, where the page is hosted, safe rendering of answers and passages, and a content security policy. Starts after spec 002 (eval rigor).",
     "title": "Ask UI: a web page for employees to ask the HR assistant",
-    "updated_at": "2026-12-26T22:30:28Z"
+    "updated_at": "2026-12-26T22:36:27Z"
   }
 ]

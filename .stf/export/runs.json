@@ -368,5 +368,15 @@
     "started_at": "2026-12-26T22:26:06Z",
     "status": "completed",
     "summary": "Fixed findings F-01 to F-14 of the first analysis of spec 003 (D-048 to D-050, FR-017, FR-018, SC-011, SC-012; 25 tasks, T024 behind T025); specify to tasks re-advanced, gate set, second analysis needs a fresh session."
+  },
+  {
+    "completed_at": "2026-12-26T22:36:32Z",
+    "kind": "analyze",
+    "run_key": "analyze-003-20261226-2",
+    "seq": 3,
+    "session_id": "540058e1-88b0-47f3-8d8a-843887d3502e",
+    "started_at": "2026-12-26T22:32:52Z",
+    "status": "completed",
+    "summary": "Second analysis of spec 003 ask-ui passes the gate: health 89, 0 High, 1 Medium (G-01), 7 Low (G-02 to G-08); spec is done"
   }
 ]

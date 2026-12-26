@@ -673,5 +673,157 @@
     "supersedes": [],
     "title": "Planner prompt v2 is kept: the \"not worse\" comparison accepted it",
     "updated_at": "2026-12-26T21:31:09Z"
+  },
+  {
+    "consequences": "The page ships in the API's image and deploy workflow. The plan must say which paths serve the page, how they sit with the Return401 setting and the excluded paths, and how the response headers of FR-012 are set by the app.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:50:55Z",
+    "local_id": "D-039",
+    "rationale": "Owner's answer at clarify, 2026-12-26. Same origin means no CORS, one content security policy, no new Azure resource and no added idle cost, and the session cookie of the built-in authentication reaches the API.",
+    "rejects": [
+      "ALT-046",
+      "ALT-047"
+    ],
+    "resolves": [
+      "OQ-009"
+    ],
+    "seq": 3,
+    "statement": "The page's files are served by the API's container app, on the same origin as POST /v1/ask. No separate static host is created.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "The Ask UI page is served by the existing container app",
+    "updated_at": "2026-12-26T21:50:55Z"
+  },
+  {
+    "consequences": "The app registration must issue ID tokens and carry the redirect URI <app URL>/.auth/login/aad/callback. The plan must verify, against docs and then the deployment, that browser sign-in and the bearer tokens of the two existing callers work on the same app with Return401 kept for POST /v1/ask (A-004), and must record the accepted warning in the docs chapter. If verification fails, this decision is reopened with the client-secret option (ALT-048) as the fallback.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:51:00Z",
+    "local_id": "D-040",
+    "rationale": "Owner's answer at clarify, 2026-12-26. No secret to store or rotate and no token in the page. Docs read 2026-12-26 (learn.microsoft.com/en-us/azure/container-apps/authentication-entra): \"When the client secret isn't set, implicit flow is used and only an ID token is returned\", and \"Whenever possible, avoid using implicit grant flow.\" The warning is accepted here because the app needs only the caller's identity and no access or refresh token.",
+    "rejects": [
+      "ALT-048",
+      "ALT-049"
+    ],
+    "resolves": [
+      "OQ-010"
+    ],
+    "seq": 3,
+    "statement": "The browser signs in through the built-in authentication of the container app (server-directed flow, session cookie). The app registration gets no client secret, so the ID-token implicit flow is used. The page's script never holds a token.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Browser sign-in uses the built-in authentication without a client secret",
+    "updated_at": "2026-12-26T21:51:00Z"
+  },
+  {
+    "consequences": "The exact Entra ID setting and how it is expressed as code are not named on the pages read; the plan must find and cite them. The plan must also verify that the Azure CLI token and the deploy identity's smoke check still work with the restriction, and assign them if needed (FR-004). SC-006 is run by an assigned user, and a test with an unassigned user is added if the owner has one.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:51:04Z",
+    "local_id": "D-041",
+    "rationale": "Owner's answer at clarify, 2026-12-26. Least privilege in a shared tenant. Docs read 2026-12-26 (learn.microsoft.com/en-us/azure/container-apps/authentication): by default any user in the tenant can request a token for the application, and the application can be configured in Entra ID to restrict access to a defined set of users.",
+    "rejects": [
+      "ALT-050"
+    ],
+    "resolves": [
+      "OQ-011"
+    ],
+    "seq": 3,
+    "statement": "Sign-in is limited to users (or a group) assigned to the application in Microsoft Entra ID. The restriction is set on the platform, not in the page.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Only users assigned to the application may sign in to the Ask UI",
+    "updated_at": "2026-12-26T21:51:04Z"
+  },
+  {
+    "consequences": "Assumption A-005 becomes this decision. The plan confirms from src/hrbot/telemetry/trace.py that the trace carries no passage text or personal data, and a test keeps it so.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:51:07Z",
+    "local_id": "D-042",
+    "rationale": "Owner's answer at clarify, 2026-12-26. debug is already open to any authenticated caller of the API, so hiding the switch would protect nothing; the trace holds chunk ids, a redacted sub-query, token counts and latency, and no passage text. A reader of the lab can see the agent steps.",
+    "rejects": [
+      "ALT-051",
+      "ALT-052"
+    ],
+    "resolves": [],
+    "seq": 3,
+    "statement": "The trace switch of the page is offered to every signed-in user, on local runs and on the Azure deployment. The API's handling of debug does not change.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Every signed-in user may switch the trace on",
+    "updated_at": "2026-12-26T21:51:07Z"
+  },
+  {
+    "consequences": "A plan assertion compares excludedPaths with the files in the directory. The page's source is readable without sign-in; the repository is public, so nothing is disclosed. Checked on the deployment by V1 of R-03; fallback F1 needs a new decision.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:57:56Z",
+    "local_id": "D-043",
+    "rationale": "RedirectToLoginPage would answer 302 to POST /v1/ask without a token and break FR-004. The authConfigs reference does not mention wildcards in excludedPaths, so each path is listed. No build step and no library (research.md R-02, R-03).",
+    "rejects": [],
+    "resolves": [],
+    "seq": 3,
+    "statement": "index.html, app.js and app.css live in src/hrbot/ui/static/ and are served by the app at / and /ui/. The auth config keeps Return401 and adds exactly these paths to excludedPaths: /, /ui/app.js, /ui/app.css.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "The page's files ship in the package; their exact paths are excluded from the built-in authentication",
+    "updated_at": "2026-12-26T21:57:56Z"
+  },
+  {
+    "consequences": "One new route; POST /v1/ask and /healthz keep their contract (NFR-004). The redirect marker in sessionStorage is a flag, never a token.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:58:00Z",
+    "local_id": "D-044",
+    "rationale": "/.auth/me is documented for App Service with the token store on, not for Container Apps, and the token store is off. A route behind the same authentication as /v1/ask gives the same answer the ask request would get, and returns no identity data (research.md R-03).",
+    "rejects": [],
+    "resolves": [],
+    "seq": 3,
+    "statement": "A new route GET /v1/session answers 204 with no body, and 401 without a principal on Azure. On load the page calls it; on 401 it sends the browser to /.auth/login/aad?post_login_redirect_uri=/, at most once per tab automatically.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "GET /v1/session tells the page whether to start sign-in",
+    "updated_at": "2026-12-26T21:58:00Z"
+  },
+  {
+    "consequences": "Callers that send no Sec-Fetch-Site header (curl, the smoke check, the eval) are not affected. A browser older than March 2023 is covered by the content-type rule only.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:58:03Z",
+    "local_id": "D-045",
+    "rationale": "A session cookie is sent by the browser on its own, so a cookie-authenticated POST can be forged from another site. The platform's own mitigation is documented for App Service only and is not relied on (research.md R-05).",
+    "rejects": [],
+    "resolves": [],
+    "seq": 3,
+    "statement": "The JSON content type stays required (FastAPI default since 0.132.0, pinned by a test), POST /v1/ask answers 403 to a request with Sec-Fetch-Site: cross-site, and the app sets no CORS headers.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Cross-site requests to POST /v1/ask are refused in the app",
+    "updated_at": "2026-12-26T21:58:03Z"
+  },
+  {
+    "consequences": "No object id, host name or tenant id is committed. Three assumptions are checked with the owner in the US2 phase (A-103, A-104, A-105); the fallback F4 (allowedPrincipals in the auth config) would change D-041 and needs the owner's decision. Rollback is --set appRoleAssignmentRequired=false.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:58:04Z",
+    "local_id": "D-046",
+    "rationale": "The Graph reference says the setting applies to \"users or other service principals ... before users can sign in or apps can get tokens\", so the deploy identity's smoke check and the owner's Azure CLI token would stop working if the setting came first (research.md R-04). This is how D-041 is implemented.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 3,
+    "statement": "scripts/bootstrap.sh assigns the default app role on the API's service principal to the owner, the deploy identity and any object id given in ASK_UI_USERS, and only then sets appRoleAssignmentRequired=true. It also enables ID-token issuance and sets the web redirect URI from the host name read at run time.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Bootstrap assigns the existing callers first, then switches assignment on",
+    "updated_at": "2026-12-26T21:58:04Z"
+  },
+  {
+    "consequences": "Sign-in is not automated; SC-006 is the owner's recorded check. If axe cannot run under the page's content security policy, a vendored axe.min.js under tests/ is the fallback (A-107).",
+    "corrects": [],
+    "created_at": "2026-12-26T21:58:08Z",
+    "local_id": "D-047",
+    "rationale": "Same language and test runner as the rest of the repository, pinned in uv.lock and scanned by the OSV gate, not in the image. The default run stays free of a browser, so make test and make doccheck keep working offline (research.md R-07).",
+    "rejects": [],
+    "resolves": [],
+    "seq": 3,
+    "statement": "pytest-playwright 0.10.0 and axe-playwright-python 0.1.10 join the dev dependency group. Tests in tests/ui carry the marker ui and are excluded from the default pytest run; make test-ui and a CI job ui (in the needs of ci-gate) run them on Chromium against a local server with the stub provider.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Browser tests use Playwright for Python behind the marker ui, in their own CI job",
+    "updated_at": "2026-12-26T21:58:08Z"
   }
 ]

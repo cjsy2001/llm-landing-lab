@@ -94,5 +94,41 @@
     "spec_ref": "Q-005",
     "status": "resolved",
     "updated_at": "2026-12-23T16:48:09Z"
+  },
+  {
+    "context": "The choice sets CORS, the content security policy, the idle cost and how the page is deployed (FR-005, FR-012, NFR-003).",
+    "created_at": "2026-12-26T21:46:49Z",
+    "local_id": "OQ-009",
+    "question": "Where is the Ask UI page hosted: served by the existing container app (same origin as the API), or on a separate static host?",
+    "resolution": null,
+    "resolved_by": null,
+    "seq": 3,
+    "spec_ref": "Q-001",
+    "status": "open",
+    "updated_at": "2026-12-26T21:46:49Z"
+  },
+  {
+    "context": "The choice sets the app registration, token handling in the browser and the 401 behaviour for browser requests (FR-003, FR-004, NFR-001).",
+    "created_at": "2026-12-26T21:46:50Z",
+    "local_id": "OQ-010",
+    "question": "How does the browser sign in: the built-in authentication of the container app with a server-side session, or a sign-in library in the page that gets a token and sends it as a bearer token?",
+    "resolution": null,
+    "resolved_by": null,
+    "seq": 3,
+    "spec_ref": "Q-002",
+    "status": "open",
+    "updated_at": "2026-12-26T21:46:50Z"
+  },
+  {
+    "context": "The choice sets the app registration's assignment setting and the test of SC-006 (FR-015, NFR-002).",
+    "created_at": "2026-12-26T21:46:51Z",
+    "local_id": "OQ-011",
+    "question": "Who may sign in to the Ask UI: every user of the lab tenant, or only users assigned to the application?",
+    "resolution": null,
+    "resolved_by": null,
+    "seq": 3,
+    "spec_ref": "Q-003",
+    "status": "open",
+    "updated_at": "2026-12-26T21:46:51Z"
   }
 ]

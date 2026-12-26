@@ -348,5 +348,15 @@
     "started_at": "2026-12-26T21:45:38Z",
     "status": "completed",
     "summary": "Spec 003 ask-ui taken through specify, clarify (D-039 to D-042), plan (D-043 to D-047) and tasks (25 tasks, nine phases); the session gate is set and analyze needs a fresh session."
+  },
+  {
+    "completed_at": "2026-12-26T22:17:57Z",
+    "kind": "analyze",
+    "run_key": "analyze-003-20261226-1",
+    "seq": 3,
+    "session_id": "b218a093-7c28-4dd0-be63-8298438a84a5",
+    "started_at": "2026-12-26T22:14:21Z",
+    "status": "completed",
+    "summary": "Analyze of spec 003 failed the gate: health 72, 0 High, 5 Medium, 8 Low; report analysis/cross-artifact-analysis-2026-12-26.md; spec reopened at specify."
   }
 ]

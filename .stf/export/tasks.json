@@ -1630,50 +1630,50 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-26T22:49:19Z",
     "effort": "medium",
     "execution_plan": "`uv add --dev pytest-playwright==0.10.0 axe-playwright-python==0.1.10`; register the marker `ui` and set `addopts = \"-ra -m 'not ui'\"`; Makefile targets `test-ui` (`uv run pytest tests/ui -m ui -q`) and `ui-check` (added to .PHONY; the script comes in T007); tests/ui/conftest.py: a session fixture that ingests data/corpus with the stub provider into a temporary index, starts the app with uvicorn on a free port of 127.0.0.1 wrapped in an ASGI recorder that keeps each request body of `POST /v1/ask`, and stops it; tests/ui/test_server.py with one `ui` test that opens `/healthz` in the browser and finds `\"status\":\"ok\"`; install the browser with `uv run python -m playwright install --with-deps chromium` and write into the result cell of the A-107 row of verification.md whether only Chromium was installed, leaving its status `open` (T021 settles the row); the fixture never touches data/index/",
     "local_id": "T002",
     "model_tier": "sonnet",
     "objective": "`make test-ui` runs browser tests against a local server with the stub provider, and the default pytest run stays free of a browser (D-047, research.md R-07)",
     "ordinal": 2,
-    "output": null,
+    "output": "Added pytest-playwright 0.10.0 and axe-playwright-python 0.1.10 to the dev group (uv.lock: playwright 1.66.1); registered the marker `ui` and set addopts to `-ra -m 'not ui'`; Makefile targets `test-ui` and `ui-check` (the script comes in T007); tests/ui/conftest.py starts the real app with the stub provider on a free port of 127.0.0.1 over the temporary stub index of the root conftest, wrapped in an ASGI recorder that keeps each POST /v1/ask body; tests/ui/test_server.py opens /healthz in the browser. Before: `make test-ui` failed with \"No rule to make target 'test-ui'\". After: `make test-ui` 1 passed; `uv run pytest -q` 993 passed, 1 deselected; ruff --no-cache and mypy pass; `uv lock --check` exits 0. A-107 result cell written (Chromium, Chrome Headless Shell and ffmpeg downloaded, no Firefox or WebKit; run locally without --with-deps), status left open for T021.",
     "parallel": 0,
     "phase": "Phase 1: Setup",
     "requirements": [
       "NFR-005"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`make test-ui` passes with 1 test; `uv run pytest -q` passes and runs no test of tests/ui (they are deselected); `uv run ruff check --no-cache . && uv run mypy` pass; `uv lock --check` exits 0",
+    "tests_command": "make test-ui && uv run pytest -q && uv run ruff check --no-cache . && uv run mypy && uv lock --check",
     "title": "Add the browser test tooling and the fixture server in pyproject.toml, uv.lock, Makefile and tests/ui/conftest.py",
-    "updated_at": "2026-12-26T22:45:43Z"
+    "updated_at": "2026-12-26T22:49:19Z"
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-26T22:49:39Z",
     "effort": "medium",
     "execution_plan": "job `ui` with checkout and setup-uv pinned by the same SHAs as the other jobs, `uv sync --locked`, `uv run python -m playwright install --with-deps chromium`, `make test-ui`; add `ui` to the `needs` of `ci-gate`; no `continue-on-error`; no secret and no Azure login in the job",
     "local_id": "T003",
     "model_tier": "sonnet",
     "objective": "the browser tests gate every pull request and fail closed",
     "ordinal": 3,
-    "output": null,
+    "output": "Added the job `ui` to .github/workflows/ci.yml (checkout and setup-uv by the same SHAs as the other jobs, `uv sync --locked`, `uv run python -m playwright install --with-deps chromium`, `make test-ui`) and added `ui` to the needs of `ci-gate`. No continue-on-error (the one match in the file is an existing comment in the deps job), no secret, no Azure login. Before: the needs grep printed 0. After: `bash scripts/check_workflows.sh` prints `check_workflows: ok` and exits 0; the needs grep prints 1. The job itself has not run on GitHub yet; that happens with the first push.",
     "parallel": 0,
     "phase": "Phase 1: Setup",
     "requirements": [
       "NFR-005",
       "NFR-001"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`bash scripts/check_workflows.sh` exits 0; `grep -c 'needs: \\[lint, test, smoke-eval, deps, image, iac, doccheck, ui\\]' .github/workflows/ci.yml` prints 1",
+    "tests_command": "bash scripts/check_workflows.sh && grep -c 'needs: \\[lint, test, smoke-eval, deps, image, iac, doccheck, ui\\]' .github/workflows/ci.yml",
     "title": "Add the job ui to .github/workflows/ci.yml",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-26T22:49:39Z"
   },
   {
     "blocked_reason": null,

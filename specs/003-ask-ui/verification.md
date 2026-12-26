@@ -16,7 +16,7 @@ row says what is to be shown; a settled row says what was seen.
 | A-104 | T014 | open | | research.md R-04 | to show: the owner may assign app roles on this service principal |
 | A-105 | T014 | open | | research.md R-04 | to show: admin consent for sign-in can be given, or is not needed |
 | A-106 | T013 | open | | research.md R-02 | to show: hatchling puts the files of `src/hrbot/ui/static/` into the wheel |
-| A-107 | T002, T021 | open | | research.md R-07 | to show: only Chromium is installed; axe runs under the page's content security policy |
+| A-107 | T002, T021 | open | | research.md R-07 | T002, 2026-12-26: `uv run python -m playwright install chromium` (playwright 1.66.1, run locally without `--with-deps`, which needs root) downloaded three builds: Chromium, Chrome Headless Shell and ffmpeg. No Firefox and no WebKit build was downloaded. The browser test ran headless with them. Still to show (T021): axe runs under the page's content security policy |
 | A-108 | T025 | open | | research.md R-08 | to show: the Entra ID changes have no cost |
 | A-109 | T021 | open | | research.md R-07 | to show: axe reports an impact of `minor`, `moderate`, `serious` or `critical` |
 | A-110 | T014 | open | | research.md R-03 | to show: after `/.auth/logout` the user can reach `/` again |

@@ -1,4 +1,4 @@
-.PHONY: print-yq-image help doctor setup gitleaks run ingest eval eval-series domain-check test lint shellcheck scan smoke-local tf-init tf-plan deploy teardown doccheck
+.PHONY: print-yq-image help doctor setup gitleaks run ingest eval eval-series domain-check test test-ui ui-check lint shellcheck scan smoke-local tf-init tf-plan deploy teardown doccheck
 
 # D-024: the tfenv shim default is 0.13.7 on the dev machine; pin 1.17.1 for every recipe.
 # ':=' (not '?=') so an inherited TFENV_TERRAFORM_VERSION=0.13.7 from the shell cannot win;
@@ -79,6 +79,13 @@ domain-check: ## run the HR-domain gate check (stub unless PROVIDER is set)
 
 test: ## run the pytest suites
 	uv run pytest -q
+
+# Needs the browser once: uv run python -m playwright install --with-deps chromium
+test-ui: ## run the browser tests of the page (stub provider, local server, headless Chromium)
+	uv run pytest tests/ui -m ui -q
+
+ui-check: ## scan the page's files for HTML sinks, third-party references and size
+	uv run python scripts/check_ui.py
 
 lint: ## run ruff and mypy
 	uv run ruff check --no-cache .

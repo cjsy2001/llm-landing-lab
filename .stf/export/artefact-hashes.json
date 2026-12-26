@@ -3118,5 +3118,69 @@
     "recorded_at": "2026-12-26T22:46:26Z",
     "seq": 3,
     "sha256": "6a6d96bd994ca01b4a0411bec29172864ffd168dbda7d1fd14264d8bafa510c3"
+  },
+  {
+    "bytes": 9369,
+    "local_id": "T002",
+    "path": "Makefile",
+    "recorded_at": "2026-12-26T22:49:19Z",
+    "seq": 3,
+    "sha256": "ac26837eda70b22641375d55d19b0b9cca4e0f5d204a7c68fceb6b3bf0f7e967"
+  },
+  {
+    "bytes": 1346,
+    "local_id": "T002",
+    "path": "pyproject.toml",
+    "recorded_at": "2026-12-26T22:49:19Z",
+    "seq": 3,
+    "sha256": "704b4d96412d2b45be9eda90a3c79af4466c6c3f0daddffd0c690457c357a91c"
+  },
+  {
+    "bytes": 3211,
+    "local_id": "T002",
+    "path": "specs/003-ask-ui/verification.md",
+    "recorded_at": "2026-12-26T22:49:19Z",
+    "seq": 3,
+    "sha256": "4693e2236ac9ec249c80f417770760b90b2d846c7521364c25cb6258dada6aa0"
+  },
+  {
+    "bytes": 0,
+    "local_id": "T002",
+    "path": "tests/ui/__init__.py",
+    "recorded_at": "2026-12-26T22:49:19Z",
+    "seq": 3,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "bytes": 3881,
+    "local_id": "T002",
+    "path": "tests/ui/conftest.py",
+    "recorded_at": "2026-12-26T22:49:19Z",
+    "seq": 3,
+    "sha256": "080d47789b83734c4b28b515d0fc8c08a442c07cddcfdc00af71194b9fad5466"
+  },
+  {
+    "bytes": 266,
+    "local_id": "T002",
+    "path": "tests/ui/test_server.py",
+    "recorded_at": "2026-12-26T22:49:19Z",
+    "seq": 3,
+    "sha256": "80920ca4503cbb4394e40ff90bd08e05bd7f57c1f782e8ef1aab642992b7eb2a"
+  },
+  {
+    "bytes": 145785,
+    "local_id": "T002",
+    "path": "uv.lock",
+    "recorded_at": "2026-12-26T22:49:19Z",
+    "seq": 3,
+    "sha256": "42e62905bbab254982b12878d754a174c1870aea3f789b97c2d4f8e74a370365"
+  },
+  {
+    "bytes": 7405,
+    "local_id": "T003",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-26T22:49:39Z",
+    "seq": 3,
+    "sha256": "4411649ffe9bd83e4feb291fb04de1287e89673380b987efe9370ca21ca9e940"
   }
 ]

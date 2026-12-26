@@ -570,5 +570,16 @@
     "tradeoffs": "Real enforcement, but it changes the API of spec 001 (a new check on debug), which spec 003 rules out.",
     "updated_at": "2026-12-26T21:51:07Z",
     "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T21:58:11Z",
+    "local_id": "ALT-053",
+    "option": "Federated identity credential (managed identity) in place of a client secret",
+    "rationale": "Not planned in spec 003. Worth a look if D-040 is reopened.",
+    "seq": 3,
+    "summary": "The app registration trusts a managed identity, whose federated credential is used as the client assertion, so the hybrid flow runs without a stored secret.",
+    "tradeoffs": "Would remove both the secret and the implicit flow. Documented for App Service (learn.microsoft.com/en-us/azure/app-service/configure-authentication-provider-aad, read 2026-12-26). The Container Apps authConfigs reference lists only clientSecretSettingName and three certificate properties, so availability on Container Apps is not established.",
+    "updated_at": "2026-12-26T21:58:11Z",
+    "verdict": "open"
   }
 ]

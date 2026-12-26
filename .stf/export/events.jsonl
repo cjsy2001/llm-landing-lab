@@ -391,3 +391,9 @@
 {"at":"2026-12-26T21:51:04Z","id":391,"kind":"decision","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-041: Only users assigned to the application may sign in to the Ask UI (resolves OQ-011)"}
 {"at":"2026-12-26T21:51:07Z","id":392,"kind":"decision","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-042: Every signed-in user may switch the trace on"}
 {"at":"2026-12-26T21:51:25Z","id":393,"kind":"lifecycle","run_key":"lifecycle-003-20261226-1","seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"clarify complete → next: plan"}
+{"at":"2026-12-26T21:57:56Z","id":394,"kind":"decision","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-043: The page's files ship in the package; their exact paths are excluded from the built-in authentication"}
+{"at":"2026-12-26T21:58:00Z","id":395,"kind":"decision","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-044: GET /v1/session tells the page whether to start sign-in"}
+{"at":"2026-12-26T21:58:03Z","id":396,"kind":"decision","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-045: Cross-site requests to POST /v1/ask are refused in the app"}
+{"at":"2026-12-26T21:58:04Z","id":397,"kind":"decision","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-046: Bootstrap assigns the existing callers first, then switches assignment on"}
+{"at":"2026-12-26T21:58:08Z","id":398,"kind":"decision","run_key":null,"seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"D-047: Browser tests use Playwright for Python behind the marker ui, in their own CI job"}
+{"at":"2026-12-26T21:59:24Z","id":399,"kind":"lifecycle","run_key":"lifecycle-003-20261226-1","seq":3,"session_id":"0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2","summary":"plan complete → next: tasks"}

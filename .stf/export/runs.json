@@ -340,13 +340,13 @@
     "summary": "Spec 002 phases 6 to 8 (T022, T014 to T021): three Azure series, comparison (headline better, single and multi no difference shown), results chapter and docs, D-037 and D-038; 22 of 22 tasks done, every gate exit 0."
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-26T22:09:33Z",
     "kind": "lifecycle",
     "run_key": "lifecycle-003-20261226-1",
     "seq": 3,
     "session_id": "0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2",
     "started_at": "2026-12-26T21:45:38Z",
-    "status": "open",
-    "summary": "Spec 003 ask-ui: specify"
+    "status": "completed",
+    "summary": "Spec 003 ask-ui taken through specify, clarify (D-039 to D-042), plan (D-043 to D-047) and tasks (25 tasks, nine phases); the session gate is set and analyze needs a fresh session."
   }
 ]

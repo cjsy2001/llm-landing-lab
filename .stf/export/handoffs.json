@@ -574,5 +574,23 @@
     "skill": "stf:status",
     "status": "sent",
     "updated_at": "2026-12-26T21:40:27Z"
+  },
+  {
+    "archived_reason": null,
+    "continues": null,
+    "created_at": "2026-12-26T22:09:46Z",
+    "effort": "high",
+    "emitted_session": "0c03f2dd-fde8-4cc8-a8a0-179472dfa5b2",
+    "fresh_session": 1,
+    "invocation": "/stf:spec-lifecycle analyze 3",
+    "local_id": "H-033",
+    "model_tier": "fable",
+    "picked_up_at": null,
+    "prompt": "# Handoff: analyze spec 003 ask-ui\n\n## Position\n\nClaims, each with the probe that confirms it. Re-run every probe; a claim that fails means route from the current state.\n\n- Spec 003 is in phase `analyze` with the session gate set by run `lifecycle-003-20261226-1`. Probe: `stf_get_spec {seq: 3}` shows `phase: \"analyze\"` and a `gate`.\n- The four artefacts exist and match the plane's hashes. Probe: `sha256sum specs/003-ask-ui/{spec,plan,research,tasks}.md` against `artefacts` in `stf_get_spec`.\n- 25 tasks (T001 to T025) are imported, all open, in nine phases. Probe: `stf_list_tasks {seq: 3}`; `grep -c '^- \\[ \\] T0' specs/003-ask-ui/tasks.md` prints 25.\n- The work is on the local branch `feat/003-ask-ui-spec`, not pushed, last content commit `1e44fbe` (a later commit may hold only `.stf/export`). Probe: `git log --oneline -4`; `git status --short` is empty; `git branch -r` shows no `feat/003-ask-ui-spec`.\n- Decisions of this spec: D-039 to D-042 (clarify), D-043 to D-047 (plan); ALT-053 is open. Open questions OQ-009 to OQ-011 are resolved. Probe: `.stf/export/decisions.json`, `questions.json`.\n- Nothing was run against Azure or Entra ID for this spec. The assumptions A-101 to A-109 of research.md are unverified by design; T014 checks A-101 to A-105 with the owner.\n- Specs 001 and 002 are done and merged (main at 67ea1c4). The H-032 line \"not pushed\" is stale: PR #16 is merged.\n\n## Known soft spots for the analysis to judge (not conclusions)\n\n- plan.md § Phases says phases 1 to 3 and 5 to 7 can merge first; tasks.md fixes the merge points as T001 to T013, then T014 after the deploy, then Phases 5 to 9. Check that the two agree well enough.\n- T014 sits in Phase 4 but can only run after a merge and deploy, so the Phase 4 checkpoint waits on the owner.\n- D-045 (cross-site refusal) and `GET /v1/session` (D-044) are plan additions traced to NFR-001 and FR-003; the spec has no FR of their own.\n- The spec's A-005 said the trace holds no personal data; research.md R-01 restates it: the trace can hold the caller's own leave balance in redacted form.\n- T021 and T022 are a test task and a fix task whose content depends on what axe finds.\n\n## Rules that keep applying\n\n- `main` is protected; local commits are fine on a branch; every push, PR, merge and tag push needs the owner's explicit go.\n- The Azure deployment stays up; no Azure call without the owner in the session; ids, tenant, subscription and host names are never committed.\n- `.stf/export/` is written only by the stf tools. Use `ruff check --no-cache`.\n- Analyze is read-only on the artefacts. A failing analysis reopens the earliest phase at fault; the score is never inflated.\n\n## Next step\n\nIn a fresh session run:\n\n/stf:spec-lifecycle analyze 3\n",
+    "prompt_sha256": "4d19dbda9f031fc475cf6f8d237a541e5b63e4589743d6f3d4e6e8ec0cf1b865",
+    "seq": 3,
+    "skill": "stf:spec-lifecycle",
+    "status": "sent",
+    "updated_at": "2026-12-26T22:09:46Z"
   }
 ]

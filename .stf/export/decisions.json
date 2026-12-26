@@ -658,5 +658,20 @@
     "supersedes": [],
     "title": "The series comparison of spec 002 replaces the single-pair gate as the check of the rag-versus-agentic claim",
     "updated_at": "2026-12-25T22:14:40Z"
+  },
+  {
+    "consequences": "The code now runs planner v2, so a new agentic series would carry `planner=v2` and a commit other than that of the committed rag series. The `personal` row is -0.045 with an interval of -0.164 to +0.064 on 10 cases: not shown worse, but the interval is wide. The series was interrupted twice by a lost connection and resumed on the same commit; runs 2 to 5 were made a day after run 1.",
+    "corrects": [],
+    "created_at": "2026-12-26T21:31:09Z",
+    "local_id": "D-038",
+    "rationale": "D-035: a change to one mode is judged on the `all` row with a margin fixed before the run. The outcome was computed once; no series was rerun. `accepted` means that a loss larger than 0.03 is not supported by these cases; it does not show that v2 is better. The wording fix answers review finding F3 of spec 001 (the model wrote a bracketed tool name after a balance), which correctness on this set does not measure.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 2,
+    "statement": "Planner prompt v2 (square brackets only for passage numbers, a leave balance stated in plain words; commit 1965cfa, the change of 5bfaa3a that was dropped on 2026-12-22) is kept. `scripts/eval_compare.py --not-worse 0.03` on the committed agentic series (planner v1, commit 41baab6) against the series `agentic-planner-v2` (5 Azure runs, 72 cases, commit 1965cfa) printed `accepted`: on the row of all cases the difference in correctness is +0.003 with a 95% interval of -0.021 to +0.026 (10,000 resamples, seed 20261223), and the lower end is above -0.03. Every subset row reads `no difference shown`. The series and eval/reports/series/compare-planner-v2.json are committed as evidence. The committed rag and agentic series and the verdicts of docs/04-results.md are of planner v1.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "Planner prompt v2 is kept: the \"not worse\" comparison accepted it",
+    "updated_at": "2026-12-26T21:31:09Z"
   }
 ]

@@ -47,7 +47,7 @@ flowchart TD
 ```
 
 1. The question passes the input guardrails of stage 2: injection rules, then the HR-topic gate.
-2. The model gets one system prompt (`src/hrbot/agent/prompts/planner_v1.md`), the conversation so far, the
+2. The model gets one system prompt (`src/hrbot/agent/prompts/planner_v2.md`), the conversation so far, the
    question and the two tool definitions. It answers with tool calls or with text.
 3. Each tool call runs, and its result goes back to the model as a tool message. Passages are numbered
    across the whole request, so `[6]` means the same passage in every later step. A passage that an earlier

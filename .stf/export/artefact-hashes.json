@@ -2936,6 +2936,166 @@
     "sha256": "12a6ddceb8b3b9fded1793b4546aa385c04a45cd160a841a159c05c4ea4028c7"
   },
   {
+    "bytes": 12666,
+    "local_id": "T020",
+    "path": "docs/03-agentic.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "7fe49d0e7ba9462ef8a171fbec36c145e98f22ef3f64ef646d4a5a2ba3539260"
+  },
+  {
+    "bytes": 16565,
+    "local_id": "T020",
+    "path": "docs/05-eval-rigor.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "94ef9fee037d1c8e0b61947ee9769ecd389e469e0c39e1e1bae0b3d4f0547cbb"
+  },
+  {
+    "bytes": 4134,
+    "local_id": "T020",
+    "path": "docs/doctest.yaml",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "328f675faae38c4de0b887494447e6e43a4ab98fb693b3d43bcefa27cc61ed15"
+  },
+  {
+    "bytes": 19965,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-01.json",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "a5aa159d705666ed6e60432e09561966f06ee9041cc1c7cc605c371742310670"
+  },
+  {
+    "bytes": 4273,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-01.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "40ea7778bad90b19619630a528b5b124db75081b03a162c855c1da4c4ccf2a34"
+  },
+  {
+    "bytes": 19960,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-02.json",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "6b1c92ebf638a3e4196a88ccab49c6c3e52d30fe43dd3d9b75e4a9cf8fe96768"
+  },
+  {
+    "bytes": 4275,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-02.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "108c1fd417923309e8b2a4ab4d9582ae8efa3dc82c236298fddc9227f7ac26f1"
+  },
+  {
+    "bytes": 19892,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-03.json",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "2497b711c120659dedff5f2150f7f0497b264113a19f80594c52c5149620d827"
+  },
+  {
+    "bytes": 4278,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-03.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "f7088a631d74daa0760cc9fdd3e395f7340645133ba3eeaecaab607cf83de41f"
+  },
+  {
+    "bytes": 19971,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-04.json",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "0b157cbe0ddac2cf44bbc40bf2c6066bb745e29d43f80e9efe9d963770984ea7"
+  },
+  {
+    "bytes": 4280,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-04.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "03d671c33a61ab3cb954c366510ac6ca0d10f92d87901cfc5c67b1150fb96c23"
+  },
+  {
+    "bytes": 19964,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-05.json",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "6208b80e3361e38b32b7c84beb5d803f2d49b6f8020c9c9765576802bf385ac4"
+  },
+  {
+    "bytes": 4278,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/run-05.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "f94227d6ec7e9fe677338fa68f6c80cbcda6a55e933e8087df2c57ea0c405003"
+  },
+  {
+    "bytes": 17002,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/series.json",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "149a1408c5e77490d1d20ca0060190baf0b82f1f26f230795b185e2ea751cecb"
+  },
+  {
+    "bytes": 1810,
+    "local_id": "T020",
+    "path": "eval/reports/series/agentic-planner-v2/series.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "f75efab6c43c0224d850d9514e46a0d914f7c39515b94327aa753534b7ba1a0c"
+  },
+  {
+    "bytes": 3281,
+    "local_id": "T020",
+    "path": "eval/reports/series/compare-planner-v2.json",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "e2163dbdd6efee660aa24b5d028ae5a8703b37d49c92042c16af73ca236a309f"
+  },
+  {
+    "bytes": 12621,
+    "local_id": "T020",
+    "path": "specs/002-eval-rigor/verification.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "eddfc7acca6cddef2cfb319d5e40ce7eae6c32466b00d15730112e5920b7d165"
+  },
+  {
+    "bytes": 2690,
+    "local_id": "T020",
+    "path": "src/hrbot/agent/planner.py",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "5df73a7398afad7719ea891fbd0495603f2d5ec03fd69cdc7499d535e42b56ac"
+  },
+  {
+    "bytes": 2507,
+    "local_id": "T020",
+    "path": "src/hrbot/agent/prompts/planner_v2.md",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "e7a58f615d9b37960460d74d242ea718c0358f07f216598695b3dce9878235bc"
+  },
+  {
+    "bytes": 21856,
+    "local_id": "T020",
+    "path": "tests/unit/test_agent.py",
+    "recorded_at": "2026-12-26T21:35:04Z",
+    "seq": 2,
+    "sha256": "fc93cf76c75b841bb6a872ad5fa40edf5ec191ac2292ec51cc4b126803acccec"
+  },
+  {
     "bytes": 10836,
     "local_id": "T022",
     "path": "specs/002-eval-rigor/verification.md",

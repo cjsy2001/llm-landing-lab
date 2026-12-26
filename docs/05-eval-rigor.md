@@ -145,6 +145,53 @@ success criterion SC-004 of spec 001 is checked. SC-004 says that `agentic` scor
 the claim rests on the comparison of two series of 5 Azure runs on eval set `v2`. D-037 corrects D-027,
 which stays as the record of the single-pair result.
 
+## A change judged: planner prompt v2
+
+The agent loop has one system prompt, the planner prompt. Version 2 changes its wording: square brackets
+hold passage numbers only, and a leave balance is stated in plain words. With version 1 the model
+sometimes wrote the name of a tool in square brackets after a balance.
+
+The change was judged with `--not-worse`. Series A is the committed `agentic` series, made with planner
+v1. Series B is a new series of 5 Azure runs with planner v2, on the commit that adds the prompt.
+
+```
+uv run python scripts/eval_compare.py --not-worse 0.03 eval/reports/series/agentic/series.json eval/reports/series/agentic-planner-v2/series.json
+```
+
+It prints:
+
+```
+subset      n  mean A  mean B    diff     low    high  verdict
+all        72   0.828   0.831  +0.003  -0.021  +0.026  no difference shown
+single     25   0.901   0.919  +0.019  -0.012  +0.057  no difference shown
+multi      15   0.908   0.917  +0.009  -0.024  +0.044  no difference shown
+chained    12   0.756   0.765  +0.009  -0.019  +0.044  no difference shown
+wide       10   0.886   0.879  -0.006  -0.038  +0.040  no difference shown
+headline   22   0.815   0.817  +0.002  -0.021  +0.031  no difference shown
+personal   10   0.554   0.509  -0.045  -0.164  +0.064  no difference shown
+
+margin 0.03, decided on the row of all cases
+
+accepted
+```
+
+The outcome is `accepted`: on the row of all cases the lower end of the interval, -0.021, is above -0.03.
+So planner v2 is kept (decision D-038). Read the outcome with these points in mind:
+
+- `accepted` does not mean that v2 answers better. It means that these cases do not support a loss of
+  more than 0.03.
+- The outcome is decided on the row of all cases only. The `personal` row has 10 cases and a wide
+  interval, -0.164 to +0.064.
+- The committed `rag` and `agentic` series, and so the verdicts of [04-results.md](04-results.md), are of
+  planner v1. That chapter shows it as `planner=v1`.
+- The two series are on different commits, which `--not-worse` allows. The commit of series B is the one
+  that adds the prompt.
+- Series B stopped once in its second run when Azure could not be reached. It was continued the next day
+  on the same commit, so run 1 is a day older than runs 2 to 5.
+
+The files are [`series/agentic-planner-v2/series.md`](../eval/reports/series/agentic-planner-v2/series.md)
+and [`series/compare-planner-v2.json`](../eval/reports/series/compare-planner-v2.json).
+
 ## Try it offline
 
 These three commands need no Azure and no network. They run each mode twice on the first ten cases of the

@@ -108,7 +108,7 @@
 
 ## Phase 7: US5 Judging a change
 
-- [~] T020 [US5] Evaluate planner prompt v2 with a "not worse" comparison and keep or drop it (FR-008, SC-007) {sonnet/medium}
+- [X] T020 [US5] Evaluate planner prompt v2 with a "not worse" comparison and keep or drop it (FR-008, SC-007) {sonnet/medium}
   - objective: a recorded outcome for the wording fix that was dropped on 2026-12-22
   - plan: on a scratch branch add `planner_v2.md` (the change of commit 5bfaa3a: square brackets only for passage numbers, a balance in plain words) with its unit test; owner: the `az account show` check and the cost bound as in T014; run `SERIES=agentic-planner-v2 RUNS=5`; `uv run python scripts/eval_compare.py --not-worse 0.03 eval/reports/series/agentic/series.json eval/reports/series/agentic-planner-v2/series.json --json eval/reports/series/compare-planner-v2.json`; the outcome is the last line, decided on the `all` row only (D-035); accepted: keep v2 and say in docs/05-eval-rigor.md that the committed agentic series and the verdict of docs/04-results.md are of planner v1, which docs/04 shows as `planner=v1`; rejected: drop the prompt change and keep the series and comparison as evidence; record the outcome with `stf_capture_decision` and in docs/05-eval-rigor.md
   - tests: the comparison command prints `accepted` or `rejected` with the interval; `uv run pytest -q` passes; `make doccheck` exits 0

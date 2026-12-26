@@ -581,5 +581,38 @@
     "tradeoffs": "Would remove both the secret and the implicit flow. Documented for App Service (learn.microsoft.com/en-us/azure/app-service/configure-authentication-provider-aad, read 2026-12-26). The Container Apps authConfigs reference lists only clientSecretSettingName and three certificate properties, so availability on Container Apps is not established.",
     "updated_at": "2026-12-26T21:58:11Z",
     "verdict": "open"
+  },
+  {
+    "created_at": "2026-12-26T22:27:12Z",
+    "local_id": "ALT-054",
+    "option": "Run the bootstrap step before the auth change is merged",
+    "rationale": "Owner chose merge and deploy first (analysis finding F-01, 2026-12-26).",
+    "seq": 3,
+    "summary": "The owner runs the new step of scripts/bootstrap.sh from the branch, then the pull request with the excludedPaths change merges (the order of plan.md before the first analysis).",
+    "tradeoffs": "Sign-in works from the first deploy. But if the default app role is not enough for the deploy identity (A-103), the merge's own smoke check fails, and the script runs from an unmerged branch.",
+    "updated_at": "2026-12-26T22:27:23Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T22:27:14Z",
+    "local_id": "ALT-055",
+    "option": "Refuse only Sec-Fetch-Site: cross-site on POST /v1/ask",
+    "rationale": "Owner chose the allow-list (analysis finding F-03, 2026-12-26).",
+    "seq": 3,
+    "summary": "Keep D-045 as written and rely on the JSON content type and the absence of CORS for a same-site page.",
+    "tradeoffs": "No change to the plan. But azurecontainerapps.io is not in the public suffix list, so every other container app is same-site and passes this layer.",
+    "updated_at": "2026-12-26T22:27:27Z",
+    "verdict": "rejected"
+  },
+  {
+    "created_at": "2026-12-26T22:27:16Z",
+    "local_id": "ALT-056",
+    "option": "Trace view shows the tool name only",
+    "rationale": "Owner chose to show the arguments and the redacted result (analysis finding F-04, 2026-12-26).",
+    "seq": 3,
+    "summary": "The page lists kind, sub-query, tool name, chunk ids, tokens and model, and never displays tool arguments or the redacted tool result.",
+    "tradeoffs": "The caller's leave balance never appears on the page. But a reader of the lab cannot see what the agent's tool call did.",
+    "updated_at": "2026-12-26T22:27:30Z",
+    "verdict": "rejected"
   }
 ]

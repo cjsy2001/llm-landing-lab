@@ -348,5 +348,35 @@
     "started_at": "2026-12-26T21:45:38Z",
     "status": "completed",
     "summary": "Spec 003 ask-ui taken through specify, clarify (D-039 to D-042), plan (D-043 to D-047) and tasks (25 tasks, nine phases); the session gate is set and analyze needs a fresh session."
+  },
+  {
+    "completed_at": "2026-12-26T22:17:57Z",
+    "kind": "analyze",
+    "run_key": "analyze-003-20261226-1",
+    "seq": 3,
+    "session_id": "b218a093-7c28-4dd0-be63-8298438a84a5",
+    "started_at": "2026-12-26T22:14:21Z",
+    "status": "completed",
+    "summary": "Analyze of spec 003 failed the gate: health 72, 0 High, 5 Medium, 8 Low; report analysis/cross-artifact-analysis-2026-12-26.md; spec reopened at specify."
+  },
+  {
+    "completed_at": "2026-12-26T22:30:33Z",
+    "kind": "lifecycle",
+    "run_key": "lifecycle-003-20261226-2",
+    "seq": 3,
+    "session_id": "b218a093-7c28-4dd0-be63-8298438a84a5",
+    "started_at": "2026-12-26T22:26:06Z",
+    "status": "completed",
+    "summary": "Fixed findings F-01 to F-14 of the first analysis of spec 003 (D-048 to D-050, FR-017, FR-018, SC-011, SC-012; 25 tasks, T024 behind T025); specify to tasks re-advanced, gate set, second analysis needs a fresh session."
+  },
+  {
+    "completed_at": "2026-12-26T22:36:32Z",
+    "kind": "analyze",
+    "run_key": "analyze-003-20261226-2",
+    "seq": 3,
+    "session_id": "540058e1-88b0-47f3-8d8a-843887d3502e",
+    "started_at": "2026-12-26T22:32:52Z",
+    "status": "completed",
+    "summary": "Second analysis of spec 003 ask-ui passes the gate: health 89, 0 High, 1 Medium (G-01), 7 Low (G-02 to G-08); spec is done"
   }
 ]

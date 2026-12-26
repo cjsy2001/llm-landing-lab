@@ -791,10 +791,10 @@
     "resolves": [],
     "seq": 3,
     "statement": "The JSON content type stays required (FastAPI default since 0.132.0, pinned by a test), POST /v1/ask answers 403 to a request with Sec-Fetch-Site: cross-site, and the app sets no CORS headers.",
-    "status": "accepted",
+    "status": "superseded",
     "supersedes": [],
     "title": "Cross-site requests to POST /v1/ask are refused in the app",
-    "updated_at": "2026-12-26T21:58:03Z"
+    "updated_at": "2026-12-26T22:27:27Z"
   },
   {
     "consequences": "No object id, host name or tenant id is committed. Three assumptions are checked with the owner in the US2 phase (A-103, A-104, A-105); the fallback F4 (allowedPrincipals in the auth config) would change D-041 and needs the owner's decision. Rollback is --set appRoleAssignmentRequired=false.",
@@ -825,5 +825,58 @@
     "supersedes": [],
     "title": "Browser tests use Playwright for Python behind the marker ui, in their own CI job",
     "updated_at": "2026-12-26T21:58:08Z"
+  },
+  {
+    "consequences": "Between the deploy and the bootstrap run the page loads but sign-in is refused by Entra ID. The existing callers are not affected in that window.",
+    "corrects": [],
+    "created_at": "2026-12-26T22:27:23Z",
+    "local_id": "D-048",
+    "rationale": "Owner's choice on 2026-12-26 (analysis finding F-01). The deploy's own smoke check passes before the assignment setting changes, so a wrong A-103 shows up in a re-run of the smoke check with the rollback command at hand, not as a failed deploy. The script runs from main, not from an unmerged branch.",
+    "rejects": [
+      "ALT-054"
+    ],
+    "resolves": [],
+    "seq": 3,
+    "statement": "The pull request with the page skeleton, the excludedPaths change and the new step of scripts/bootstrap.sh (T001 to T013) is merged and deployed first, and its smoke check passes. Only then does the owner run the bootstrap step (ID-token issuance, redirect URI, role assignments, assignment required) and the checks V1 to V4. plan.md, research.md and tasks.md all state this order.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "The auth change merges and deploys first; the owner runs the bootstrap step after it",
+    "updated_at": "2026-12-26T22:27:23Z"
+  },
+  {
+    "consequences": null,
+    "corrects": [],
+    "created_at": "2026-12-26T22:27:27Z",
+    "local_id": "D-049",
+    "rationale": "Owner's choice on 2026-12-26 (analysis finding F-03). The default host of a container app is under azurecontainerapps.io, which is not in the public suffix list (checked 2026-12-26 with curl on publicsuffix.org/list/public_suffix_list.dat), so a page on any other container app is same-site. Refusing only cross-site left that page through the header layer.",
+    "rejects": [
+      "ALT-055"
+    ],
+    "resolves": [],
+    "seq": 3,
+    "statement": "POST /v1/ask answers 403 when the request has a Sec-Fetch-Site header whose value is not same-origin or none (so cross-site and same-site are refused). A request without the header (curl, the smoke check, the eval) is handled as before. The JSON content type stays required (FastAPI default, pinned by a test), and the app sets no CORS headers.",
+    "status": "accepted",
+    "supersedes": [
+      "D-045"
+    ],
+    "title": "Cross-site requests: JSON content type required, Sec-Fetch-Site allow-list on POST /v1/ask, no CORS",
+    "updated_at": "2026-12-26T22:27:27Z"
+  },
+  {
+    "consequences": "Spec assumption A-005 is corrected: the trace can hold the caller's own data, and the page displays it to that caller only.",
+    "corrects": [],
+    "created_at": "2026-12-26T22:27:30Z",
+    "local_id": "D-050",
+    "rationale": "Owner's choice on 2026-12-26 (analysis finding F-04). The tool result is the caller's own leave balance in redacted form (research.md R-01), and D-042 already offers the trace to every signed-in user, who is that caller. A reader of the lab sees what the agent's tool call did.",
+    "rejects": [
+      "ALT-056"
+    ],
+    "resolves": [],
+    "seq": 3,
+    "statement": "For a tool step the page shows the tool name, its arguments (as JSON text) and the redacted result, next to kind, sub-query, chunk ids, tokens and model. All of it is rendered as text.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "The trace view shows tool arguments and the redacted tool result",
+    "updated_at": "2026-12-26T22:27:30Z"
   }
 ]

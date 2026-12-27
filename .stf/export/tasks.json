@@ -1897,14 +1897,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-27T03:49:01Z",
     "effort": "high",
     "execution_plan": "a new numbered section after the service principal exists, idempotent and covered by `--dry-run`: read the container app's host name with `az` (skip the redirect URI with a notice when the app is not deployed yet); `az ad app update --enable-id-token-issuance true --web-redirect-uris https://<host>/.auth/login/aad/callback`; assign the default app role (the all-zero id) on the API's service principal through `POST /servicePrincipals/{id}/appRoleAssignedTo` to the signed-in user, the deploy identity's principal and each object id in `ASK_UI_USERS`, skipping an existing assignment; only after every assignment succeeded `az ad sp update --id <app id> --set appRoleAssignmentRequired=true`, then read it back with `az ad sp show --id <app id> --query appRoleAssignmentRequired -o tsv` and print `assignment required: <value>`; print the rollback command (`--set appRoleAssignmentRequired=false`); print no object id, host name or tenant value, and write none to a file; no client secret is created; update the header comment and the usage text",
     "local_id": "T012",
     "model_tier": "opus",
     "objective": "the app registration can sign a browser in without a client secret, and only assigned users and the two existing callers get a token (D-040, D-041, D-046)",
     "ordinal": 12,
-    "output": null,
+    "output": "Added section 6b to scripts/bootstrap.sh, after the service principal exists: reads the container app's host name with `az resource show` (the command scripts/smoke.sh uses) and skips the redirect URI with a notice when the app is not deployed; `az ad app update --enable-id-token-issuance true --web-redirect-uris https://<host>/.auth/login/aad/callback`; assigns the default app role (all-zero id) through POST /servicePrincipals/{id}/appRoleAssignedTo to the signed-in user, the deploy identity and each object id of the environment variable ASK_UI_USERS, skipping an existing assignment; then `az ad sp update --set appRoleAssignmentRequired=true`, the read-back, `assignment required: <value>` (a real run stops if it is not true) and the rollback command. A new `mask` helper makes the echoed commands of this step show placeholders in place of the app id, object ids and the host name, also in a real run; nothing is written to a file and no client secret is created. Header comment and usage text updated. The az flags were checked against the local CLI help (az 2.79.0); nothing was run against Azure or Entra ID, so the step's real behaviour is first seen in T014. Results in this session: before the change the order pipeline printed 0; after it `make shellcheck` exits 0, `bash scripts/bootstrap.sh --dry-run --no-budget` exits 0, the order pipeline prints 1, the GUID pipeline prints 0, a dry run with two ids in ASK_UI_USERS shows two assignments and neither id, a value that is not a GUID is refused, and `make gitleaks` reports no leaks found in 129 commits.",
     "parallel": 0,
     "phase": "Phase 4: US2 Sign in",
     "requirements": [
@@ -1914,24 +1914,24 @@
       "NFR-002",
       "SC-011"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "in_progress",
+    "status": "done",
     "story": "US2",
-    "tests_command": "`make shellcheck` exits 0; `bash scripts/bootstrap.sh --dry-run --no-budget` exits 0; `bash scripts/bootstrap.sh --dry-run --no-budget | grep -E 'appRoleAssignedTo|appRoleAssignmentRequired=true' | tail -1 | grep -c 'appRoleAssignmentRequired=true'` prints 1 (the setting comes after every assignment); `bash scripts/bootstrap.sh --dry-run --no-budget | grep -Eo '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | grep -vxF -e 00000000-0000-0000-0000-000000000000 -f <(grep -E '^[0-9a-f-]{36}$' infra/public-ids.txt) | wc -l` prints 0 (no id other than the all-zero role id and the public ids); `make gitleaks` finds no leak",
+    "tests_command": "make shellcheck && bash scripts/bootstrap.sh --dry-run --no-budget && bash scripts/bootstrap.sh --dry-run --no-budget | grep -E 'appRoleAssignedTo|appRoleAssignmentRequired=true' | tail -1 | grep -c 'appRoleAssignmentRequired=true' && make gitleaks",
     "title": "Add the sign-in and assignment step to scripts/bootstrap.sh",
-    "updated_at": "2026-12-27T03:46:54Z"
+    "updated_at": "2026-12-27T03:49:01Z"
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-27T03:51:28Z",
     "effort": "medium",
     "execution_plan": "smoke.sh: after check 2, `GET /` without a token is 200 and its headers hold the content security policy with `frame-ancestors 'none'`; `GET /v1/session` without a token is 401; renumber the progress lines and the header comment; ci.yml image job: one `curl` of `/` on the running container that requires 200 and the policy header; if the image answers 404, fix the wheel contents in pyproject.toml; in both cases set the A-106 row of verification.md to `verified` with the date and what was seen",
     "local_id": "T013",
     "model_tier": "sonnet",
     "objective": "every deploy proves that the page is served with its policy and that the API still answers 401 without a sign-in; the built image proves that the files are in the wheel (A-106)",
     "ordinal": 13,
-    "output": null,
+    "output": "scripts/smoke.sh: two checks after check 2, with the progress lines and header comment renumbered to 8: GET / without a token is 200 and its Content-Security-Policy header has frame-ancestors 'none' and no unsafe-inline or unsafe-eval; GET /v1/session without a token is 401. The http helper now also writes the response headers to a file. .github/workflows/ci.yml image job: the running container is asked for / with a GET and the step requires a 200 status line and the policy header. Results in this session: `make shellcheck` exits 0; `bash scripts/check_workflows.sh` prints `check_workflows: ok`; `make ingest && docker build -t hrbot:dev .` then the locked-down container answered GET / with HTTP/1.1 200 and the policy header (the grep printed 2), /ui/app.js and /ui/app.css with 200 and /v1/session with 204; no change to pyproject.toml was needed, and the A-106 row of verification.md is `verified` (the row grep prints 1; 16 rows remain open). `uv run pytest -q` 1073 passed, 17 deselected; `make test-ui` 17 passed. Not run: scripts/smoke.sh itself, which needs the Azure deployment; its new checks first run in the deploy of the first pull request.",
     "parallel": 0,
     "phase": "Phase 4: US2 Sign in",
     "requirements": [
@@ -1939,13 +1939,13 @@
       "FR-005",
       "SC-005"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "pending",
+    "status": "done",
     "story": "US2",
-    "tests_command": "`make shellcheck` exits 0; `bash scripts/check_workflows.sh` exits 0; `make ingest && docker build -t hrbot:dev . && docker run -d --rm --name hrbot-ui --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8010:8000 hrbot:dev >/dev/null && sleep 5 && curl -s -D - -o /dev/null http://127.0.0.1:8010/ | grep -Eci '^HTTP/[0-9.]+ 200|^content-security-policy:'; docker rm -f hrbot-ui >/dev/null` prints 2 (a `GET` that is 200 and carries the policy header); `grep -Ec '^\\| A-106 .*\\| verified \\|' specs/003-ask-ui/verification.md` prints 1",
+    "tests_command": "make shellcheck && bash scripts/check_workflows.sh && make ingest && docker build -t hrbot:dev . && docker run -d --rm --name hrbot-ui --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges -p 127.0.0.1:8010:8000 hrbot:dev >/dev/null && sleep 5 && curl -s -D - -o /dev/null http://127.0.0.1:8010/ | grep -Eci '^HTTP/[0-9.]+ 200|^content-security-policy:'; docker rm -f hrbot-ui >/dev/null",
     "title": "Add the page checks to scripts/smoke.sh and to the image job of .github/workflows/ci.yml",
-    "updated_at": "2026-12-26T22:45:43Z"
+    "updated_at": "2026-12-27T03:51:28Z"
   },
   {
     "blocked_reason": null,

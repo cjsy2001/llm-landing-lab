@@ -3366,5 +3366,37 @@
     "recorded_at": "2026-12-27T03:46:53Z",
     "seq": 3,
     "sha256": "50e0aecece9bdfc64b9d64b3b57860ca42a0df5fab0c312d1f0297be23299309"
+  },
+  {
+    "bytes": 24766,
+    "local_id": "T012",
+    "path": "scripts/bootstrap.sh",
+    "recorded_at": "2026-12-27T03:49:01Z",
+    "seq": 3,
+    "sha256": "64a9ad36c84e008044fa14036ab90607625f761159ebd72c93a8ea2869565644"
+  },
+  {
+    "bytes": 7753,
+    "local_id": "T013",
+    "path": ".github/workflows/ci.yml",
+    "recorded_at": "2026-12-27T03:51:28Z",
+    "seq": 3,
+    "sha256": "60a0dbc357d0b2c6ef48ac2c67f4c0b7db240754fc453ad1239c08687b8f83ef"
+  },
+  {
+    "bytes": 6941,
+    "local_id": "T013",
+    "path": "scripts/smoke.sh",
+    "recorded_at": "2026-12-27T03:51:28Z",
+    "seq": 3,
+    "sha256": "03de91d91dabc961e6577f815d9500f46ee4fe78677c69cbb1e6a1311869335b"
+  },
+  {
+    "bytes": 3394,
+    "local_id": "T013",
+    "path": "specs/003-ask-ui/verification.md",
+    "recorded_at": "2026-12-27T03:51:28Z",
+    "seq": 3,
+    "sha256": "5f2d31e6f94596bdb6eb135ff8508704227a3be70057cab2851fdb1c4eba6f8b"
   }
 ]

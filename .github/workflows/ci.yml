@@ -92,7 +92,8 @@ jobs:
       - run: docker build -t hrbot:ci .
       - name: the image runs as UID 10001
         run: test "$(docker run --rm hrbot:ci id -u)" = "10001"
-      - name: /healthz answers 200 with a read-only rootfs, no capabilities and no-new-privileges
+      # The page is asked for with a GET: its files must be in the wheel (spec 003, A-106).
+      - name: /healthz and the page answer 200 with a read-only rootfs, no capabilities and no-new-privileges
         run: |
           docker run -d --name hrbot --read-only --tmpfs /tmp --cap-drop ALL \
             --security-opt no-new-privileges -p 127.0.0.1:8000:8000 hrbot:ci
@@ -101,9 +102,13 @@ jobs:
             [ "$code" = "200" ] && break
             sleep 1
           done
+          page=$(curl -s -D - -o /dev/null --max-time 5 http://127.0.0.1:8000/ || true)
           docker logs hrbot
           docker rm -f hrbot
           test "$code" = "200"
+          echo "$page"
+          grep -Eqi '^HTTP/[0-9.]+ 200' <<<"$page"
+          grep -qi "^content-security-policy:.*frame-ancestors 'none'" <<<"$page"
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: hrbot:ci
@@ -163,8 +168,25 @@ jobs:
       # docs/04-results.md must be what the committed series and their comparison generate (FR-019).
       - run: uv run python scripts/gen_results.py --check
 
+  # Browser tests of the page (spec 003): a local server with the stub provider and headless
+  # Chromium. No secret, no Azure login, and nobody signs in to Entra ID here (NFR-005).
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.7"
+          enable-cache: false
+      - run: uv sync --locked
+      # The browser build is the one that the playwright version in uv.lock asks for.
+      - run: uv run python -m playwright install --with-deps chromium
+      - run: make test-ui
+
   ci-gate:
-    needs: [lint, test, smoke-eval, deps, image, iac, doccheck]
+    needs: [lint, test, smoke-eval, deps, image, iac, doccheck, ui]
     if: always()
     runs-on: ubuntu-latest
     steps:

@@ -25,6 +25,8 @@ dev = [
     "pytest==9.2.0",
     "ruff==0.17.4",
     "mypy==2.4.1",
+    "pytest-playwright==0.10.0",
+    "axe-playwright-python==0.1.10",
 ]
 
 [build-system]
@@ -52,4 +54,8 @@ files = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+# The browser tests (tests/ui) run only with `make test-ui`; the default run needs no browser.
+addopts = "-ra -m 'not ui'"
+markers = [
+    "ui: browser tests against a local server with the stub provider (make test-ui)",
+]

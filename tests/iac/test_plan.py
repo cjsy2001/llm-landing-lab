@@ -17,6 +17,7 @@ from typing import Any
 
 import pytest
 
+from hrbot.ui.routes import STATIC_PATHS
 from tests.iac.plan_checks import ROOTS, check_plan
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -315,3 +316,66 @@ def test_app_auth_config_body_may_be_a_json_string() -> None:
     auth = changes(plan, "azapi_resource")[0]["change"]["after"]
     auth["body"] = json.dumps(auth["body"])
     assert check_plan("app", plan) == []
+
+
+# --- spec 003: the page's paths and sign-in without a new client or a secret (D-043) -----------
+
+
+def auth_body(plan: Plan) -> dict[str, Any]:
+    body: dict[str, Any] = changes(plan, "azapi_resource")[0]["change"]["after"]["body"]
+    return body
+
+
+def test_app_auth_config_excludes_exactly_the_page_s_paths() -> None:
+    excluded = auth_body(load("app"))["properties"]["globalValidation"]["excludedPaths"]
+    assert sorted(excluded) == sorted(["/healthz", *STATIC_PATHS])
+    assert {"/", "/ui/app.js", "/ui/app.css"} <= set(excluded)
+
+
+@pytest.mark.parametrize(
+    "paths",
+    [
+        ["/healthz"],
+        ["/healthz", "/", "/ui/app.js"],
+        ["/healthz", "/", "/ui/app.js", "/ui/app.css", "/v1/session"],
+        ["/healthz", "/", "/ui/app.js", "/ui/app.css", "/v1/ask"],
+        ["/healthz", "/", "/ui/app.js", "/ui/app.css", "/ui/*"],
+        ["/", "/ui/app.js", "/ui/app.css"],
+        None,
+    ],
+)
+def test_app_auth_config_with_other_excluded_paths_fails(paths: list[str] | None) -> None:
+    plan = load("app")
+    auth_body(plan)["properties"]["globalValidation"]["excludedPaths"] = paths
+    assert any("excludedPaths" in v for v in check_plan("app", plan))
+
+
+def _policy(plan: Plan) -> dict[str, Any]:
+    entra = auth_body(plan)["properties"]["identityProviders"]["azureActiveDirectory"]
+    policy: dict[str, Any] = entra["validation"]["defaultAuthorizationPolicy"]
+    return policy
+
+
+def test_app_auth_config_with_a_third_client_application_fails() -> None:
+    plan = load("app")
+    _policy(plan)["allowedApplications"].append("11111111-1111-1111-1111-111111111111")
+    assert any("allowedApplications" in v for v in check_plan("app", plan))
+
+
+def test_app_auth_config_without_the_azure_cli_fails() -> None:
+    plan = load("app")
+    _policy(plan)["allowedApplications"][1] = "11111111-1111-1111-1111-111111111111"
+    assert any("allowedApplications" in v for v in check_plan("app", plan))
+
+
+def test_app_auth_config_without_allowed_applications_fails() -> None:
+    plan = load("app")
+    del _policy(plan)["allowedApplications"]
+    assert any("allowedApplications" in v for v in check_plan("app", plan))
+
+
+def test_app_auth_config_with_a_client_secret_fails() -> None:
+    plan = load("app")
+    entra = auth_body(plan)["properties"]["identityProviders"]["azureActiveDirectory"]
+    entra["registration"]["clientSecretSettingName"] = "microsoft-provider-authentication-secret"
+    assert any("client secret" in v for v in check_plan("app", plan))

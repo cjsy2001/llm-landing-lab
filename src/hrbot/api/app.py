@@ -14,6 +14,13 @@ loop (`hrbot.agent.loop`), which applies the same guardrails. A guardrail refusa
 lines and the trace pass the PII redactor before they leave the process. A provider that stays
 unavailable after its one retry is a 503, and `/healthz` answers 503 naming the `provider` check
 when the provider cannot get a token.
+
+The app also serves the Ask UI (`hrbot.ui.routes`; spec 003). For it, `GET /v1/session` tells the
+page whether the caller is signed in (204 or 401, and nothing about the caller), every response
+carries `X-Content-Type-Options` and `Referrer-Policy`, and `POST /v1/ask` answers 403 to a
+request whose `Sec-Fetch-Site` header is neither `same-origin` nor `none`: a session cookie is
+sent by the browser on its own, so a page of another site must not be able to ask (D-049). A
+caller without that header (curl, the smoke check, the eval) is handled as before.
 """
 
 import json
@@ -43,10 +50,28 @@ from hrbot.rag import pipeline
 from hrbot.rag.pipeline import PipelineResult
 from hrbot.telemetry import otel
 from hrbot.telemetry.trace import Refusal, Tokens, Trace, TraceStep
+from hrbot.ui.routes import COMMON_HEADERS, PAGE_HEADERS, is_page_path, mount_ui
 
 logger = logging.getLogger("hrbot.api")
 
 REQUEST_ID_HEADER = "X-Request-ID"
+# On the 204 of `GET /v1/session` when the built-in authentication of the platform is in front of
+# the app. It says where the app runs, not who the caller is; the page shows "Sign out" from it.
+AUTH_HEADER = "X-HRBot-Auth"
+FETCH_SITE_HEADER = "Sec-Fetch-Site"
+# The values of a request that the page itself or a person typing the address can cause.
+# `same-site` is refused: the default host of a container app shares its site with every other
+# container app (research.md R-05).
+ALLOWED_FETCH_SITES = frozenset({"same-origin", "none"})
+ASK_PATH = "/v1/ask"
+
+
+def _cross_site(request: Request) -> bool:
+    """True for a `POST /v1/ask` that a browser sent from another origin."""
+    if request.method != "POST" or request.url.path != ASK_PATH:
+        return False
+    site = request.headers.get(FETCH_SITE_HEADER)
+    return site is not None and site not in ALLOWED_FETCH_SITES
 
 
 class AskRequest(BaseModel):
@@ -224,12 +249,20 @@ def create_app(
         request.state.request_id = request_id
         request.state.started = time.perf_counter()
         request.state.log_fields = {}
-        try:
-            response = await call_next(request)
-        except Exception:
-            logger.exception("unhandled error", extra={"request_id": request_id})
-            response = JSONResponse({"detail": "internal error"}, status_code=500)
+        response: Response
+        if _cross_site(request):
+            # Before the body is read and before the principal is looked at.
+            response = JSONResponse({"detail": "cross-site request refused"}, status_code=403)
+        else:
+            try:
+                response = await call_next(request)
+            except Exception:
+                logger.exception("unhandled error", extra={"request_id": request_id})
+                response = JSONResponse({"detail": "internal error"}, status_code=500)
         response.headers[REQUEST_ID_HEADER] = request_id
+        response.headers.update(COMMON_HEADERS)
+        if is_page_path(request.url.path):
+            response.headers.update(PAGE_HEADERS)
         line = {
             "request_id": request_id,
             "method": request.method,
@@ -276,7 +309,18 @@ def create_app(
             }
         )
 
-    @app.post("/v1/ask")
+    @app.get("/v1/session", status_code=204, response_class=Response)
+    def session(
+        principal_header: Annotated[str | None, Header(alias=PRINCIPAL_HEADER)] = None,
+    ) -> Response:
+        # 204 or 401, with no body: the page learns only whether to start sign-in (D-044).
+        try:
+            resolve_principal(principal_header, settings)
+        except Unauthenticated:
+            raise HTTPException(401, "unauthenticated") from None
+        return Response(status_code=204, headers={AUTH_HEADER: "platform"} if azure else None)
+
+    @app.post(ASK_PATH)
     def ask(
         body: AskRequest,
         request: Request,
@@ -355,4 +399,5 @@ def create_app(
             trace=trace if body.debug else None,
         )
 
+    mount_ui(app)
     return app

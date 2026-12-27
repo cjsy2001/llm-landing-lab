@@ -30,6 +30,13 @@ locals {
 
   # The Azure CLI's public client id, read from the one file that may hold it.
   azure_cli_client_id = regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", file("${path.module}/../public-ids.txt"))
+
+  # The Ask UI (spec 003, D-043): the paths at which the app serves the page's own files. The
+  # built-in authentication lets exactly these through without a session, so the page can load
+  # and start sign-in; every other path keeps Return401. One entry per file of
+  # src/hrbot/ui/static (index.html is "/"); tests/iac compares this list with that directory,
+  # so a file added there without its path here fails the plan assertion before the apply.
+  page_paths = ["/", "/ui/app.css", "/ui/app.js"]
 }
 
 data "azurerm_container_app_environment" "this" {
@@ -142,7 +149,7 @@ resource "azurerm_container_app" "api" {
 }
 
 # Built-in authentication (R-05): Microsoft Entra ID, 401 for a request without a valid token,
-# /healthz left open. Only tokens for this API (`api://<app client id>`) that were obtained by
+# /healthz and the page's own files (local.page_paths) left open. Only tokens for this API (`api://<app client id>`) that were obtained by
 # the deploy identity (the smoke check) or by the Azure CLI (a signed-in person) are accepted.
 resource "azapi_resource" "auth" {
   type      = "Microsoft.App/containerApps/authConfigs@2026-07-01"
@@ -156,7 +163,7 @@ resource "azapi_resource" "auth" {
       }
       globalValidation = {
         unauthenticatedClientAction = "Return401"
-        excludedPaths               = ["/healthz"]
+        excludedPaths               = concat(["/healthz"], local.page_paths)
       }
       identityProviders = {
         azureActiveDirectory = {

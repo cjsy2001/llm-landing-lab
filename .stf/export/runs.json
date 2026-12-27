@@ -380,13 +380,13 @@
     "summary": "Second analysis of spec 003 ask-ui passes the gate: health 89, 0 High, 1 Medium (G-01), 7 Low (G-02 to G-08); spec is done"
   },
   {
-    "completed_at": null,
+    "completed_at": "2026-12-27T03:55:56Z",
     "kind": "implement",
     "run_key": "implement-003-20261226-1",
     "seq": 3,
     "session_id": "540058e1-88b0-47f3-8d8a-843887d3502e",
     "started_at": "2026-12-26T22:45:55Z",
-    "status": "open",
-    "summary": "Implement spec 003 ask-ui, first pull request: T001 to T013 on feat/003-ask-ui-signin"
+    "status": "completed",
+    "summary": "Spec 003 ask-ui: T001 to T013 done on feat/003-ask-ui-signin (Phases 1 to 3 complete, Phase 4 partial, T014 waits for the owner); all gates pass locally; nothing pushed, nothing run against Azure"
   }
 ]

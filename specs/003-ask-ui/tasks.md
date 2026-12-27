@@ -53,11 +53,11 @@
   - objective: the app serves a page skeleton with the security headers, and `POST /v1/ask` refuses a browser request from another origin, a same-site one included (D-043, D-044, D-049)
   - plan: src/hrbot/ui/__init__.py; routes.py with `STATIC_DIR`, `STATIC_PATHS`, the header constants and `mount_ui(app)` (`GET /` returns index.html, `/ui` is `StaticFiles(directory=STATIC_DIR)` without symlinks); index.html, app.js, app.css as a skeleton with a title, a `main` element and no inline script or style; in app.py call `mount_ui`, add `GET /v1/session` using `resolve_principal` (204, with `X-HRBot-Auth: platform` when `ENV=azure`), set the headers in the existing middleware, and check `Sec-Fetch-Site` first in `ask` against the allow-list `same-origin`, `none` or absent; `AskRequest`, `AskResponse` and `/healthz` are not changed
   - tests: `uv run pytest -q` passes; `uv run ruff check --no-cache . && uv run mypy` pass; `make smoke-local` prints `smoke-local: ok`
-- [~] T006 [P] Write tests for the page scan in tests/unit/test_check_ui.py (FR-011, FR-013, NFR-006, NFR-007, SC-008) {sonnet/medium}
+- [X] T006 [P] Write tests for the page scan in tests/unit/test_check_ui.py (FR-011, FR-013, NFR-006, NFR-007, SC-008) {sonnet/medium}
   - objective: the scan rejects an unsafe page file before the page is written
   - plan: tests that run scripts/check_ui.py on temporary directories: a clean set exits 0 and prints the total size in bytes; each of `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval(`, `new Function`, `localStorage`, `Authorization`, an `http://` or `https://` reference, an inline `<script>` body, an inline `style` attribute and an `on…=` attribute in index.html exits 1 and names the file and line; a total above 60000 bytes exits 1; a missing directory exits 2
   - tests: `uv run pytest tests/unit/test_check_ui.py -q` fails on every test (the script does not exist)
-- [ ] T007 Implement scripts/check_ui.py and wire make ui-check (FR-011, FR-013, NFR-006, NFR-007, SC-008) {sonnet/medium}
+- [X] T007 Implement scripts/check_ui.py and wire make ui-check (FR-011, FR-013, NFR-006, NFR-007, SC-008) {sonnet/medium}
   - objective: one command proves that the page has no HTML sink, no third-party reference, no token storage and stays small (research.md R-06, R-08)
   - plan: standard library only; default directory src/hrbot/ui/static, `--dir` to override; the rules of T006; output one line per finding and a last line `check-ui: ok, N files, B bytes`; Makefile `ui-check` runs it
   - tests: `uv run pytest tests/unit/test_check_ui.py -q` passes; `make ui-check` prints `check-ui: ok`

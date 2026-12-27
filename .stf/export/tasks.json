@@ -1736,14 +1736,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-26T22:53:42Z",
     "effort": "medium",
     "execution_plan": "tests that run scripts/check_ui.py on temporary directories: a clean set exits 0 and prints the total size in bytes; each of `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval(`, `new Function`, `localStorage`, `Authorization`, an `http://` or `https://` reference, an inline `<script>` body, an inline `style` attribute and an `on…=` attribute in index.html exits 1 and names the file and line; a total above 60000 bytes exits 1; a missing directory exits 2",
     "local_id": "T006",
     "model_tier": "sonnet",
     "objective": "the scan rejects an unsafe page file before the page is written",
     "ordinal": 6,
-    "output": null,
+    "output": "Wrote tests/unit/test_check_ui.py: 25 tests that run scripts/check_ui.py on temporary directories (a clean set and its size line, the default directory, eleven unsafe script lines, eight unsafe markup cases with file and line, every finding reported, sessionStorage allowed, the 60000 byte limit, a missing directory). Before the script existed: `uv run pytest tests/unit/test_check_ui.py -q` gave 24 failed, 1 passed; the one that passed is \"a missing directory exits 2\", because Python itself exits 2 for a missing script file. ruff --no-cache passes.",
     "parallel": 1,
     "phase": "Phase 2: Foundational",
     "requirements": [
@@ -1753,24 +1753,24 @@
       "NFR-007",
       "SC-008"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "in_progress",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run pytest tests/unit/test_check_ui.py -q` fails on every test (the script does not exist)",
+    "tests_command": "uv run pytest tests/unit/test_check_ui.py -q",
     "title": "Write tests for the page scan in tests/unit/test_check_ui.py",
-    "updated_at": "2026-12-26T22:52:39Z"
+    "updated_at": "2026-12-26T22:53:42Z"
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-27T03:35:02Z",
     "effort": "medium",
     "execution_plan": "standard library only; default directory src/hrbot/ui/static, `--dir` to override; the rules of T006; output one line per finding and a last line `check-ui: ok, N files, B bytes`; Makefile `ui-check` runs it",
     "local_id": "T007",
     "model_tier": "sonnet",
     "objective": "one command proves that the page has no HTML sink, no third-party reference, no token storage and stays small (research.md R-06, R-08)",
     "ordinal": 7,
-    "output": null,
+    "output": "Wrote scripts/check_ui.py (standard library only; default directory src/hrbot/ui/static, `--dir` to override; one line `<file>:<line>: <rule>` per finding; last line `check-ui: ok, N files, B bytes`; exit 0, 1 or 2). Rules: innerHTML, outerHTML, insertAdjacentHTML, document.write, eval(, new Function, localStorage, Authorization, http:// and https:// references, protocol-relative references, inline script, inline style element or attribute, event-handler attribute, javascript: address, and a total above 60000 bytes. The Makefile target `ui-check` was added in T002 and runs it. Results in this session: `uv run pytest tests/unit/test_check_ui.py -q` 25 passed (24 failed before); `make ui-check` prints `check-ui: ok, 3 files, 655 bytes`; ruff --no-cache passes.",
     "parallel": 0,
     "phase": "Phase 2: Foundational",
     "requirements": [
@@ -1780,13 +1780,13 @@
       "NFR-007",
       "SC-008"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "pending",
+    "status": "done",
     "story": null,
-    "tests_command": "`uv run pytest tests/unit/test_check_ui.py -q` passes; `make ui-check` prints `check-ui: ok`",
+    "tests_command": "uv run pytest tests/unit/test_check_ui.py -q && make ui-check",
     "title": "Implement scripts/check_ui.py and wire make ui-check",
-    "updated_at": "2026-12-26T22:09:21Z"
+    "updated_at": "2026-12-27T03:35:02Z"
   },
   {
     "blocked_reason": null,

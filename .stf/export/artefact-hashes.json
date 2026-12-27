@@ -3246,5 +3246,21 @@
     "recorded_at": "2026-12-26T22:52:38Z",
     "seq": 3,
     "sha256": "4270196497e93a880108673cf200eac7e53664b53f138138cf8a27c7dc5285d3"
+  },
+  {
+    "bytes": 5354,
+    "local_id": "T006",
+    "path": "tests/unit/test_check_ui.py",
+    "recorded_at": "2026-12-26T22:53:42Z",
+    "seq": 3,
+    "sha256": "dfdc0d5cf4abdef9ae8d0cdb102eeca42e6f869d70bc9e144449e45d9eacb648"
+  },
+  {
+    "bytes": 4677,
+    "local_id": "T007",
+    "path": "scripts/check_ui.py",
+    "recorded_at": "2026-12-27T03:35:02Z",
+    "seq": 3,
+    "sha256": "cad91a9a76f3c5769b0c3c3cfdcdba6fb29916d9f67f28b385fcbed70c5a3604"
   }
 ]

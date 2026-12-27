@@ -6,6 +6,7 @@
 #   scripts/bootstrap.sh --alert-email <address> [--owner <alias>] [--no-budget]
 #                        [--eval-principal <object id>] [--dry-run]
 #                        [--product-line <value>] [--environment <value>]
+#   ASK_UI_USERS="<object id> <object id>" scripts/bootstrap.sh ...   (optional, spec 003)
 #
 # It creates what Terraform cannot create for itself:
 #   - the resource group, and the state storage account (shared-key access off) with the
@@ -14,7 +15,14 @@
 #     `azure-prod` environment, and its roles (all inside the resource group);
 #   - a $10/month budget alert on the resource group, sent to --alert-email;
 #   - the Entra app registration `llmlab-api` (the API audience) with the scope `ask`, the Azure
-#     CLI pre-authorized, and its service principal.
+#     CLI pre-authorized, and its service principal;
+#   - browser sign-in for the Ask UI (spec 003; research.md R-03, R-04 of that spec): ID-token
+#     issuance and the web redirect URI of the deployed container app on that registration, the
+#     default app role assigned to you, to the deploy identity and to each object id in
+#     ASK_UI_USERS, and only then "assignment required" on the service principal, read back.
+#     No client secret is created. This part prints placeholders in place of ids and the host
+#     name, also in a real run. Run it after the app is deployed (D-048); before that it skips
+#     the redirect URI with a notice.
 # Then it prints the values of the GitHub secrets. Nothing it prints is ever committed.
 #
 # --dry-run prints every `az` command and runs none; values that a real run reads from Azure
@@ -38,6 +46,12 @@ BUDGET_AMOUNT=10
 BUDGET_API_VERSION=2026-06-01
 API_APP_NAME=llmlab-api
 API_SCOPE=ask
+# Spec 003 (the Ask UI). The container app is created by infra/app, so it may not exist yet.
+CONTAINER_APP=ca-llmlab-api
+# "The default AppRole ID": assigned when the app defines no app role of its own
+# (https://learn.microsoft.com/en-us/entra/identity/enterprise-apps/assign-user-or-group-access-portal).
+DEFAULT_APP_ROLE_ID=00000000-0000-0000-0000-000000000000
+GRAPH=https://graph.microsoft.com/v1.0
 OPENAI_USER_ROLE="Cognitive Services OpenAI User"
 # The Azure CLI's public client id (verification.md, Values, "Azure CLI public client id"):
 # https://learn.microsoft.com/en-us/entra/identity/authentication/concept-mandatory-multifactor-authentication
@@ -54,7 +68,7 @@ ALERT_EMAIL=""
 EVAL_PRINCIPAL=""
 
 usage() {
-  sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+  sed -n '2,9p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
 }
 
 die() {
@@ -90,6 +104,13 @@ fi
 if [ -n "$EVAL_PRINCIPAL" ]; then
   [[ $EVAL_PRINCIPAL =~ ^[0-9a-fA-F-]{36}$ ]] || die "--eval-principal must be an Entra object id (a GUID)"
 fi
+# Optional: the Entra object ids of the people who may sign in to the Ask UI, space-separated.
+# From the environment only, so that no id is in a committed file or in the shell history of a
+# shared machine as an argument.
+read -r -a UI_USERS <<<"${ASK_UI_USERS:-}"
+for user in ${UI_USERS[@]+"${UI_USERS[@]}"}; do
+  [[ $user =~ ^[0-9a-fA-F-]{36}$ ]] || die "ASK_UI_USERS must hold Entra object ids (GUIDs) separated by spaces"
+done
 
 command -v jq >/dev/null 2>&1 || die "jq not found"
 if [ "$DRY_RUN" -eq 0 ]; then
@@ -124,10 +145,25 @@ quote() {
   fi
 }
 
+# mask VALUE NAME: from here on, `show` prints NAME in place of VALUE. The spec 003 step uses
+# it so that a real run prints no object id and no host name.
+MASK_VALUES=()
+MASK_NAMES=()
+mask() {
+  [ -n "$1" ] || return 0
+  MASK_VALUES+=("$1")
+  MASK_NAMES+=("$2")
+}
+
 show() {
-  local arg
+  local arg i
   printf 'az' >&3
   for arg in "$@"; do
+    i=0
+    while [ "$i" -lt "${#MASK_VALUES[@]}" ]; do
+      arg=${arg//"${MASK_VALUES[$i]}"/${MASK_NAMES[$i]}}
+      i=$((i + 1))
+    done
     printf ' ' >&3
     quote "$arg" >&3
   done
@@ -372,6 +408,78 @@ if [ -z "$API_SP" ]; then
 else
   echo "   service principal already exists"
 fi
+
+# ---- 6b. browser sign-in and assigned users (spec 003) ----------------------------------------
+# Sign-in for the Ask UI uses the built-in authentication of the container app without a client
+# secret (D-040), limited to users assigned to the application (D-041). The order matters
+# (D-046): the existing callers are assigned first, and "assignment required" is switched on
+# only after every assignment succeeded (`set -e` stops the script before it otherwise).
+say "browser sign-in and assigned users (spec 003)"
+mask "$API_APP_ID" "<app client id>"
+API_SP=$(az_get "<api service principal id>" ad sp show --id "$API_APP_ID" --query id)
+[ -n "$API_SP" ] || die "the service principal of $API_APP_NAME was not found"
+mask "$API_SP" "<api service principal id>"
+
+# The redirect URI needs the host name of the deployed app. It is read here, used once and
+# neither printed nor written to a file.
+APP_EXISTS=$(az_get "<container app id>" resource list --resource-group "$RG" --name "$CONTAINER_APP" \
+  --resource-type Microsoft.App/containerApps --query "[0].name")
+APP_HOST=""
+if [ -n "$APP_EXISTS" ]; then
+  APP_HOST=$(az_get "<container app host>" resource show --resource-group "$RG" --name "$CONTAINER_APP" \
+    --resource-type Microsoft.App/containerApps --query properties.configuration.ingress.fqdn)
+fi
+if [ -n "$APP_HOST" ]; then
+  mask "$APP_HOST" "<container app host>"
+  # `--web-redirect-uris` replaces the list: the registration has this one redirect URI.
+  az_do ad app update --id "$API_APP_ID" --enable-id-token-issuance true \
+    --web-redirect-uris "https://$APP_HOST/.auth/login/aad/callback"
+else
+  echo "   NOTICE: $CONTAINER_APP is not deployed yet, so the redirect URI is not set."
+  echo "           Run this script again after the first deploy; sign-in fails until then."
+  az_do ad app update --id "$API_APP_ID" --enable-id-token-issuance true
+fi
+
+# assign_app_role PRINCIPAL_ID LABEL: give a user or service principal the default app role on
+# the API's service principal, unless it has it already. The check reads the first page of
+# assignments, which is enough for a lab with a handful of them; a missed one only means that
+# the POST is tried again and Graph refuses the duplicate.
+assign_app_role() {
+  local principal=$1 label=$2 existing body
+  existing=$(az_get "" rest --method get --url "$GRAPH/servicePrincipals/$API_SP/appRoleAssignedTo" \
+    --query "value[?principalId=='$principal'] | [0].id")
+  if [ -n "$existing" ]; then
+    echo "   already assigned: $label"
+    return
+  fi
+  body=$(jq -cn --arg principal "$principal" --arg resource "$API_SP" --arg role "$DEFAULT_APP_ROLE_ID" \
+    '{principalId: $principal, resourceId: $resource, appRoleId: $role}')
+  az_do rest --method post --url "$GRAPH/servicePrincipals/$API_SP/appRoleAssignedTo" \
+    --headers Content-Type=application/json --body "$body"
+  echo "   assigned: $label"
+}
+
+OWNER_OBJECT=$(az_get "<your object id>" ad signed-in-user show --query id)
+[ -n "$OWNER_OBJECT" ] || die "cannot read the signed-in user (run this as a person, not as a service principal)"
+mask "$OWNER_OBJECT" "<your object id>"
+mask "$DEPLOY_PRINCIPAL" "<$DEPLOY_IDENTITY principal id>"
+assign_app_role "$OWNER_OBJECT" "you (the signed-in user)"
+assign_app_role "$DEPLOY_PRINCIPAL" "$DEPLOY_IDENTITY (the smoke check)"
+n=0
+for user in ${UI_USERS[@]+"${UI_USERS[@]}"}; do
+  n=$((n + 1))
+  mask "$user" "<ASK_UI_USERS $n>"
+  assign_app_role "$user" "ASK_UI_USERS entry $n"
+done
+
+az_do ad sp update --id "$API_APP_ID" --set appRoleAssignmentRequired=true
+ASSIGNMENT_REQUIRED=$(az_get "<read back in a real run>" ad sp show --id "$API_APP_ID" --query appRoleAssignmentRequired)
+echo "   assignment required: $ASSIGNMENT_REQUIRED"
+if [ "$DRY_RUN" -eq 0 ] && [ "$ASSIGNMENT_REQUIRED" != "true" ]; then
+  die "appRoleAssignmentRequired did not read back as true"
+fi
+echo "   rollback (everyone in the tenant may sign in again):"
+echo "     az ad sp update --id <app client id> --set appRoleAssignmentRequired=false"
 
 # ---- 7. what to do next ----------------------------------------------------------------------
 cat <<EOF

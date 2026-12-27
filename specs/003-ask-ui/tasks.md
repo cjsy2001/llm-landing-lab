@@ -64,11 +64,11 @@
 
 ## Phase 3: US1 Ask and read
 
-- [ ] T008 [US1] Write browser tests for asking and reading in tests/ui/test_ask.py (FR-001, FR-002, FR-011, SC-001, SC-003) {sonnet/medium}
+- [X] T008 [US1] Write browser tests for asking and reading in tests/ui/test_ask.py (FR-001, FR-002, FR-011, SC-001, SC-003) {sonnet/medium}
   - objective: fix what a signed-in employee sees for one question, and that API values are shown as text
   - plan: `ui` tests: ask the parental-leave question on the stub and find the answer text and at least one citation with its document id and snippet (SC-001); the recorded body has exactly `question`, `mode: "rag"`, `debug: false`; an empty question and one of 2001 characters are not sent and the status line says why; with `page.route` serve an answer and a snippet that contain `<script>window.__x=1</script>` and `<img src=x onerror="window.__x=1">`: both appear as text, `window.__x` is undefined, no `script` or `img` element was added and no dialog opened (SC-003); a test that fails when the page makes any request to another origin
   - tests: `make test-ui` fails on the new tests only
-- [ ] T009 [US1] Implement the form, the request, the answer and the citations in src/hrbot/ui/static/index.html, app.js and app.css (FR-001, FR-002, FR-011, FR-013) {sonnet/high}
+- [X] T009 [US1] Implement the form, the request, the answer and the citations in src/hrbot/ui/static/index.html, app.js and app.css (FR-001, FR-002, FR-011, FR-013) {sonnet/high}
   - objective: US1 works on a local run with the stub provider
   - plan: plan.md § The page (Form, Request, Answer, Rendering): labelled textarea with `maxlength`, counter, Send button, the conversation list, the status line; `fetch` with `credentials: "same-origin"`; every API value through `textContent` and `createElement`; messages as constants at the top of app.js; no library, no inline script or style
   - tests: `make test-ui` passes; `make ui-check` prints `check-ui: ok`; `uv run pytest -q` passes

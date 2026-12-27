@@ -3262,5 +3262,45 @@
     "recorded_at": "2026-12-27T03:35:02Z",
     "seq": 3,
     "sha256": "cad91a9a76f3c5769b0c3c3cfdcdba6fb29916d9f67f28b385fcbed70c5a3604"
+  },
+  {
+    "bytes": 603,
+    "local_id": "T008",
+    "path": "tests/ui/messages.py",
+    "recorded_at": "2026-12-27T03:41:10Z",
+    "seq": 3,
+    "sha256": "eb8748e7f34a29e1f96e5fc667a27e892912731c5af1caa7e72b2396f65c0406"
+  },
+  {
+    "bytes": 4763,
+    "local_id": "T008",
+    "path": "tests/ui/test_ask.py",
+    "recorded_at": "2026-12-27T03:41:10Z",
+    "seq": 3,
+    "sha256": "8eea05ddccc8bff5c3c4c6cc4b371b9b77caad6bdc5dbd636004513a691361f2"
+  },
+  {
+    "bytes": 1577,
+    "local_id": "T009",
+    "path": "src/hrbot/ui/static/app.css",
+    "recorded_at": "2026-12-27T03:42:23Z",
+    "seq": 3,
+    "sha256": "d87570388b306024a73a9fb7b1a2ddd254630cd0f7ffcc7ea34f1775a8906ba2"
+  },
+  {
+    "bytes": 3457,
+    "local_id": "T009",
+    "path": "src/hrbot/ui/static/app.js",
+    "recorded_at": "2026-12-27T03:42:23Z",
+    "seq": 3,
+    "sha256": "8af8e7dc466569233dc1e7bf7b88cbe9d63bd753216930eaf423c6530437a518"
+  },
+  {
+    "bytes": 850,
+    "local_id": "T009",
+    "path": "src/hrbot/ui/static/index.html",
+    "recorded_at": "2026-12-27T03:42:23Z",
+    "seq": 3,
+    "sha256": "9abafa0d0c64e503c322f3d178d03aa03523218a74fbc89168a4b27684fd16e7"
   }
 ]

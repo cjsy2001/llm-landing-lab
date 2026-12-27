@@ -441,3 +441,8 @@
 {"at":"2026-12-26T22:53:43Z","id":441,"kind":"task","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T006 done (1 artefact(s) hashed)"}
 {"at":"2026-12-26T22:53:45Z","id":442,"kind":"task","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T007: pending → in_progress"}
 {"at":"2026-12-27T03:35:02Z","id":443,"kind":"task","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T007 done (1 artefact(s) hashed)"}
+{"at":"2026-12-27T03:36:40Z","id":444,"kind":"checkpoint","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"Phase 2: Foundational: complete (4/4 done; tests passed via `uv run pytest -q && uv run ruff check --no-cache . && uv run mypy && make test-ui && make ui-check && make smoke-local`; commit c01fc0c) — T004 to T007 done. The Sec-Fetch-Site check is in the HTTP middleware, so the 403 comes before body validation (G-05)."}
+{"at":"2026-12-27T03:36:41Z","id":445,"kind":"task","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T008: pending → in_progress"}
+{"at":"2026-12-27T03:41:10Z","id":446,"kind":"task","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T008 done (2 artefact(s) hashed)"}
+{"at":"2026-12-27T03:41:11Z","id":447,"kind":"task","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T009: pending → in_progress"}
+{"at":"2026-12-27T03:42:23Z","id":448,"kind":"task","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T009 done (3 artefact(s) hashed)"}

@@ -144,7 +144,10 @@
               "globalValidation": {
                 "unauthenticatedClientAction": "Return401",
                 "excludedPaths": [
-                  "/healthz"
+                  "/healthz",
+                  "/",
+                  "/ui/app.css",
+                  "/ui/app.js"
                 ]
               },
               "identityProviders": {

@@ -13,7 +13,10 @@ assignment's scope is checked through the `configuration` block instead (researc
 import json
 import re
 from collections.abc import Iterable
+from pathlib import Path
 from typing import Any
+
+from hrbot.ui.routes import STATIC_PATHS
 
 ROOTS = ("platform", "app")
 FALLBACKS = ("a014", "a018")
@@ -33,6 +36,16 @@ ACCOUNT_ID = re.compile(
     re.IGNORECASE,
 )
 AUTH_CONFIG_TYPE = "Microsoft.App/containerApps/authConfigs@"
+# Spec 003 (D-043): the built-in authentication lets through `/healthz` and the page's own
+# files, each by its exact path, and nothing else. The list comes from the files that the app
+# serves, so a file added to the page without its path in `infra/app/main.tf` fails here.
+EXCLUDED_PATHS = ("/healthz", *STATIC_PATHS)
+# The clients whose tokens the API accepts: the deploy identity and the Azure CLI, whose public
+# id is the one GUID of infra/public-ids.txt. The page adds none (NFR-002).
+_GUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$", re.MULTILINE)
+PUBLIC_IDS = Path(__file__).resolve().parents[2] / "infra" / "public-ids.txt"
+AZURE_CLI_CLIENT_ID = _GUID.findall(PUBLIC_IDS.read_text(encoding="utf-8"))[0]
+ALLOWED_APPLICATIONS = 2
 
 Resource = dict[str, Any]
 
@@ -201,6 +214,34 @@ def _auth_body(resource: Resource) -> dict[str, Any]:
     return body if isinstance(body, dict) else {}
 
 
+def _check_auth_for_the_page(auth: Resource, validation: dict[str, Any]) -> list[str]:
+    """Spec 003: exactly the page's paths are excluded, and sign-in adds no client or secret."""
+    address = auth["address"]
+    violations = []
+    excluded = validation.get("excludedPaths")
+    if not isinstance(excluded, list) or sorted(excluded) != sorted(EXCLUDED_PATHS):
+        violations.append(
+            f"{address}: excludedPaths must be exactly {sorted(EXCLUDED_PATHS)}, got {excluded!r}"
+        )
+    providers = (_auth_body(auth).get("properties") or {}).get("identityProviders") or {}
+    entra = providers.get("azureActiveDirectory") or {}
+    policy = (entra.get("validation") or {}).get("defaultAuthorizationPolicy") or {}
+    applications = policy.get("allowedApplications")
+    if (
+        not isinstance(applications, list)
+        or len(applications) != ALLOWED_APPLICATIONS
+        or AZURE_CLI_CLIENT_ID not in applications
+    ):
+        violations.append(
+            f"{address}: allowedApplications must be the deploy identity and the Azure CLI, "
+            f"got {len(applications) if isinstance(applications, list) else applications!r} entries"
+        )
+    secrets = sorted(k for k in entra.get("registration") or {} if k.startswith("clientSecret"))
+    if secrets:
+        violations.append(f"{address}: sign-in must not use a client secret, found {secrets}")
+    return violations
+
+
 def _check_app(plan: dict[str, Any]) -> list[str]:
     resources = _managed(plan)
     violations = []
@@ -246,6 +287,7 @@ def _check_app(plan: dict[str, Any]) -> list[str]:
             violations.append(
                 f"{auth['address']}: unauthenticatedClientAction must be Return401, got {action!r}"
             )
+        violations.extend(_check_auth_for_the_page(auth, validation))
     return violations + _check_tags(resources)
 
 

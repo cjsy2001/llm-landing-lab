@@ -10,16 +10,18 @@
 <body>
   <header>
     <h1>HR assistant</h1>
+    <a id="sign-out" href="/.auth/logout" hidden>Sign out</a>
   </header>
   <main id="main">
     <section id="conversation" role="log" aria-live="polite" aria-label="Conversation"></section>
     <p id="status" role="status"></p>
+    <p id="sign-in-line" hidden><a id="sign-in" href="/.auth/login/aad?post_login_redirect_uri=/">Sign in</a></p>
     <form id="ask-form" novalidate>
       <label for="question">Your question</label>
-      <textarea id="question" name="question" rows="4" maxlength="2000" aria-describedby="counter"></textarea>
+      <textarea id="question" name="question" rows="4" maxlength="2000" aria-describedby="counter" disabled></textarea>
       <p id="counter">0 of 2000 characters</p>
       <div class="actions">
-        <button id="send" type="submit">Send</button>
+        <button id="send" type="submit" disabled>Send</button>
       </div>
     </form>
   </main>

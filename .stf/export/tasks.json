@@ -1843,14 +1843,14 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-27T03:45:13Z",
     "effort": "medium",
     "execution_plan": "`ui` tests with `page.route`: `GET /v1/session` 401 makes the browser go to `/.auth/login/aad?post_login_redirect_uri=/` (the route answers a stub page) exactly once; with the marker set a second 401 shows a \"Sign in\" link and a message and does not navigate; 403 shows the \"may not use\" message; 204 with `X-HRBot-Auth: platform` shows the form and a \"Sign out\" link to `/.auth/logout`, also when the marker is not set (a second tab); 204 without the header shows the form and no \"Sign out\"; a 401 from `POST /v1/ask` clears the marker and shows \"Sign in\"; `sessionStorage` holds only the marker. Plan checks: `excludedPaths` equals `/healthz` plus `STATIC_PATHS`, `unauthenticatedClientAction` is `Return401`, `allowedApplications` is unchanged, no `clientSecretSettingName`; a fixture with a missing page path and one with an extra path fail",
     "local_id": "T010",
     "model_tier": "sonnet",
     "objective": "fix the page's behaviour on 401 and 403, and that the auth config excludes exactly the page's paths with `Return401` kept (D-043, D-044)",
     "ordinal": 10,
-    "output": null,
+    "output": "Wrote tests/ui/test_signin.py (a 401 of GET /v1/session sends the browser to /.auth/login/aad?post_login_redirect_uri=/ exactly once; with the marker set a second 401 shows a \"Sign in\" link and a message and does not navigate; the link starts sign-in; 403 shows the \"may not use\" message; 204 with X-HRBot-Auth: platform shows the form and \"Sign out\" to /.auth/logout without the marker; 204 without the header shows no \"Sign out\"; a 401 from POST /v1/ask clears the marker and offers \"Sign in\"; a failed session check says so; sessionStorage holds only the marker, localStorage and cookies nothing). Added to tests/iac/plan_checks.py: excludedPaths is exactly /healthz plus STATIC_PATHS, allowedApplications is two entries with the Azure CLI id, no clientSecret* key; tests/iac/test_plan.py proves each can fail (missing path, extra path, wildcard, third client, no Azure CLI, a client secret). G-04 is settled: the 403 of the session route has its own message, SESSION_FORBIDDEN (\"may not use\"); the 403 of POST /v1/ask gets FR-007's message in T016. Observed before the code: `make test-ui` 7 failed, 10 passed; `uv run pytest tests/iac -q` 4 failed, 69 passed. Three of the four iac failures are existing tests that load the fixture app.json, which still excludes only /healthz; T011 updates the fixture. The fixture files are not changed by this task. ruff --no-cache passes.",
     "parallel": 0,
     "phase": "Phase 4: US2 Sign in",
     "requirements": [
@@ -1860,24 +1860,24 @@
       "FR-007",
       "FR-017"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "pending",
+    "status": "done",
     "story": "US2",
-    "tests_command": "`make test-ui` and `uv run pytest tests/iac -q` fail on the new tests only",
+    "tests_command": "make test-ui; uv run pytest tests/iac -q",
     "title": "Write tests for the sign-in flow and the excluded paths in tests/ui/test_signin.py, tests/iac/plan_checks.py and tests/iac/fixtures",
-    "updated_at": "2026-12-26T22:30:23Z"
+    "updated_at": "2026-12-27T03:45:13Z"
   },
   {
     "blocked_reason": null,
-    "completed_at": null,
+    "completed_at": "2026-12-27T03:46:53Z",
     "effort": "high",
     "execution_plan": "plan.md § Sign-in flow in app.js and index.html; in main.tf a local list of the page's paths, concatenated with `/healthz` into `excludedPaths`, with a comment that tests/iac compares it with src/hrbot/ui/static; `terraform fmt`; update the fixtures of tests/iac",
     "local_id": "T011",
     "model_tier": "sonnet",
     "objective": "the page starts sign-in by itself once, and the platform serves the page's files without a session while every other path keeps `Return401`",
     "ordinal": 11,
-    "output": null,
+    "output": "Page: on load app.js calls GET /v1/session. 204 enables the form and shows \"Sign out\" (a fixed link to /.auth/logout) only when the response carries X-HRBot-Auth: platform; 401 sets the marker hrbot.signin in sessionStorage and goes to /.auth/login/aad?post_login_redirect_uri=/ once, and with the marker set shows a \"Sign in\" link and a message; 403 shows SESSION_FORBIDDEN; any other answer shows SESSION_FAILED. A 401 from POST /v1/ask clears the marker, keeps the question in the box and offers \"Sign in\". The form is disabled until the session check answers 204. Terraform: infra/app/main.tf has local.page_paths (/, /ui/app.css, /ui/app.js) and excludedPaths = concat([\"/healthz\"], local.page_paths), Return401 unchanged; the fixture tests/iac/fixtures/app.json has the same four paths. Results in this session: `make test-ui` 17 passed (7 failed before); `uv run pytest tests/iac -q` 73 passed (4 failed before); `terraform -chdir=infra/app fmt -check` exit 0 and `terraform -chdir=infra/app validate` \"The configuration is valid\" with Terraform 1.17.1 after `make tf-init TF_ROOT=app TF_BACKEND=false`; `make ui-check` prints `check-ui: ok, 3 files, 8891 bytes`; `uv run pytest -q` 1073 passed, 17 deselected; ruff --no-cache and mypy pass. Nothing was planned or applied against Azure.",
     "parallel": 0,
     "phase": "Phase 4: US2 Sign in",
     "requirements": [
@@ -1887,13 +1887,13 @@
       "FR-007",
       "FR-017"
     ],
-    "run_key": null,
+    "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "pending",
+    "status": "done",
     "story": "US2",
-    "tests_command": "`make test-ui` passes; `uv run pytest tests/iac -q` passes; `terraform -chdir=infra/app fmt -check` and `make tf-init TF_ROOT=app TF_BACKEND=false && terraform -chdir=infra/app validate` exit 0; `make ui-check` prints `check-ui: ok`",
+    "tests_command": "make test-ui && uv run pytest tests/iac -q && terraform -chdir=infra/app fmt -check && make tf-init TF_ROOT=app TF_BACKEND=false && terraform -chdir=infra/app validate && make ui-check",
     "title": "Implement the sign-in flow in src/hrbot/ui/static/app.js and the excluded paths in infra/app/main.tf",
-    "updated_at": "2026-12-26T22:30:23Z"
+    "updated_at": "2026-12-27T03:46:53Z"
   },
   {
     "blocked_reason": null,
@@ -1916,11 +1916,11 @@
     ],
     "run_key": null,
     "seq": 3,
-    "status": "pending",
+    "status": "in_progress",
     "story": "US2",
     "tests_command": "`make shellcheck` exits 0; `bash scripts/bootstrap.sh --dry-run --no-budget` exits 0; `bash scripts/bootstrap.sh --dry-run --no-budget | grep -E 'appRoleAssignedTo|appRoleAssignmentRequired=true' | tail -1 | grep -c 'appRoleAssignmentRequired=true'` prints 1 (the setting comes after every assignment); `bash scripts/bootstrap.sh --dry-run --no-budget | grep -Eo '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}' | grep -vxF -e 00000000-0000-0000-0000-000000000000 -f <(grep -E '^[0-9a-f-]{36}$' infra/public-ids.txt) | wc -l` prints 0 (no id other than the all-zero role id and the public ids); `make gitleaks` finds no leak",
     "title": "Add the sign-in and assignment step to scripts/bootstrap.sh",
-    "updated_at": "2026-12-26T22:30:23Z"
+    "updated_at": "2026-12-27T03:46:54Z"
   },
   {
     "blocked_reason": null,

@@ -3302,5 +3302,69 @@
     "recorded_at": "2026-12-27T03:42:23Z",
     "seq": 3,
     "sha256": "9abafa0d0c64e503c322f3d178d03aa03523218a74fbc89168a4b27684fd16e7"
+  },
+  {
+    "bytes": 13377,
+    "local_id": "T010",
+    "path": "tests/iac/plan_checks.py",
+    "recorded_at": "2026-12-27T03:45:13Z",
+    "seq": 3,
+    "sha256": "0363d2d80a500b83d51761fe75a3b6e58877ee69d3e523866977c6074aa0de08"
+  },
+  {
+    "bytes": 14969,
+    "local_id": "T010",
+    "path": "tests/iac/test_plan.py",
+    "recorded_at": "2026-12-27T03:45:13Z",
+    "seq": 3,
+    "sha256": "a68337d3ea282ea2dd240d674478713f8fdbe45f29c6c063472eaea3e7f5d446"
+  },
+  {
+    "bytes": 5934,
+    "local_id": "T010",
+    "path": "tests/ui/test_signin.py",
+    "recorded_at": "2026-12-27T03:45:13Z",
+    "seq": 3,
+    "sha256": "ea6c1e82630c6a9c200752a0c7268f8f6015189a85f07b56b13bb84780d22f74"
+  },
+  {
+    "bytes": 6232,
+    "local_id": "T011",
+    "path": "infra/app/main.tf",
+    "recorded_at": "2026-12-27T03:46:53Z",
+    "seq": 3,
+    "sha256": "47c6b7a26840253433cdc84a2ffc58105df210f7eac1d4c4c93a5cff25662dd3"
+  },
+  {
+    "bytes": 1800,
+    "local_id": "T011",
+    "path": "src/hrbot/ui/static/app.css",
+    "recorded_at": "2026-12-27T03:46:53Z",
+    "seq": 3,
+    "sha256": "8efa2f806efa8446809bf2ae952786d56183642e4b3fc0aa429bc277a4148808"
+  },
+  {
+    "bytes": 6047,
+    "local_id": "T011",
+    "path": "src/hrbot/ui/static/app.js",
+    "recorded_at": "2026-12-27T03:46:53Z",
+    "seq": 3,
+    "sha256": "85ecfd9c6af340f2e18f82ef9bf090d062cdc3d9ff1bb918ac3dc63447a90355"
+  },
+  {
+    "bytes": 1044,
+    "local_id": "T011",
+    "path": "src/hrbot/ui/static/index.html",
+    "recorded_at": "2026-12-27T03:46:53Z",
+    "seq": 3,
+    "sha256": "c97d17e0350dfaec109e5cb052890d92517c6c7d194a22b0d5f278856294f67b"
+  },
+  {
+    "bytes": 6030,
+    "local_id": "T011",
+    "path": "tests/iac/fixtures/app.json",
+    "recorded_at": "2026-12-27T03:46:53Z",
+    "seq": 3,
+    "sha256": "50e0aecece9bdfc64b9d64b3b57860ca42a0df5fab0c312d1f0297be23299309"
   }
 ]

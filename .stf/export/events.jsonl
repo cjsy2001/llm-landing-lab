@@ -446,3 +446,9 @@
 {"at":"2026-12-27T03:41:10Z","id":446,"kind":"task","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T008 done (2 artefact(s) hashed)"}
 {"at":"2026-12-27T03:41:11Z","id":447,"kind":"task","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T009: pending → in_progress"}
 {"at":"2026-12-27T03:42:23Z","id":448,"kind":"task","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T009 done (3 artefact(s) hashed)"}
+{"at":"2026-12-27T03:42:32Z","id":449,"kind":"checkpoint","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"Phase 3: US1 Ask and read: complete (2/2 done; tests passed via `make test-ui && make ui-check && uv run pytest -q && uv run ruff check --no-cache . && uv run mypy`; commit ea66a40)"}
+{"at":"2026-12-27T03:42:33Z","id":450,"kind":"task","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T010: pending → in_progress"}
+{"at":"2026-12-27T03:45:13Z","id":451,"kind":"task","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T010 done (3 artefact(s) hashed)"}
+{"at":"2026-12-27T03:45:14Z","id":452,"kind":"task","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T011: pending → in_progress"}
+{"at":"2026-12-27T03:46:53Z","id":453,"kind":"task","run_key":"implement-003-20261226-1","seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T011 done (5 artefact(s) hashed)"}
+{"at":"2026-12-27T03:46:54Z","id":454,"kind":"task","run_key":null,"seq":3,"session_id":"540058e1-88b0-47f3-8d8a-843887d3502e","summary":"T012: pending → in_progress"}

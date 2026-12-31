@@ -149,6 +149,8 @@ async function ask(question) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "same-origin",
+    // The platform's sign-in layer refuses a cookie POST from a browser without a Referer (D-051).
+    referrerPolicy: "same-origin",
     body: JSON.stringify(body),
   });
   if (!response.ok) {

@@ -43,3 +43,7 @@ row says what is to be shown; a settled row says what was seen.
   `fetch` answered `403` as the page sends it and `200` with `referrerPolicy: 'same-origin'`. The same
   request with a bearer token and no cookie is not affected (V4). No fallback F1 to F4 covers this; the
   change is the owner's decision.
+- 2026-12-31, decision D-051 (owner): the page's `POST /v1/ask` is sent with `referrerPolicy:
+  "same-origin"`; the header `Referrer-Policy: no-referrer` stays. A browser test pins the `Referer`.
+  A-103 stays open until the deploy that carries this change runs its smoke check with the deploy
+  identity, now that assignment is required; T014 stays in progress until then.

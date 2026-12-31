@@ -3264,28 +3264,44 @@
     "sha256": "cad91a9a76f3c5769b0c3c3cfdcdba6fb29916d9f67f28b385fcbed70c5a3604"
   },
   {
-    "bytes": 1577,
+    "bytes": 603,
+    "local_id": "T008",
+    "path": "tests/ui/messages.py",
+    "recorded_at": "2026-12-31T23:39:24Z",
+    "seq": 3,
+    "sha256": "eb8748e7f34a29e1f96e5fc667a27e892912731c5af1caa7e72b2396f65c0406"
+  },
+  {
+    "bytes": 5120,
+    "local_id": "T008",
+    "path": "tests/ui/test_ask.py",
+    "recorded_at": "2026-12-31T23:39:24Z",
+    "seq": 3,
+    "sha256": "e32c93b99e5f99ef60ad077b881195536fa6bc91b62eafd5977cdc7ac3458fc6"
+  },
+  {
+    "bytes": 1800,
     "local_id": "T009",
     "path": "src/hrbot/ui/static/app.css",
-    "recorded_at": "2026-12-27T03:42:23Z",
+    "recorded_at": "2026-12-31T23:40:04Z",
     "seq": 3,
-    "sha256": "d87570388b306024a73a9fb7b1a2ddd254630cd0f7ffcc7ea34f1775a8906ba2"
+    "sha256": "8efa2f806efa8446809bf2ae952786d56183642e4b3fc0aa429bc277a4148808"
   },
   {
-    "bytes": 3457,
+    "bytes": 6182,
     "local_id": "T009",
     "path": "src/hrbot/ui/static/app.js",
-    "recorded_at": "2026-12-27T03:42:23Z",
+    "recorded_at": "2026-12-31T23:40:04Z",
     "seq": 3,
-    "sha256": "8af8e7dc466569233dc1e7bf7b88cbe9d63bd753216930eaf423c6530437a518"
+    "sha256": "aa05e28d196c78f5361f1dd2f1121cedfaa6027501bd06417fbc71469944a2e2"
   },
   {
-    "bytes": 850,
+    "bytes": 1044,
     "local_id": "T009",
     "path": "src/hrbot/ui/static/index.html",
-    "recorded_at": "2026-12-27T03:42:23Z",
+    "recorded_at": "2026-12-31T23:40:04Z",
     "seq": 3,
-    "sha256": "9abafa0d0c64e503c322f3d178d03aa03523218a74fbc89168a4b27684fd16e7"
+    "sha256": "c97d17e0350dfaec109e5cb052890d92517c6c7d194a22b0d5f278856294f67b"
   },
   {
     "bytes": 13377,

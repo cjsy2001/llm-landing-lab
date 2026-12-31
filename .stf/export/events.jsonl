@@ -463,3 +463,6 @@
 {"at":"2026-12-27T21:39:06Z","id":463,"kind":"task","run_key":null,"seq":3,"session_id":"923a1673-a9c7-4443-ad4d-0a528a490963","summary":"T014: pending → in_progress"}
 {"at":"2026-12-31T23:38:58Z","id":464,"kind":"decision","run_key":null,"seq":3,"session_id":"923a1673-a9c7-4443-ad4d-0a528a490963","summary":"D-051: The page's POST /v1/ask sends a same-origin Referer"}
 {"at":"2026-12-31T23:39:03Z","id":465,"kind":"task","run_key":null,"seq":3,"session_id":"923a1673-a9c7-4443-ad4d-0a528a490963","summary":"T008: done → in_progress"}
+{"at":"2026-12-31T23:39:24Z","id":466,"kind":"task","run_key":"implement-003-20261227-1","seq":3,"session_id":"923a1673-a9c7-4443-ad4d-0a528a490963","summary":"T008 done (2 artefact(s) hashed)"}
+{"at":"2026-12-31T23:39:25Z","id":467,"kind":"task","run_key":null,"seq":3,"session_id":"923a1673-a9c7-4443-ad4d-0a528a490963","summary":"T009: done → in_progress"}
+{"at":"2026-12-31T23:40:04Z","id":468,"kind":"task","run_key":"implement-003-20261227-1","seq":3,"session_id":"923a1673-a9c7-4443-ad4d-0a528a490963","summary":"T009 done (3 artefact(s) hashed)"}

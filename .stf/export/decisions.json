@@ -878,5 +878,20 @@
     "supersedes": [],
     "title": "The trace view shows tool arguments and the redacted tool result",
     "updated_at": "2026-12-26T22:27:30Z"
+  },
+  {
+    "consequences": "T008 and T009 are reopened: a browser test pins the Referer of the request, and app.js gets the option. Any later POST from the page needs the same option. The local tests cannot show the platform's check; T014's rows and the next deploy show it. The alternative, Referrer-Policy: same-origin on every response, was not chosen.",
+    "corrects": [],
+    "created_at": "2026-12-31T23:38:58Z",
+    "local_id": "D-051",
+    "rationale": "T014 on the Azure deployment, 2026-12-31: the platform's authentication layer answered 403 to the page's cookie-authenticated POST /v1/ask because it carried no Referer (App Service authentication, \"Mitigation of cross-site request forgery\"). The owner showed it in the page's console: 403 as the page sends it, 200 with referrerPolicy \"same-origin\". GET /v1/session with the same cookie answered 204, so allowedApplications is not the cause and fallback F2 does not apply. The owner chose the change in the page's request over changing the header.",
+    "rejects": [],
+    "resolves": [],
+    "seq": 3,
+    "statement": "app.js sends POST /v1/ask with the fetch option referrerPolicy \"same-origin\", so the request carries a Referer to its own origin. The response header Referrer-Policy: no-referrer on every response stays as plan.md and research.md state it. No Referer goes to another site.",
+    "status": "accepted",
+    "supersedes": [],
+    "title": "The page's POST /v1/ask sends a same-origin Referer",
+    "updated_at": "2026-12-31T23:38:58Z"
   }
 ]

@@ -49,6 +49,14 @@ def test_the_request_has_exactly_the_documented_fields(page: Page, recorder: Ask
     assert recorder.bodies == [{"question": CANONICAL, "mode": "rag", "debug": False}]
 
 
+def test_the_request_carries_a_referer_to_its_own_origin(page: Page, base_url: str) -> None:
+    """D-051: the platform refuses a cookie-authenticated POST from a browser without one."""
+    page.goto("/")
+    with page.expect_request("**/v1/ask") as caught:
+        send(page, CANONICAL)
+    assert caught.value.header_value("referer") == f"{base_url}/"
+
+
 @pytest.mark.parametrize("question", ["", "   \n  "])
 def test_an_empty_question_is_not_sent(page: Page, recorder: AskRecorder, question: str) -> None:
     page.goto("/")

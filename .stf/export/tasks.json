@@ -1790,7 +1790,7 @@
   },
   {
     "blocked_reason": null,
-    "completed_at": "2026-12-27T03:41:10Z",
+    "completed_at": null,
     "effort": "medium",
     "execution_plan": "`ui` tests: ask the parental-leave question on the stub and find the answer text and at least one citation with its document id and snippet (SC-001); the recorded body has exactly `question`, `mode: \"rag\"`, `debug: false`; an empty question and one of 2001 characters are not sent and the status line says why; with `page.route` serve an answer and a snippet that contain `<script>window.__x=1</script>` and `<img src=x onerror=\"window.__x=1\">`: both appear as text, `window.__x` is undefined, no `script` or `img` element was added and no dialog opened (SC-003); a test that fails when the page makes any request to another origin",
     "local_id": "T008",
@@ -1809,11 +1809,11 @@
     ],
     "run_key": "implement-003-20261226-1",
     "seq": 3,
-    "status": "done",
+    "status": "in_progress",
     "story": "US1",
     "tests_command": "make test-ui",
     "title": "Write browser tests for asking and reading in tests/ui/test_ask.py",
-    "updated_at": "2026-12-27T03:41:10Z"
+    "updated_at": "2026-12-31T23:39:03Z"
   },
   {
     "blocked_reason": null,

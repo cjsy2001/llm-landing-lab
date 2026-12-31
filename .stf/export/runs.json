@@ -388,5 +388,15 @@
     "started_at": "2026-12-26T22:45:55Z",
     "status": "completed",
     "summary": "Spec 003 ask-ui: T001 to T013 done on feat/003-ask-ui-signin (Phases 1 to 3 complete, Phase 4 partial, T014 waits for the owner); all gates pass locally; nothing pushed, nothing run against Azure"
+  },
+  {
+    "completed_at": null,
+    "kind": "implement",
+    "run_key": "implement-003-20261227-1",
+    "seq": 3,
+    "session_id": "923a1673-a9c7-4443-ad4d-0a528a490963",
+    "started_at": "2026-12-27T21:38:52Z",
+    "status": "open",
+    "summary": "T014 with the owner: sign-in and assignment checks on the Azure deployment"
   }
 ]
